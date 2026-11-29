@@ -18,7 +18,7 @@
         <link rel="prev" href="../40-reading-the-results-and-the-limits-of-the-claim/">
       
       
-        <link rel="next" href="../../appendix/a-installation-and-setup-building-cuda-hammers-toolchain/">
+        <link rel="next" href="../42-one-projection-two-regimes-one-dtype-the-bf16-stage-0-plan/">
       
       
         
@@ -2295,6 +2295,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../42-one-projection-two-regimes-one-dtype-the-bf16-stage-0-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    42. One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2794,6 +2822,13 @@
 
 
 <h1 id="chapter-41-closing-the-gaps-rematerialization-and-a-faster-sgemm-post-hoc">Chapter 41: Closing the Gaps: Rematerialization and a Faster SGEMM (Post-Hoc)<a class="headerlink" href="#chapter-41-closing-the-gaps-rematerialization-and-a-faster-sgemm-post-hoc" title="Permanent link">&para;</a></h1>
+<!-- hammer:figure:opener-41:start -->
+<figure class="chapter-figure">
+<p><a href="../../images/openers/41.svg?v=024a37672ca4"><img alt="Closing the Gaps: Rematerialization and a Faster SGEMM (Post-Hoc)" src="../../images/openers/41.svg?v=024a37672ca4" /></a></p>
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-41:end -->
+
 <p>Chapters 35 through 40 measured CUDA Hammer against hand-written CUDA, Triton, <code>torch.compile</code>, cuTile, cuBLAS, cuBLASLt and CUTLASS on an H100, and reported the result as it came. Two things lost, and for both the book had already named the cause. This chapter changes the compiler to remove those two causes, says what it expects to happen, and sets the test that can prove it wrong. <strong>The optimization and C8 are post-hoc: they were designed after the first results. The prediction sections retain their pre-run expectations; the execution results below now test them.</strong> The original claims and captured results in Chapters 35 through 40 keep their original verdicts; source listings and explanations are updated to show the later code.</p>
 <div class="admonition success">
 <p class="admonition-title">H100 execution — November 28, 2026 (US Eastern)</p>
@@ -2847,7 +2882,7 @@
 <h2 id="413-checking-a-pass-that-was-written-after-the-result">41.3 Checking a Pass That Was Written After the Result<a class="headerlink" href="#413-checking-a-pass-that-was-written-after-the-result" title="Permanent link">&para;</a></h2>
 <p>A pass designed after seeing the one workload it changes invites a fair objection: it is overfitted. Three checks answer it, and all of them run at generation time, so a regression fails the build rather than a benchmark.</p>
 <p><strong>It must not change what it was not meant to change.</strong> For <code>chain8</code>, <code>sumchain</code> and <code>meancenter</code> the pass finds no candidate, and the generator verifies that the plan it would emit is character for character the <code>fused_v2</code> plan (apart from the plan's name). Only <code>diamond</code> gains a new plan, <code>fused_v2_remat</code>. The Chapter 37 and 38 rows for the other three workloads are therefore the same code as before, not merely similar code.</p>
-<p><strong>It must decide correctly on graphs it was not designed around.</strong> Seven held-out graphs, each with the decision the cost model requires, are built, rewritten, fused, and compared with the original graph by the book's interpreter:</p>
+<p><strong>It must decide correctly on graphs it was not designed around.</strong> Seven held-out graphs (Chapter 42 later extends the set to thirteen, adding both sides of the rule's boundary), each with the decision the cost model requires, are built, rewritten, fused, and compared with the original graph by the book's interpreter:</p>
 <table>
 <thead>
 <tr>
@@ -3945,13 +3980,13 @@
         
         
           
-          <a href="../../appendix/a-installation-and-setup-building-cuda-hammers-toolchain/" class="md-footer__link md-footer__link--next" aria-label="Next: A. Installation and Setup -- Building CUDA Hammer&#39;s Toolchain">
+          <a href="../42-one-projection-two-regimes-one-dtype-the-bf16-stage-0-plan/" class="md-footer__link md-footer__link--next" aria-label="Next: 42. One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                A. Installation and Setup -- Building CUDA Hammer's Toolchain
+                42. One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan
               </div>
             </div>
             <div class="md-footer__button md-icon">

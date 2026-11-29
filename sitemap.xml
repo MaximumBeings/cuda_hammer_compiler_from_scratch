@@ -200,4 +200,8 @@
          <loc>https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
+    <url>
+         <loc>https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/part8/42-one-projection-two-regimes-one-dtype-the-bf16-stage-0-plan/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
 </urlset>

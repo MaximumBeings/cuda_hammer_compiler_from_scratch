@@ -33,7 +33,9 @@ int main() {
     // Ragged in every way, and the multiples-of-four shapes the 128-bit v2 kernel is selected for (including ragged M, one-row and
     // one-K-tile cases, and a tile boundary exactly on the matrix edge).
     struct Shape3 { int M, N, K; } shapes[] = {{100, 70, 50}, {129, 65, 33}, {64, 64, 64},
-        {128, 128, 8}, {256, 384, 64}, {132, 260, 36}, {100, 72, 52}, {4, 4, 4}, {129, 132, 12}, {1, 4, 4}, {300, 132, 100}};
+        {128, 128, 8}, {256, 384, 64}, {132, 260, 36}, {100, 72, 52}, {4, 4, 4}, {129, 132, 12}, {1, 4, 4}, {300, 132, 100},
+        // Chapter 42 (the 64x128 tile): a block row exactly on the matrix edge, one row past it, a single K tile, and a column tile that is half empty
+        {64, 128, 8}, {65, 128, 8}, {63, 132, 12}, {192, 128, 64}, {130, 260, 36}};
     int runs = 0, failed = 0;
     std::printf("=== Chapter 39 and 41: GEMM CPU-shim correctness run ===\n\n");
     for (int misaligned = 0; misaligned < 2; ++misaligned) {
@@ -57,7 +59,8 @@ int main() {
             std::vector<float> out(C.begin() + kCanary, C.end() - kCanary);
             CheckResult r = checkOutput(out, ref);
             const bool intact = canariesIntact(C) && canariesIntact(A) && canariesIntact(B) && canariesIntact(bias);
-            const char* path = std::string(c.name) == "v2_t128x128" ? (hammer_gemm_v2_last_path == 1 ? " [128-bit kernel]" : " [scalar fallback]") : "";
+            const char* path = std::string(c.name) == "v2_t128x128" ? (hammer_gemm_v2_last_path == 1 ? " [128-bit kernel]" : " [scalar fallback]")
+                             : std::string(c.name) == "v2_t64x128" ? (hammer_gemm_v2t64_last_path == 1 ? " [64x128 128-bit kernel]" : " [scalar fallback]") : "";
             std::printf("M=%-4d N=%-4d K=%-4d  %-12s worst-rel-error %.3e  %s%s%s\n", s.M, s.N, s.K, c.name, r.worstRel,
                         (r.ok && intact) ? "PASS" : "FAIL", intact ? "" : " (a canary was overwritten)", path);
             ++runs; if (!(r.ok && intact)) ++failed;

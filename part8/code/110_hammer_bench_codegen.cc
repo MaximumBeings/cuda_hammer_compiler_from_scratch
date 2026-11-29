@@ -100,10 +100,14 @@ struct Plan {
 //   clone iff k * F < F + 1 + k   (so k = 2 allows F <= 2, k >= 3 allows F <= 1), and the cone has <= 32 ops.
 // Legality: Add/Mul/ReLU only; never a Sum, Input or Const; never the output "y"; full-size only.
 // ---------------------------------------------------------------------------------------------
-struct RematStats { int cones = 0, clones = 0; std::string log; };
+struct RematCandidate { std::string name; int uses = 0, F = 0, ops = 0; bool profitable = false, take = false; };
+struct RematStats { int cones = 0, clones = 0; std::string log; std::vector<RematCandidate> cands; };
 
+// force = true skips ONLY the profitability test (the cost rule). Every legality check (Add/Mul/ReLU only, never "y", full-size
+// only, the cone-size limit and the clone budget) still applies, so a forced plan is a plan the rule might have chosen on other
+// shapes, never an illegal one.
 static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long long>& counts, long long N,
-                                     int maxConeOps, RematStats& st) {
+                                     int maxConeOps, RematStats& st, bool force = false) {
     TopoResult topo = topologicalSort(g);
     if (!topo.ok) throw std::runtime_error("remat: graph is not acyclic");
     std::map<int, int> consumers;  // EDGE uses, which is what boundedReductionFusionPass counts
@@ -130,7 +134,8 @@ static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long lo
         const int k = consumers.at(id);
         const int cost = static_cast<int>(nodes.size()) * (k - 1);
         const bool profitable = k * F < F + 1 + k;
-        const bool take = profitable && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
+        const bool take = (profitable || force) && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
+        st.cands.push_back({n->debugName, k, F, static_cast<int>(nodes.size()), profitable, take});
         st.log += "  candidate " + n->debugName + ": uses=" + std::to_string(k) + " cone ops=" + std::to_string(nodes.size()) +
                   " full-size inputs F=" + std::to_string(F) + " remat traffic " + std::to_string(k * F) + " vs materialize " +
                   std::to_string(F + 1 + k) + (take ? " -> REMAT\n" : " -> keep\n");
@@ -262,8 +267,40 @@ static bool fusionPreservesSemantics(const Workload& w, std::string& report) {
 
 // Self-checks for the rematerialization pass, run at generation time. A held-out set of graphs the pass was NOT
 // designed around, with the decision it must make, and the interpreter comparing every rewritten graph with the
-// original. A wrong decision or a changed answer fails generation.
-struct RematCase { std::string name; int expectCones; std::function<void(Graph&, std::map<std::string, Value>&)> build; };
+// original. A wrong decision or a changed answer fails generation (the generator exits nonzero).
+//
+// Chapter 42 adds the three graphs whose decisions straddle the cost rule's boundary k*F == F+1+k (help, tie, lose), and for each
+// of them the generator's OWN count of floats moved per element by the whole fused plan, with the rewrite (forced recompute) and
+// without it (materialise). planTraffic() is that count: every fused kernel reads each distinct full-size input once and writes its
+// output once if it is full-size; scalars (reduction results) are free.
+static long long planTraffic(const Graph& g, const std::map<int, long long>& counts, long long N) {
+    FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
+    std::map<int, long long> c;
+    for (const auto& n : fr.graph.nodes()) c[n->id] = counts.at(fr.representativeOldId.at(n->id));
+    long long total = 0;
+    for (const auto& n : fr.graph.nodes()) {
+        if (n->op == OpKind::Input || n->op == OpKind::Const) continue;
+        std::set<int> distinct;
+        for (const Value& in : n->inputs) if (c.at(in.nodeId) == N) distinct.insert(in.nodeId);
+        total += static_cast<long long>(distinct.size()) + (c.at(n->id) == N ? 1 : 0);
+    }
+    return total;
+}
+
+struct RematCase {
+    std::string name; int expectCones;
+    std::function<void(Graph&, std::map<std::string, Value>&)> build;
+    std::vector<std::string> extra = {};   // additional FULL-SIZE inputs (d, e): the tie and lose graphs must have every input full-size
+    std::string root = "";                 // the candidate whose (uses, F) is checked
+    int expectK = -1, expectF = -1;
+    int expectForcedCones = -1;            // cones taken when the profitability test is skipped (legality still applies)
+    int trafficMaterialise = -1, trafficRecompute = -1;   // floats per element for the whole plan, without / with the rewrite
+    // The fused plan of the UNREWRITTEN graph (the "materialise" arm) must also compute the right answer. One case is a documented
+    // exception: hammer_core.hpp's fusion pass gives y = t*t (a materialised node used twice by one consumer) a wrong second operand.
+    // That file is not edited in this chapter; the case asserts the defect is still present, so a future fix shows up as a failure here.
+    bool knownKeepDefect = false;
+    int expectClones = -1;                 // number of cloned nodes in the auto plan (a clone of a reduction would show up here)
+};
 static bool rematSelfChecks(std::string& report) {
     const long long N = 64;
     std::vector<RematCase> cases = {
@@ -271,25 +308,50 @@ static bool rematSelfChecks(std::string& report) {
             Value a = v["a"], c = v["c"];
             Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
             Value s = g.addUnary(OpKind::Sum, t, "s");
-            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }},
-        {"k=3, F=2: three uses of a two-input cone must be refused", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }, {}, "t", 2, 2, 1, 7, 5},
+        {"k=3, F=2: three uses of a two-input cone must be refused (the boundary k*F == F+1+k)", 0, [](Graph& g, std::map<std::string, Value>& v) {
             Value a = v["a"], c = v["c"];
             Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
             Value s = g.addUnary(OpKind::Sum, t, "s");
             Value u = g.addBinary(OpKind::Mul, t, c, "u");
             Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
-            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }},
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }, {}, "t", 3, 2, 1},
+        {"k=3, F=1: three uses of a one-input cone are recomputed", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value c = v["c"];
+            Value t = g.addUnary(OpKind::ReLU, v["a"], "t");
+            Value s = g.addUnary(OpKind::Sum, t, "s");
+            Value u = g.addBinary(OpKind::Mul, t, c, "u");
+            Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }, {}, "t", 3, 1, 1},
+        {"tie, k=2, F=3: t=a*c+d, all inputs full-size, rule says keep (6 < 6 is false)", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, v["a"], v["c"], "t1"), v["d"], "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s"), t, "y"); }, {"d"}, "t", 2, 3, 1, 7, 7},
+        {"lose, k=2, F=4: t=a*c+d*e, all inputs full-size, rule says keep (8 < 7 is false)", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, v["a"], v["c"], "t1"), g.addBinary(OpKind::Mul, v["d"], v["e"], "t2"), "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s"), t, "y"); }, {"d", "e"}, "t", 2, 4, 1, 8, 9},
         {"self-use: y = t*t", 1, [](Graph& g, std::map<std::string, Value>& v) {
             Value a = v["a"], b = v["b"];
             Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, a, "r"), b, "t");
-            g.addBinary(OpKind::Mul, t, t, "y"); }},
+            g.addBinary(OpKind::Mul, t, t, "y"); }, {}, "t", 2, 1, 1, -1, -1, true},
         {"clone-name collision: a live original already owns t_r1", 1, [](Graph& g, std::map<std::string, Value>& v) {
             Value t = g.addUnary(OpKind::ReLU, v["a"], "t");
             Value existing = g.addUnary(OpKind::ReLU, v["a"], "t_r1");
             Value square = g.addBinary(OpKind::Mul, t, t, "square");
             g.addBinary(OpKind::Add, square, existing, "y"); }},
-        {"the cone IS the output: nothing to clone", 0, [](Graph& g, std::map<std::string, Value>& v) {
-            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }},
+        {"the cone IS the output: nothing to clone, even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }, {}, "", -1, -1, 0},
+        {"a shared REDUCTION is never cloned, even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value s = g.addUnary(OpKind::Sum, v["a"], "s");
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, v["a"], s, "u"), s, "y"); }, {}, "", -1, -1, 0},
+        {"a 33-op cone is over the size limit: refused even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = v["a"];
+            for (int i = 0; i < 33; ++i) t = g.addBinary(OpKind::Add, t, v["c"], "c" + std::to_string(i));
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s"), t, "y"); }, {}, "c32", 2, 2, 0},
+        {"a reduction feeding a cone is a frontier input, never part of the clone", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value a = v["a"];
+            Value s0 = g.addUnary(OpKind::Sum, a, "s0");
+            Value t = g.addBinary(OpKind::Mul, a, s0, "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), t, "y"); }, {}, "t", 2, 1, 1, -1, -1, false, 1},
         {"cone feeding two Sums", 1, [](Graph& g, std::map<std::string, Value>& v) {
             Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "r"), v["b"], "t");
             g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), g.addUnary(OpKind::Sum, t, "s2"), "y"); }},
@@ -307,10 +369,14 @@ static bool rematSelfChecks(std::string& report) {
         std::map<std::string, Value> in;
         std::map<int, Shape> declared;
         std::map<std::string, std::vector<float>> inputs;
-        for (const char* nm : {"a", "b", "c"}) {
+        std::vector<std::string> names = {"a", "b", "c"};
+        for (const std::string& e : rc.extra) names.push_back(e);
+        std::map<std::string, bool> isVec;
+        for (const std::string& nm : names) {
             Value v = g.addInput(nm);
             in[nm] = v;
-            const bool vec = std::string(nm) != "b";
+            const bool vec = nm != "b";     // b is the scalar input, unless a case does not use it
+            isVec[nm] = vec;
             declared[v.nodeId] = vec ? Shape{{static_cast<int>(N)}} : Shape{};
             std::vector<float> d(vec ? static_cast<size_t>(N) : 1u);
             for (size_t i = 0; i < d.size(); ++i) d[i] = std::sin(0.31f * static_cast<float>(i) + nm[0]) * 0.8f;
@@ -321,29 +387,67 @@ static bool rematSelfChecks(std::string& report) {
         std::map<int, Shape> shapes = inferShapes(g, declared);
         std::map<int, long long> counts;
         for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
-        RematStats rs;
-        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
-        std::map<int, Shape> d2;
-        for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
-        std::map<int, Shape> shapes2 = inferShapes(r, d2);
-        std::map<int, long long> counts2;
-        for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
         auto A = evaluateArrays(g, inputs, counts);
-        auto B = evaluateArrays(r, inputs, counts2);
-        FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
-        std::map<int, long long> counts3;
-        for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
-        auto C = evaluateArrays(fr.graph, inputs, counts3);
-        float worst = 0.0f;
-        for (const auto* X : {&B, &C}) {
-            const auto& ya = A.at("y"); const auto& yb = X->at("y");
-            if (ya.size() != yb.size()) { worst = 1e9f; continue; }
-            for (size_t i = 0; i < ya.size(); ++i) worst = std::max(worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
+        // One helper: rewrite (auto or forced), run the interpreter on the rewritten and on the fused rewritten graph, return worst difference.
+        struct Outcome { RematStats rs; float worst; long long traffic; };
+        auto trial = [&](bool force) {
+            Outcome o; o.worst = 0.0f;
+            Graph r = rematerializeCheapCones(g, counts, N, 32, o.rs, force);
+            std::map<int, Shape> d2;
+            for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
+            std::map<int, Shape> shapes2 = inferShapes(r, d2);
+            std::map<int, long long> counts2;
+            for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
+            auto B = evaluateArrays(r, inputs, counts2);
+            FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
+            std::map<int, long long> counts3;
+            for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
+            auto C = evaluateArrays(fr.graph, inputs, counts3);
+            for (const auto* X : {&B, &C}) {
+                const auto& ya = A.at("y"); const auto& yb = X->at("y");
+                if (ya.size() != yb.size()) { o.worst = 1e9f; continue; }
+                for (size_t i = 0; i < ya.size(); ++i) o.worst = std::max(o.worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
+            }
+            o.traffic = planTraffic(r, counts2, N);
+            return o;
+        };
+        const Outcome au = trial(false), fo = trial(true);
+        const long long keepTraffic = planTraffic(g, counts, N);
+        float keepWorst = 0.0f;
+        {
+            FusionResult kf = boundedReductionFusionPass(g, counts, 1000000);
+            std::map<int, long long> kc;
+            for (const auto& n : kf.graph.nodes()) kc[n->id] = counts.at(kf.representativeOldId.at(n->id));
+            auto K = evaluateArrays(kf.graph, inputs, kc);
+            const auto& ya = A.at("y"); const auto& yb = K.at("y");
+            if (ya.size() != yb.size()) keepWorst = 1e9f;
+            else for (size_t i = 0; i < ya.size(); ++i) keepWorst = std::max(keepWorst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
         }
-        const bool right = (rs.cones == rc.expectCones) && worst <= 1e-5f;
+        bool right = (au.rs.cones == rc.expectCones) && au.worst <= 1e-5f && fo.worst <= 1e-5f;
+        std::string detail;
+        if (rc.knownKeepDefect) {
+            detail += " KNOWN DEFECT in hammer_core.hpp: the fused plan WITHOUT the rewrite differs from the graph by " + std::to_string(keepWorst) + ";";
+            if (keepWorst <= 1e-5f) { right = false; detail += " the defect is GONE, update this case;"; }
+        } else if (keepWorst > 1e-5f) { right = false; detail += " the unrewritten fused plan is WRONG (worst " + std::to_string(keepWorst) + ");"; }
+        if (rc.expectForcedCones >= 0 && fo.rs.cones != rc.expectForcedCones) { right = false; detail += " forced cones=" + std::to_string(fo.rs.cones) + " (expected " + std::to_string(rc.expectForcedCones) + ");"; }
+        for (const RematCandidate& cd : fo.rs.cands) if (cd.take && (cd.name == "y" || cd.name == "s")) { right = false; detail += " forced pass took " + cd.name + ";"; }
+        if (rc.expectClones >= 0 && au.rs.clones != rc.expectClones) { right = false; detail += " clones=" + std::to_string(au.rs.clones) + " (expected " + std::to_string(rc.expectClones) + ");"; }
+        if (!rc.root.empty()) {
+            const RematCandidate* cd = nullptr;
+            for (const RematCandidate& x : au.rs.cands) if (x.name == rc.root) cd = &x;
+            if (!cd) { right = false; detail += " no candidate " + rc.root + ";"; }
+            else {
+                detail += " k=" + std::to_string(cd->uses) + " F=" + std::to_string(cd->F) + " k*F=" + std::to_string(cd->uses * cd->F) + " vs F+1+k=" + std::to_string(cd->F + 1 + cd->uses) + ";";
+                if (rc.expectK >= 0 && (cd->uses != rc.expectK || cd->F != rc.expectF)) { right = false; detail += " EXPECTED k=" + std::to_string(rc.expectK) + " F=" + std::to_string(rc.expectF) + ";"; }
+            }
+        }
+        if (rc.trafficMaterialise >= 0) {
+            detail += " plan traffic: materialise " + std::to_string(keepTraffic) + ", recompute " + std::to_string(fo.traffic) + ";";
+            if (keepTraffic != rc.trafficMaterialise || fo.traffic != rc.trafficRecompute) { right = false; detail += " EXPECTED " + std::to_string(rc.trafficMaterialise) + " and " + std::to_string(rc.trafficRecompute) + ";"; }
+        }
         ok = ok && right;
-        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(rs.cones) + " (expected " +
-                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(worst) + "\n";
+        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(au.rs.cones) + " (expected " +
+                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(std::max(au.worst, fo.worst)) + "," + detail + "\n";
     }
     return ok;
 }
