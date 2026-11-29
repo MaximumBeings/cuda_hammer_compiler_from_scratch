@@ -445,6 +445,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Part 8, Chapter 42 — CPU stage and H100 execution recorded">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chapter-42-revised-protocol-november-29-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter 42 revised protocol, November 29, 2026
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2499,6 +2516,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Part 8, Chapter 42 — CPU stage and H100 execution recorded">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#chapter-42-revised-protocol-november-29-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter 42 revised protocol, November 29, 2026
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2602,6 +2636,10 @@
 <p>The supplied CPU evidence remains under <code>validation/part8/posthoc3-2026-11-29/</code>, with independent preflight checks under its <code>fresh-review/</code> directory. H100 execution, tested sources, failures, per-batch data and criterion decisions are under <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3"><code>validation/part8/results/h100-posthoc3/</code></a>.</p>
 <p>Numerical correctness, algorithm/kernel identity, graph replay and the gross prefill-latency gate passed for the recorded experiment. The decode host-overhead claim is UNDECIDED because its null control failed. The constructed FP32 comparison has a different ReLU contract and lacks numerical error magnitudes; its timing result is not an equivalent-projection speedup. Every BF16 fixture was served, so GPU unsupported-path behavior remains unexercised. The tile's registered prediction and retained TF32 failures are reported without loosening tolerances.</p>
 <p>The repeated-materialized-operand fusion defect in the frozen Chapter 18 core remains open, and the help/tie/lose GPU arms remain unimplemented. Stage 0 bypasses that IR. Chapter 42 links to the execution record; a dedicated scoped projection collector is required before publishing GPU values inline. The pod was stopped after safe evidence retrieval and checksum verification. Credential-bearing raw profiler containers were excluded; derived CSV is preserved.</p>
+<h3 id="chapter-42-revised-protocol-november-29-2026">Chapter 42 revised protocol, November 29, 2026<a class="headerlink" href="#chapter-42-revised-protocol-november-29-2026" title="Permanent link">&para;</a></h3>
+<p>The <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/posthoc3-review2-2026-11-29">independent review and integration record</a> adds exact registered-shape rounding checks, tri-state failures, a structural self-use guard and a frozen evaluator. Integration checks pass: 84 dispatcher/checker cases, 138 kernel shim cases, 160 GEMM shim cases, 34 evaluator regressions and 86 mutation cases. Only 14 GEMM shim cases execute the new vector tile; one older mutation is detected only by a crash/timeout.</p>
+<p>The first revised H100 record is preserved at <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-review2">h100-posthoc3-review2</a>, including three failed TF32 rows and clock-based UNDECIDED outcomes. A final audit found that its timing process omitted the full capture/replay phase; its emitted timing verdicts are conditional, not a fully protocol-compliant conclusion. The corrected harness forces that guard in every timing process. The original experiment's A5 remains UNDECIDED under its original criteria.</p>
+<p>The <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-capturefix">completed capture-guard rerun</a> uses 82f6588 and records successful full capture/replay checks in both processes, zero memory-checker errors and independent Nsight kernel identity. A5 passes under the revised method; A4/A6 remain UNDECIDED because of clock drift or insufficient samples. Workspace-race safety is still unexercised with the selected zero-workspace algorithm. Both pods used for the revision are stopped, with safe archives verified first.</p>
 
 
 

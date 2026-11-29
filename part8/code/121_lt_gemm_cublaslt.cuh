@@ -5,7 +5,7 @@
 // the direct baseline in 125_bench_lt_projection.cu, so a difference between the two arms cannot come from a different algorithm choice.
 //
 // Contract with the dispatcher (see 120_lt_gemm_core.hpp):  Plan, Stream, create, run, alloc_workspace, free_workspace.
-// The earlier backend has an archived H100 record. This revised tri-state backend requires a fresh GPU run.
+// The supplied CPU stage only compiled this backend; subsequent H100 tests are in validation/part8/results/.
 #pragma once
 #include <cublasLt.h>
 #include <cuda_runtime.h>
