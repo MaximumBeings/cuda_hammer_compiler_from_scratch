@@ -43,6 +43,12 @@
     "docs/part7/32-nlp-transformers-a-real-bag-of-embeddings-classifier.md",
     "docs/part7/33-scientific-computing-a-real-finite-difference-heat-stencil.md",
     "docs/part7/34-quantitative-finance-a-real-binomial-option-pricer.md",
+    "docs/part8/35-benchmarking-the-moat-method-and-harness.md",
+    "docs/part8/36-an-optimized-cuda-backend.md",
+    "docs/part8/37-cuda-hammer-against-hand-written-cuda.md",
+    "docs/part8/38-against-triton-torch-compile-and-cutile.md",
+    "docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md",
+    "docs/part8/40-reading-the-results-and-the-limits-of-the-claim.md",
     "docs/validation-status.md"
   ],
   "sources": [
@@ -153,7 +159,23 @@
     "docs/part7/code/089_the_whole_stencil_chain_fused_and_vectorized_for_real.cpp",
     "docs/part7/code/090_terminal_payoff_via_relu_a_real_exact_fit.cpp",
     "docs/part7/code/091_the_whole_binomial_tree_as_one_static_graph_european_put.cpp",
-    "docs/part7/code/092_early_exercise_via_relu_as_max_the_american_put_fused_and_vectorized_for_real.cpp"
+    "docs/part7/code/092_early_exercise_via_relu_as_max_the_american_put_fused_and_vectorized_for_real.cpp",
+    "docs/part8/code/110_hammer_bench_codegen.cc",
+    "docs/part8/code/111_bench_cuda.cu",
+    "docs/part8/code/112_shim_test.cc",
+    "docs/part8/code/113_bench_gemm.cu",
+    "docs/part8/code/114_hammer_gemm_codegen.cc",
+    "docs/part8/code/115_gemm_shim_test.cc",
+    "docs/part8/code/116_bench_python.py",
+    "docs/part8/code/117_collect_results.py",
+    "docs/part8/code/118_mutation_suite.py",
+    "docs/part8/code/bench_common.hpp",
+    "docs/part8/code/bench_runtime.hpp",
+    "docs/part8/code/cuda_shim.hpp",
+    "docs/part8/code/hammer_backend_v1.hpp",
+    "docs/part8/code/hammer_core.hpp",
+    "docs/part8/code/hand_kernels.cuh",
+    "docs/part8/code/run_part8_benchmarks.sh"
   ],
   "gpu_drivers": {
     "docs/part4/code/042_from_loops_to_threads_a_cuda_elementwise_kernel_generator.cu": [

@@ -51,6 +51,15 @@ This is the full planned outline. Check this file first before starting any new 
 ## Part 7 -- CUDA Hammer in Practice: Real-World Domain Applications
 A closing, capstone part: CUDA Hammer, exactly as built through Parts 1-6 (no new toolchain, no hidden extra machinery -- no new `OpKind`, no new pass, no new backend), pointed at real problems from different industries -- the deliberate "aura of sophistication" the earlier case-study chapters (Part 6, which studies OTHER real compilers) don't by themselves provide, since Part 6 is about how XLA/TVM/Triton/etc. work, not about CUDA Hammer itself doing real work. Domains and chapter order COMMITTED 2026-09-23 (user selected all four from the candidate list): 31 Computer Vision, 32 NLP/Transformers, 33 Scientific Computing, 34 Quantitative Finance. Each chapter is scoped to what CUDA Hammer's own real op set (`Input`/`Const`/`Add`/`Mul`/`ReLU`/`Sum`) can genuinely express, using real, citable staging techniques (e.g. Ch31's im2col) for the one thing that op set cannot do on its own (reading a neighbor) rather than inventing a new primitive -- an honest scope constraint stated in each chapter, not hidden. Recsys and robotics/edge inference were candidates but were NOT selected; not planned unless the user asks to add them later.
 
+## Part 8 -- Benchmarks: Measuring the Moat
+Added 2026-11-29. Chapters 35-40 benchmark CUDA Hammer's generated CUDA against hand-written CUDA, PyTorch eager, `torch.compile`, Triton, cuTile, cuBLAS/cuBLASLt and CUTLASS. Claims C1-C7 and their pass conditions are fixed before any measurement; all results tables are RESULTS-PENDING until a GPU host's JSON is committed under `validation/part8/results/`.
+- 35. Benchmarking the Moat: Method and Harness
+- 36. An Optimized CUDA Backend
+- 37. CUDA Hammer Against Hand-Written CUDA
+- 38. Against Triton, torch.compile and cuTile
+- 39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
+- 40. Reading the Results, and the Limits of the Claim
+
 ## Appendices
 - A. Installation and Setup -- Building CUDA Hammer's Toolchain (DONE, commit 1f4d7c6)
 - B. Practice Quiz (DONE, commit de3d4f0)

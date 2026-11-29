@@ -1,0 +1,7 @@
+# Triton 3.9.0: every kernel in 116_bench_python.py compiled to cubin for sm_90 (compile only, NOT executed; no GPU here); re-run after the harness changes of the review round
+_tri_chain8 compiled to cubin,llir,ptx,source,ttgir,ttir
+_tri_sumchain compiled to cubin,llir,ptx,source,ttgir,ttir
+_tri_diamond_sum compiled to cubin,llir,ptx,source,ttgir,ttir
+_tri_diamond_out compiled to cubin,llir,ptx,source,ttgir,ttir
+_tri_sum compiled to cubin,llir,ptx,source,ttgir,ttir
+_tri_center compiled to cubin,llir,ptx,source,ttgir,ttir

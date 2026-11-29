@@ -1,0 +1,45 @@
+// Chapter 36: correctness before speed -- run every Part 8 kernel on the CPU through cuda_shim.hpp.
+// 112_shim_test.cc
+//
+// Executes every generated Hammer plan and every hand-written baseline (with real thread-level
+// __syncthreads, shared memory, warp shuffles and atomics) and compares each output with a
+// double-precision host reference. This proves the KERNEL LOGIC. It says nothing about speed and
+// is no substitute for the same check on a GPU (111_bench_cuda.cu repeats it before timing).
+//
+// Build: ./hammer_bench_codegen --out generated --v1-sizes 4096,4099
+//        g++ -std=c++17 -O2 -pthread -I. -Igenerated 112_shim_test.cc -o shim_test
+// Run:   ./shim_test
+#include "cuda_shim.hpp"
+#include "bench_common.hpp"
+#include "hammer_registry.cuh"
+#include "hand_kernels.cuh"
+#include "bench_runtime.hpp"
+
+int main() {
+    // 256 and 259 are the small-n probe sizes (the GPU harness repeats them untimed): there the elementwise term of
+    // diamond's output is still visible. 4096 and 4099 are multiples of 4 (float4 path) and ragged (scalar path).
+    const long long sizes[] = {256, 259, 4096, 4099};
+    int tested = 0, failed = 0;
+    std::printf("=== Chapter 36: CPU-shim correctness run ===\n\n");
+    std::printf("%-30s %7s %-14s %-9s %s\n", "plan", "n", "mode", "kernels", "worst-rel-error  result");
+    for (long long n : sizes) {
+        std::vector<const HammerPlan*> all;
+        for (int i = 0; i < hammer_num_plans; ++i) all.push_back(&hammer_plans[i]);
+        for (int i = 0; i < hand_num_plans; ++i) all.push_back(&hand_plans[i]);
+        for (const HammerPlan* p : all) {
+            if (p->fixedN != 0 && p->fixedN != n) continue;
+            if (std::string(p->workload) == "stream" && (n & 3)) continue;
+            HostInputs in = makeInputs(p->workload, n);
+            PlanInstance inst;
+            std::string err = instantiate(*p, n, in, inst);
+            if (!err.empty()) { std::printf("%-30s %7lld SETUP FAILED: %s\n", p->id, n, err.c_str()); ++failed; continue; }
+            runTwiceForCheck(*p, inst, n);
+            CheckResult r = checkOutput(readOutput(inst), referenceOutput(p->workload, in, n), referenceAbsSum(p->workload, in, n));
+            std::printf("%-30s %7lld %-14s %-9d %.3e        %s\n", p->id, n, p->mode, p->kernels, r.worstRel, r.ok ? "PASS" : "FAIL");
+            ++tested; if (!r.ok) ++failed;
+            releaseInstance(inst);
+        }
+    }
+    std::printf("\n%d plan runs, %d failed\n", tested, failed);
+    return failed ? 1 : 0;
+}

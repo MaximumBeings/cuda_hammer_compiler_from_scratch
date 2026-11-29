@@ -1,0 +1,12 @@
+# 2026-11-29T01:53:52Z  Build cuda_12.0.r12.0/compiler.32267302_0
+$ nvcc -std=c++17 -O3 -arch=sm_80 -I. -Igenerated 111_bench_cuda.cu -o bench_cuda
+exit: 0
+$ nvcc -std=c++17 -O3 -arch=sm_80 -I. -Igenerated -c 113_bench_gemm.cu   (compile only: no cuBLAS libraries on this machine, no CUTLASS)
+exit: 0
+$ nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated 111_bench_cuda.cu -o bench_cuda
+exit: 0
+$ nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated -c 113_bench_gemm.cu   (compile only: no cuBLAS libraries on this machine, no CUTLASS)
+exit: 0
+$ nvcc -std=c++17 -O3 -arch=sm_80 -I. -Igenerated -DHAMMER_WITH_CUTLASS -I<cutlass v4.3.6>/include -c 113_bench_gemm.cu
+warnings (all inside CUTLASS headers): 13
+exit 0

@@ -1,0 +1,56 @@
+baseline: 118 plan runs, 0 failed
+
+CAUGHT    v1: final chain8 term is dropped
+          1 substitution(s); 1 of 118 plan runs failed: chain8_fused_v1_n4096@4096
+CAUGHT    unfused_v2: elementwise multiplication is dropped
+          3 substitution(s); 2 of 118 plan runs failed: chain8_unfused_v2@259, chain8_unfused_v2@4099
+CAUGHT    stream: final vector is not written
+          1 substitution(s); 6 of 118 plan runs failed: stream_hand_fused_w1@256, stream_hand_fused_w2@256, stream_hand_fused_w4@256, stream_hand_fused_w1@4096, stream_hand_fused_w2@4096, stream_hand_fused_w4@4096
+CAUGHT    sumchain: every block overwrites the sum instead of atomicAdd
+          2 substitution(s); 3 of 118 plan runs failed: sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
+CAUGHT    sumchain: the reduction contributes nothing
+          2 substitution(s); 4 of 118 plan runs failed: sumchain_fused_v2@256, sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
+CAUGHT    sumchain: every block is counted twice
+          2 substitution(s); 4 of 118 plan runs failed: sumchain_fused_v2@256, sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
+CAUGHT    sumchain: the last grid-stride iteration is skipped (vector path)
+          1 substitution(s); 1 of 118 plan runs failed: sumchain_fused_v2@4096
+CAUGHT    sumchain: the ragged tail is skipped (scalar path)
+          1 substitution(s); 1 of 118 plan runs failed: sumchain_fused_v2@4099
+CAUGHT    chain8: the last elementwise term is dropped (vector path)
+          4 substitution(s); 2 of 118 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
+CAUGHT    chain8: the last elementwise term is dropped (scalar path)
+          1 substitution(s); 2 of 118 plan runs failed: chain8_fused_v2@259, chain8_fused_v2@4099
+CAUGHT    chain8: the last vector is skipped
+          1 substitution(s); 2 of 118 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
+CAUGHT    diamond: y = s (the elementwise term t5*b is dropped)
+          1 substitution(s); 2 of 118 plan runs failed: diamond_fused_v2@259, diamond_fused_v2@4099
+CAUGHT    diamond: y = s (the elementwise term is dropped, vector path)
+          4 substitution(s); 2 of 118 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@4096
+CAUGHT    diamond: the sum is dropped
+          2 substitution(s); 4 of 118 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@259, diamond_fused_v2@4096, diamond_fused_v2@4099
+CAUGHT    meancenter: the mean is dropped
+          2 substitution(s); 4 of 118 plan runs failed: meancenter_fused_v2@256, meancenter_fused_v2@259, meancenter_fused_v2@4096, meancenter_fused_v2@4099
+CAUGHT    hand: only lane 1 of the final warp-shuffle reduction writes (wrong lane)
+          1 substitution(s); 48 of 118 plan runs failed: diamond_hand_unfused@256, diamond_hand_fused_w1@256, diamond_hand_fused_w2@256, diamond_hand_fused_w4@256, sumchain_hand_unfused@256, sumchain_hand_fused_w1@256 ...
+CAUGHT    hand: meancenter forgets to subtract the mean (vector path)
+          1 substitution(s); 6 of 118 plan runs failed: meancenter_hand_fused_w1@256, meancenter_hand_fused_w2@256, meancenter_hand_fused_w4@256, meancenter_hand_fused_w1@4096, meancenter_hand_fused_w2@4096, meancenter_hand_fused_w4@4096
+CAUGHT    hand: diamond output drops t5*b
+          1 substitution(s); 6 of 118 plan runs failed: diamond_hand_fused_w1@256, diamond_hand_fused_w2@256, diamond_hand_fused_w4@256, diamond_hand_fused_w1@4096, diamond_hand_fused_w2@4096, diamond_hand_fused_w4@4096
+CAUGHT    hand: diamond output re-reads the first wave on later grid-stride iterations
+          1 substitution(s); 1 of 118 plan runs failed: diamond_hand_fused_w1@4096
+CAUGHT    diamond: output re-reads the first wave on later grid-stride iterations (vector path)
+          1 substitution(s); 1 of 118 plan runs failed: diamond_fused_v2@4096
+CAUGHT    sumchain: the grid-stride step is doubled (vector path skips every other wave)
+          1 substitution(s); 1 of 118 plan runs failed: sumchain_fused_v2@4096
+CAUGHT    meancenter: the grid-stride step is doubled (vector path skips every other wave)
+          2 substitution(s); 1 of 118 plan runs failed: meancenter_fused_v2@4096
+CAUGHT    diamond: the accumulator is never zeroed before the reduction
+          1 substitution(s); 4 of 118 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@259, diamond_fused_v2@4096, diamond_fused_v2@4099
+CAUGHT    hand: sumchain fused forgets to zero its accumulator
+          1 substitution(s); 12 of 118 plan runs failed: sumchain_hand_fused_w1@256, sumchain_hand_fused_w2@256, sumchain_hand_fused_w4@256, sumchain_hand_fused_w1@259, sumchain_hand_fused_w2@259, sumchain_hand_fused_w4@259 ...
+CAUGHT    chain8: one output element is NaN (scalar path)
+          1 substitution(s); 2 of 118 plan runs failed: chain8_fused_v2@259, chain8_fused_v2@4099
+CAUGHT    chain8: one output element is NaN (vector path)
+          1 substitution(s); 2 of 118 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
+
+26 mutations, 26 caught, 0 missed

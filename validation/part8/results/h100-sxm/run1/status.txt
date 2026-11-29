@@ -1,0 +1,6 @@
+build_cuda exit=0
+build_gemm exit=0
+cuda_harness exit=1
+gemm_harness exit=0
+python_harness exit=1
+collect exit=0

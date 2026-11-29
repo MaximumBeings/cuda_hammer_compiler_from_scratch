@@ -109,6 +109,13 @@ nav:
       - "32. NLP / Transformers: A Real Bag-of-Embeddings Classifier": part7/32-nlp-transformers-a-real-bag-of-embeddings-classifier.md
       - "33. Scientific Computing: A Real Finite-Difference Heat Stencil": part7/33-scientific-computing-a-real-finite-difference-heat-stencil.md
       - "34. Quantitative Finance: A Real Binomial Option Pricer": part7/34-quantitative-finance-a-real-binomial-option-pricer.md
+  - "Part 8 -- Benchmarks: Measuring the Moat":
+      - "35. Benchmarking the Moat: Method and Harness": part8/35-benchmarking-the-moat-method-and-harness.md
+      - "36. An Optimized CUDA Backend": part8/36-an-optimized-cuda-backend.md
+      - "37. CUDA Hammer Against Hand-Written CUDA": part8/37-cuda-hammer-against-hand-written-cuda.md
+      - "38. Against Triton, torch.compile and cuTile": part8/38-against-triton-torch-compile-and-cutile.md
+      - "39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS": part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md
+      - "40. Reading the Results, and the Limits of the Claim": part8/40-reading-the-results-and-the-limits-of-the-claim.md
   - "Appendices":
       - "A. Installation and Setup -- Building CUDA Hammer's Toolchain": appendix/a-installation-and-setup-building-cuda-hammers-toolchain.md
       - "B. Practice Quiz": appendix/b-practice-quiz.md

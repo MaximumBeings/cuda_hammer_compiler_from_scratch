@@ -1,0 +1,28 @@
+# CPU simulations, NOT GPU results. Hypothesis behind Section 36.1: Chapter 18's reduction issues one fp32 atomicAdd per element, and a running fp32 sum
+# loses its terms once the sum's ulp exceeds twice the term. Two simulations are recorded here.
+#
+# (1) sumchain, sequential fp32 (numpy cumsum) against float64 (the first version of this file):
+n=2^16  exact 5523.9  sequential fp32 5523.9  |error|/sum|terms| = 3.14e-07  (harness tolerance 2e-5)
+n=2^20  exact 87251.9  sequential fp32 87253.5  |error|/sum|terms| = 1.20e-05  (harness tolerance 2e-5)
+n=2^24  exact 1399002.2  sequential fp32 1403694.9  |error|/sum|terms| = 2.24e-03  (harness tolerance 2e-5)
+#
+# (2) all three reductions, with the harness's own inputs and checker (v1-sequential-sum-sim.cc, built against docs/part8/code/bench_common.hpp), in ascending
+# and in a random order of the terms. The order barely matters: once the running sum's spacing is larger than twice a term, the term is rounded away whatever
+# order it arrives in. So the GPU's atomic order does not rescue Chapter 18; "may fail" in the first version of this note was too weak for diamond and sumchain.
+v1 diamond    n=16777216 order=asc  s=15809459.0 worstRel=1.598e-01 FAIL
+v1 diamond    n=16777216 order=rand s=15809399.0 worstRel=1.598e-01 FAIL
+v1 sumchain   n=16777216 order=asc  s=1402845.4 worstRel=2.129e-03 FAIL
+v1 sumchain   n=16777216 order=rand s=1402922.8 worstRel=2.166e-03 FAIL
+v1 meancenter n=16777216 order=asc  s=8389914.0 worstRel=1.120e-05 PASS
+v1 meancenter n=16777216 order=rand s=8389531.0 worstRel=1.163e-05 PASS
+v1 diamond    n=67108864 order=asc  s=16777216.0 worstRel=6.923e-01 FAIL
+v1 diamond    n=67108864 order=rand s=16777216.0 worstRel=6.923e-01 FAIL
+v1 sumchain   n=67108864 order=asc  s=5920406.5 worstRel=3.868e-02 FAIL
+v1 sumchain   n=67108864 order=rand s=5921819.0 worstRel=3.884e-02 FAIL
+v1 meancenter n=67108864 order=asc  s=33554432.0 worstRel=9.065e-06 PASS
+v1 meancenter n=67108864 order=rand s=33554432.0 worstRel=9.065e-06 PASS
+#
+# Reading: diamond and sumchain FAIL at 2^24 and 2^26 in both orders (diamond's sum sticks at exactly 16777216 = 2^24, where fp32 spacing is 2, so terms below 1 vanish).
+# meancenter passes at 2^26 ONLY BY COINCIDENCE of the input: its inputs have mean 0.5, so the true sum, 2^25 = 33554432, is the very value where the fp32 running sum
+# stalls (s = 33554432.0 in both orders). It is a numerically broken reduction that the chosen input happens not to expose; do not read its pass as evidence that Chapter 18 sums correctly.
+# Consequence for claim C3 (Section 35.3): it is not decidable as originally written for all four workloads; the collector reports V1-FAILED rows (Chapter 18 did not produce a correct result) and decides on the rest.

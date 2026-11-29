@@ -2,6 +2,8 @@
 
 Source for the [published book](https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/).
 
+Part 8 (Chapters 35–40) now includes three full H100 benchmark runs against hand CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS. Raw JSON, logs, system information and tested sources are under `validation/part8/results/h100-sxm/`. The tables preserve failures and are checked against their specific dataset by `python3 tools/verify_part8.py`.
+
 ## Build and verify the documentation
 
 ```sh

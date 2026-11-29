@@ -1,0 +1,141 @@
+n=2048      chain8      torch_eager                  ok   median 0.0217 ms
+n=2048      chain8      torch_compile                ok   median 0.0052 ms
+n=2048      chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0051 ms
+n=2048      chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0053 ms
+n=2048      chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0053 ms
+n=2048      chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0053 ms
+n=2048      chain8      cutile[tile=2048]            ok   median 0.0058 ms
+n=2048      sumchain    torch_eager                  ok   median 0.0149 ms
+n=2048      sumchain    torch_compile                ok   median 0.0053 ms
+n=2048      sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0079 ms
+n=2048      sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0080 ms
+n=2048      sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0080 ms
+n=2048      sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0083 ms
+n=2048      sumchain    cutile[tile=2048]            ok   median 0.0083 ms
+n=2048      meancenter  torch_eager                  ok   median 0.0131 ms
+n=2048      meancenter  torch_compile                ok   median 0.0055 ms
+n=2048      meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0100 ms
+n=2048      meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0099 ms
+n=2048      meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0098 ms
+n=2048      meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0098 ms
+n=2048      meancenter  cutile[tile=2048]            ok   median 0.0112 ms
+n=2048      diamond     torch_eager                  ok   median 0.0235 ms
+n=2048      diamond     torch_compile                ok   median 0.0054 ms
+n=2048      diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0098 ms
+n=2048      diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0102 ms
+n=2048      diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0098 ms
+n=2048      diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0102 ms
+n=2048      diamond     cutile[tile=2048]            ok   median 0.0112 ms
+n=65536     chain8      torch_eager                  ok   median 0.0244 ms
+n=65536     chain8      torch_compile                ok   median 0.0058 ms
+n=65536     chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0058 ms
+n=65536     chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0067 ms
+n=65536     chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0067 ms
+n=65536     chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0074 ms
+n=65536     chain8      cutile[tile=2048]            ok   median 0.0060 ms
+n=65536     sumchain    torch_eager                  ok   median 0.0226 ms
+n=65536     sumchain    torch_compile                ok   median 0.0099 ms
+n=65536     sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0093 ms
+n=65536     sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0090 ms
+n=65536     sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0093 ms
+n=65536     sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0119 ms
+n=65536     sumchain    cutile[tile=2048]            ok   median 0.0099 ms
+n=65536     meancenter  torch_eager                  ok   median 0.0273 ms
+n=65536     meancenter  torch_compile                ok   median 0.0109 ms
+n=65536     meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0115 ms
+n=65536     meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0114 ms
+n=65536     meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0115 ms
+n=65536     meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0123 ms
+n=65536     meancenter  cutile[tile=2048]            ok   median 0.0122 ms
+n=65536     diamond     torch_eager                  ok   median 0.0323 ms
+n=65536     diamond     torch_compile                ok   median 0.0111 ms
+n=65536     diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0112 ms
+n=65536     diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0114 ms
+n=65536     diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0117 ms
+n=65536     diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0126 ms
+n=65536     diamond     cutile[tile=2048]            ok   median 0.0122 ms
+n=1048576   chain8      torch_eager                  ok   median 0.0403 ms
+n=1048576   chain8      torch_compile                ok   median 0.0090 ms
+n=1048576   chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0091 ms
+n=1048576   chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0092 ms
+n=1048576   chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0092 ms
+n=1048576   chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0094 ms
+n=1048576   chain8      cutile[tile=2048]            ok   median 0.0090 ms
+n=1048576   sumchain    torch_eager                  ok   median 0.0287 ms
+n=1048576   sumchain    torch_compile                ok   median 0.0117 ms
+n=1048576   sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0118 ms
+n=1048576   sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0113 ms
+n=1048576   sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0123 ms
+n=1048576   sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0129 ms
+n=1048576   sumchain    cutile[tile=2048]            ok   median 0.0144 ms
+n=1048576   meancenter  torch_eager                  ok   median 0.0231 ms
+n=1048576   meancenter  torch_compile                ok   median 0.0137 ms
+n=1048576   meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0148 ms
+n=1048576   meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0141 ms
+n=1048576   meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0138 ms
+n=1048576   meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0138 ms
+n=1048576   meancenter  cutile[tile=2048]            ok   median 0.0175 ms
+n=1048576   diamond     torch_eager                  FAIL output differs from float64 reference
+n=1048576   diamond     torch_compile                ok   median 0.0137 ms
+n=1048576   diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0149 ms
+n=1048576   diamond     triton[BLOCK=2048,warps=4]   FAIL output differs from float64 reference
+n=1048576   diamond     triton[BLOCK=4096,warps=8]   FAIL output differs from float64 reference
+n=1048576   diamond     triton[BLOCK=8192,warps=8]   FAIL output differs from float64 reference
+n=1048576   diamond     cutile[tile=2048]            ok   median 0.0175 ms
+n=16777216  chain8      torch_eager                  ok   median 0.4688 ms
+n=16777216  chain8      torch_compile                ok   median 0.0652 ms
+n=16777216  chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0652 ms
+n=16777216  chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0672 ms
+n=16777216  chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0664 ms
+n=16777216  chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0671 ms
+n=16777216  chain8      cutile[tile=2048]            ok   median 0.0654 ms
+n=16777216  sumchain    torch_eager                  ok   median 0.2879 ms
+n=16777216  sumchain    torch_compile                ok   median 0.0518 ms
+n=16777216  sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0561 ms
+n=16777216  sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0521 ms
+n=16777216  sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0509 ms
+n=16777216  sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0532 ms
+n=16777216  sumchain    cutile[tile=2048]            ok   median 0.0925 ms
+n=16777216  meancenter  torch_eager                  ok   median 0.0901 ms
+n=16777216  meancenter  torch_compile                ok   median 0.0716 ms
+n=16777216  meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0829 ms
+n=16777216  meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0771 ms
+n=16777216  meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0738 ms
+n=16777216  meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0736 ms
+n=16777216  meancenter  cutile[tile=2048]            ok   median 0.1226 ms
+n=16777216  diamond     torch_eager                  FAIL output differs from float64 reference
+n=16777216  diamond     torch_compile                FAIL output differs from float64 reference
+n=16777216  diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0832 ms
+n=16777216  diamond     triton[BLOCK=2048,warps=4]   FAIL output differs from float64 reference
+n=16777216  diamond     triton[BLOCK=4096,warps=8]   FAIL output differs from float64 reference
+n=16777216  diamond     triton[BLOCK=8192,warps=8]   FAIL output differs from float64 reference
+n=16777216  diamond     cutile[tile=2048]            ok   median 0.1234 ms
+n=67108864  chain8      torch_eager                  ok   median 1.8001 ms
+n=67108864  chain8      torch_compile                ok   median 0.2582 ms
+n=67108864  chain8      triton[BLOCK=1024,warps=4]   ok   median 0.2624 ms
+n=67108864  chain8      triton[BLOCK=2048,warps=4]   ok   median 0.2670 ms
+n=67108864  chain8      triton[BLOCK=4096,warps=8]   ok   median 0.2649 ms
+n=67108864  chain8      triton[BLOCK=8192,warps=8]   ok   median 0.2660 ms
+n=67108864  chain8      cutile[tile=2048]            ok   median 0.2624 ms
+n=67108864  sumchain    torch_eager                  ok   median 1.0779 ms
+n=67108864  sumchain    torch_compile                ok   median 0.1811 ms
+n=67108864  sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.1817 ms
+n=67108864  sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.1781 ms
+n=67108864  sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.1789 ms
+n=67108864  sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.1788 ms
+n=67108864  sumchain    cutile[tile=2048]            ok   median 0.3379 ms
+n=67108864  meancenter  torch_eager                  ok   median 0.3127 ms
+n=67108864  meancenter  torch_compile                ok   median 0.2694 ms
+n=67108864  meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.3244 ms
+n=67108864  meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.2759 ms
+n=67108864  meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.2707 ms
+n=67108864  meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.2717 ms
+n=67108864  meancenter  cutile[tile=2048]            ok   median 0.4657 ms
+n=67108864  diamond     torch_eager                  FAIL output differs from float64 reference
+n=67108864  diamond     torch_compile                FAIL output differs from float64 reference
+n=67108864  diamond     triton[BLOCK=1024,warps=4]   FAIL output differs from float64 reference
+n=67108864  diamond     triton[BLOCK=2048,warps=4]   FAIL output differs from float64 reference
+n=67108864  diamond     triton[BLOCK=4096,warps=8]   FAIL output differs from float64 reference
+n=67108864  diamond     triton[BLOCK=8192,warps=8]   FAIL output differs from float64 reference
+n=67108864  diamond     cutile[tile=2048]            ok   median 0.4718 ms
+wrote /workspace/hammer/run1/results_python.json (140 rows, 15 failed)

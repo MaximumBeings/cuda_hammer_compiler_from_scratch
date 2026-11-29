@@ -1,0 +1,6 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.108s
+
+OK
+PASS: 1 HTML pages; 1 relative targets/fragments; no duplicate IDs

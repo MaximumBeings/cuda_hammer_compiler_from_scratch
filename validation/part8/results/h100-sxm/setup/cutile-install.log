@@ -1,0 +1,34 @@
+Collecting cuda-tile[tileiras]
+  Downloading cuda_tile-1.8.1-cp312-cp312-manylinux2014_x86_64.whl.metadata (7.3 kB)
+Requirement already satisfied: typing-extensions in /usr/local/lib/python3.12/dist-packages (from cuda-tile[tileiras]) (4.15.0)
+Collecting cuda-toolkit<13.6,>=13.2 (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading cuda_toolkit-13.5.0-py2.py3-none-any.whl.metadata (24 kB)
+Collecting nvidia-cuda-crt==13.5.37.* (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading nvidia_cuda_crt-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-nvcc==13.5.37.* (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading nvidia_cuda_nvcc-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cuda-runtime==13.5.37.* (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading nvidia_cuda_runtime-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-nvvm==13.5.37.* (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading nvidia_nvvm-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-tileiras==13.5.37.* (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading nvidia_cuda_tileiras-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-nvjitlink<14,>=13.5.37 (from cuda-toolkit[nvcc,nvvm,tileiras]<13.6,>=13.2; extra == "tileiras"->cuda-tile[tileiras])
+  Downloading nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+Downloading cuda_tile-1.8.1-cp312-cp312-manylinux2014_x86_64.whl (536 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.3/536.3 kB 45.6 MB/s  0:00:00
+Downloading cuda_toolkit-13.5.0-py2.py3-none-any.whl (2.7 kB)
+Downloading nvidia_cuda_crt-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (166 kB)
+Downloading nvidia_cuda_nvcc-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (47.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.0/47.0 MB 449.7 MB/s  0:00:00
+Downloading nvidia_cuda_runtime-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 352.2 MB/s  0:00:00
+Downloading nvidia_cuda_tileiras-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (42.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.2/42.2 MB 3.6 MB/s  0:00:11
+Downloading nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (46.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.6/46.6 MB 289.5 MB/s  0:00:00
+Downloading nvidia_nvvm-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (75.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 75.1/75.1 MB 440.9 MB/s  0:00:00
+Installing collected packages: cuda-toolkit, nvidia-nvvm, nvidia-nvjitlink, nvidia-cuda-runtime, nvidia-cuda-crt, cuda-tile, nvidia-cuda-nvcc, nvidia-cuda-tileiras
+
+Successfully installed cuda-tile-1.8.1 cuda-toolkit-13.5.0 nvidia-cuda-crt-13.5.37 nvidia-cuda-nvcc-13.5.37 nvidia-cuda-runtime-13.5.37 nvidia-cuda-tileiras-13.5.37 nvidia-nvjitlink-13.5.37 nvidia-nvvm-13.5.37

@@ -43,8 +43,14 @@ The instance had Python 3.12.3, PyTorch 2.7.0, Triton 3.3.0, NumPy 1.26.4 and JA
 
 Actual commands, device metadata, numerical output, sanitizer summaries and source hashes are retained in [GPU code-generation logs](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/accuracy-fixes/gpu), [A100 case-study logs](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/accuracy-fixes/a100-case-studies), and [Linux host records](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/linux-host). These historical results supersede the original no-device diagnostics for their exercised revision and cases; they do not validate later CUDA-generator changes.
 
+## Part 8 (benchmarks) — H100 execution recorded
+
+Recorded under `validation/part8/`: generator output and interpreter fusion checks, CPU execution of every generated and hand-written kernel (118/118 plan runs at four sizes including two small probe sizes; GEMM 9/9), a 26-mutation suite (the new rerun is under `validation/part8/review-2026-11-28/`) (`118_mutation_suite.py`) in which every deliberately broken kernel is caught, `nvcc` builds for `sm_80` and `sm_90` (compile-only here), Triton 3.9.0 compilation of the Python-side kernels to `sm_90`, and a collector self-test. `tools/verify_part8.py` enforces provenance and that no chapter quotes a GPU rate without a committed results file. These authoring-time compile-only captures are supplemented by the three full H100 executions below, including the library and Python paths.
+
 ## What passing checks do not establish
 
 This is a small compiler built for instruction. Passing examples does not establish a hardened parser, a complete IR verifier, full IEEE-preserving optimization, arbitrary dependence-safe loop fusion, production tuning-cache identity, framework-wide compatibility or a measured GPU performance advantage.
 
 Historical XLA/TVM/Triton/PyTorch, profiling and no-device transcripts remain historical where not freshly rerun. A CPU reference supplies expected values; it cannot substitute for running the generated kernel. Any unavailable or skipped validation is explicitly distinguished from a pass.
+
+Three corrected full H100 SXM runs were completed on November 28, 2026 (US Eastern; November 29 UTC). Each contains 124 CUDA, 140 Python and 27 GEMM rows. Every Python and GEMM row passed; four v1 CUDA reduction rows failed in each run. The pod was stopped after evidence retrieval. See the [raw execution dataset](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-sxm). The earlier compile-only captures retain their original scope.

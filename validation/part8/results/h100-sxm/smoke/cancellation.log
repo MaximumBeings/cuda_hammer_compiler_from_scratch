@@ -1,0 +1,8 @@
+n=2048      diamond     torch_eager                  ok   median 0.0222 ms
+n=2048      diamond     torch_compile                ok   median 0.0054 ms
+n=2048      diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0095 ms
+n=2048      diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0094 ms
+n=2048      diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0096 ms
+n=2048      diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0100 ms
+n=2048      diamond     cutile[tile=2048]            ok   median 0.0110 ms
+wrote smoke/cancellation.json (7 rows, 0 failed)

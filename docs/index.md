@@ -29,6 +29,8 @@ The current [validation status](validation-status.md) distinguishes fresh host/d
 
 - **Part 7 -- Fixed domain applications.** Preprocessing, a small bag-of-embeddings classifier, a heat stencil and binomial option pricing demonstrate the supported graph operations. These are bounded teaching applications, not complete production systems.
 
+- **Part 8 -- Benchmarks.** A pre-registered benchmark plan and harness that compare CUDA Hammer's generated CUDA with hand-written CUDA, PyTorch eager, `torch.compile`, Triton, cuTile, cuBLAS, cuBLASLt and CUTLASS, including a prediction that the compiler loses on one workload. **Three H100 runs are recorded:** the chapter tables are regenerated from committed JSON, and failed correctness rows remain visible. The CPU-side validation (generated-kernel execution under a thread-accurate shim, a mutation test, `nvcc` and Triton compile checks) is recorded.
+
 ## How to read this book
 
 Chapters combine intuition, implementations, worked calculations, common traps and self-check questions. The case studies and domain applications use somewhat different structures. Host examples are compiled and run, and useful values and graph states appear in the sample outputs. GPU compilation, CPU-reference checks and actual kernel execution are documented separately; none substitutes for the others. See [Validation Status](validation-status.md) for the tested cases, toolchains and remaining limits.

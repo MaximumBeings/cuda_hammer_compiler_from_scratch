@@ -1,0 +1,95 @@
+**SELF-TEST OUTPUT: SYNTHETIC ROWS, NOT BENCHMARK RESULTS**
+
+### Device
+
+- CUDA harness: SYNTHETIC, compute capability 0.0, 1 SMs; settings {"reps": 1}
+- Python harness: SYNTHETIC, compute capability 0.0, 1 SMs; settings {}
+- versions: {}
+
+Achievable bandwidth (best of three float4 copy variants in the same run; a read-only kernel can exceed it): n=67108864: 110 GB/s
+
+### chain8 -- 8 elementwise ops (3 floats/elem is the minimum traffic)
+
+**n = 67108864**
+
+| system | kernels | median ms | p10-p90 ms | useful GB/s | % of copy roof | time vs fastest |
+|---|---:|---:|---:|---:|---:|---:|
+| hand CUDA, best fused | 1 | 1.0000 | 0.9500-1.0500 | 50.0 | 45.5 | 1.00x |
+| CUDA Hammer, fusion + v2 backend | 1 | 2.0000 | 1.9000-2.1000 | 50.0 | 45.5 | 2.00x |
+| torch.compile | - | 2.1000 | 1.9500-2.2000 | 40.0 | 36.4 | 2.10x |
+| CUDA Hammer, no fusion, v2 backend | 1 | 6.0000 | 5.7000-6.3000 | 50.0 | 45.5 | 6.00x |
+
+Verdict (mechanical): CUDA Hammer fused ranks 2 of 3 among correct external systems plus itself; its time is 2.00x the fastest external system (hand CUDA, best fused).
+
+### sumchain -- sum(relu(a*c+a)*c) (2 floats/elem)
+
+**n = 67108864**
+
+| system | kernels | median ms | p10-p90 ms | useful GB/s | % of copy roof | time vs fastest |
+|---|---:|---:|---:|---:|---:|---:|
+| CUDA Hammer, fusion + v2 backend | 1 | 0.9900 | 0.9000-1.1000 | 50.0 | 45.5 | 1.00x |
+| CUDA Hammer, no fusion, v2 backend | 1 | 1.0000 | 0.9500-1.0500 | 50.0 | 45.5 | 1.01x |
+
+Verdict: no correct CUDA Hammer fused row for this size.
+
+### meancenter -- y = x - mean(x) (3 floats/elem)
+
+### diamond -- Chapter 16's graph, t5 feeds both the sum and the output (3 floats/elem if t5 is recomputed, 5 if it is stored)
+
+### Claims C1-C6 (mechanical)
+
+Decisive size: n >= 67108864. Smaller sizes (n >= 2^24) are shown for information and never decide a claim. Parity means at most 1.10x the comparison system's median; a ratio inside the p10-p90 overlap is flagged `noise` but the threshold on medians decides.
+
+| claim | workload | n | decisive | Hammer ms | comparison | comparison ms | ratio | verdict |
+|---|---|---:|:-:|---:|---|---:|---:|---|
+| C1 | chain8 | 67108864 | yes | 2.0000 | hand CUDA, best fused | 1.0000 | 2.00x | FAIL |
+| C2 | chain8 | 67108864 | yes | 2.0000 | CUDA Hammer, no fusion, v2 backend | 6.0000 | 0.33x | PASS |
+| C3 | chain8 | 67108864 | yes | 2.0000 | CUDA Hammer, fusion + Chapter 18 backend | - | - | V1-FAILED (Chapter 18's plan did not produce a correct result: synthetic v1 failure) |
+| C4 | chain8 | 67108864 | yes | 2.0000 | Triton (best of its configs) | - | - | UNDECIDED (no correct Triton (best of its configs) row: probe: synthetic probe failure) |
+| C5 | chain8 | 67108864 | yes | 2.0000 | torch.compile | 2.1000 | 0.95x | PASS |
+| C6 | chain8 | 67108864 | yes | 2.0000 | cuTile | - | - | UNDECIDED (no correct cuTile row: not run) |
+| C1 | sumchain | 67108864 | yes | 0.9900 | hand CUDA, best fused | - | - | UNDECIDED (no correct hand CUDA, best fused row: not run) |
+| C2 | sumchain | 67108864 | yes | 0.9900 | CUDA Hammer, no fusion, v2 backend | 1.0000 | 0.99x | UNDECIDED (faster, but the p10-p90 ranges overlap: within noise) |
+| C3 | sumchain | 67108864 | yes | 0.9900 | CUDA Hammer, fusion + Chapter 18 backend | - | - | UNDECIDED (no correct CUDA Hammer, fusion + Chapter 18 backend row: not run) |
+| C4 | sumchain | 67108864 | yes | 0.9900 | Triton (best of its configs) | - | - | UNDECIDED (no correct Triton (best of its configs) row: not run) |
+| C5 | sumchain | 67108864 | yes | 0.9900 | torch.compile | - | - | UNDECIDED (no correct torch.compile row: not run) |
+| C6 | sumchain | 67108864 | yes | 0.9900 | cuTile | - | - | UNDECIDED (no correct cuTile row: not run) |
+| C1 | meancenter | 67108864 | yes | - | hand CUDA, best fused | - | - | UNDECIDED (no correct Hammer row) |
+| C2 | meancenter | 67108864 | yes | - | CUDA Hammer, no fusion, v2 backend | - | - | UNDECIDED (no correct Hammer row) |
+| C3 | meancenter | 67108864 | yes | - | CUDA Hammer, fusion + Chapter 18 backend | - | - | UNDECIDED (no correct Hammer row) |
+| C4 | meancenter | 67108864 | yes | - | Triton (best of its configs) | - | - | UNDECIDED (no correct Hammer row) |
+| C5 | meancenter | 67108864 | yes | - | torch.compile | - | - | UNDECIDED (no correct Hammer row) |
+| C6 | meancenter | 67108864 | yes | - | cuTile | - | - | UNDECIDED (no correct Hammer row) |
+| C1 | diamond | 67108864 | yes | - | hand CUDA, best fused | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
+| C2 | diamond | 67108864 | yes | - | CUDA Hammer, no fusion, v2 backend | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
+| C3 | diamond | 67108864 | yes | - | CUDA Hammer, fusion + Chapter 18 backend | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
+| C4 | diamond | 67108864 | yes | - | Triton (best of its configs) | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
+| C5 | diamond | 67108864 | yes | - | torch.compile | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
+| C6 | diamond | 67108864 | yes | - | cuTile | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
+
+| claim | statement | overall (decisive rows only) |
+|---|---|---|
+| C1 | parity with hand-written fused CUDA | FAIL (2 of 4 required rows failed) |
+| C2 | fusion pays (fused faster than unfused, same backend) | FAIL (1 of 3 required rows failed) |
+| C3 | the new backend pays (v2 faster than Chapter 18's, both fused) | FAIL (1 of 4 required rows failed) |
+| C4 | parity with Triton (best of its configurations) | FAIL (1 of 4 required rows failed) |
+| C5 | parity with torch.compile | FAIL (1 of 4 required rows failed) |
+| C6 | parity with cuTile | FAIL (1 of 4 required rows failed) |
+
+### torch.compile first-call (compile) time, excluded from the timings above
+
+| workload | n | compile s |
+|---|---:|---:|
+| chain8 | 67108864 | 12.5 |
+
+### Systems that failed correctness or did not run
+
+| workload | n | system | note |
+|---|---:|---|---|
+| chain8 | 67108864 | chain8_hand_unfused | synthetic failure |
+| chain8 | 67108864 | chain8_fused_v1_n67108864 | synthetic v1 failure |
+| diamond | 67108864 | diamond_fused_v2 | synthetic hammer wrong |
+| chain8 | 67108864 | triton[BLOCK=1024,warps=4] | probe: synthetic probe failure |
+
+
+self-test passed

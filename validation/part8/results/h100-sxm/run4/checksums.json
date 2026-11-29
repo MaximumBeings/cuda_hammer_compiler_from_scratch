@@ -1,0 +1,19 @@
+{
+  "codegen.txt": "a8145892d95e6cc7bcbd9753d475d789e95a60281fe523c200ede34255554fda",
+  "cuda_run.txt": "633aa044b9053bd26e7a51ff39a65acf689461c2df7df3cf5111481659487e11",
+  "results_cuda.json": "9e1e48347c0d9b3236b9e6b98a74624ec0f75dbdef65edd955208674f5aba230",
+  "gemm_run.txt": "64a2228a555771c0211fa1809d43522d8aab7bbf1589c9e1033422fb190508f1",
+  "results_gemm.json": "74dd580af07f8b92454208e0db6bfd728e3f5c86c8f37c4c6f6f57ffc6320fd9",
+  "python_run.txt": "4c45902be32a02ec89b4bffa20f152db80c0357aaf3ad2ac16cece5543b66504",
+  "tables_cuda.md": "67b7b34dcf847b7b7eb01a06fbda0aeae67e80d40e16a4c2b7339fbf407d904f",
+  "shim_test.txt": "0c27165c6eb5fa71dfe8e745fe1c11a0cb7ddee8e3ff49bf23229b41cc7601ad",
+  "gemm_shim_test.txt": "e1112209082b31ab7b47303c1a5d1c0f4184b38cdfd9265089035c39496740b1",
+  "tables_summary.md": "4ac04a834e011816f6c566a7daa25a2f5b8fb509c7e9cd06cab20e3d52d96cbb",
+  "tables_gemm.md": "dcf41d39617a7596eb29f4369d0727546171fd81db8781eb4c84df02039f1167",
+  "tables_python.md": "6396a70b66b7e80241cfd1ea4a19f94cc914568c965b87d7a7cffefeb58e5a83",
+  "results_python.json": "08028fb96f5aa7660190a190a308f932359d2e9c1ea7778cc56ffa33fe3511e1",
+  "part8_tables.md": "3b8c2561342d17afa59e0be244fed1551dab53cbc51d847047590245fc08e62f",
+  "environment.txt": "0187a55ca35b9cbb8d74a2dc9743c5dd7b3beb5d6a5b079592f3749c57c233b6",
+  "gemm_codegen.txt": "b93144340b355274253b7cf7184cc8e985f7bba6f9daccb9178d5f531e386086",
+  "status.txt": "1d765d56a83f0dbfd5b59382f02a55485708bba73f00fb3b7dcb984f9ae80362"
+}

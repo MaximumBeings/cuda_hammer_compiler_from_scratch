@@ -26,6 +26,8 @@ jobs:
       - name: Build and verify the complete publication
         run: |
           python -m mkdocs build --strict
+          python tools/verify_part8.py
+          python tests/test_part8_evidence.py
           python tools/verify_book.py --site site
           python tools/verify_site_links.py --site site
           python tests/validation_coverage.py
@@ -74,6 +76,8 @@ jobs:
       - name: Build and verify immediately before publication
         run: |
           python -m mkdocs build --strict
+          python tools/verify_part8.py
+          python tests/test_part8_evidence.py
           python tools/verify_book.py --site site
           python tools/verify_site_links.py --site site
       - name: Publish verified site
