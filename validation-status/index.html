@@ -437,21 +437,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#part-8-chapter-42-bf16-stage-0-cpu-stage-recorded-gpu-not-run" class="md-nav__link">
+  <a href="#part-8-chapter-42-cpu-stage-and-h100-execution-recorded" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part 8, Chapter 42 (BF16 stage 0) — CPU stage recorded, GPU not run
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-passing-checks-do-not-establish" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What passing checks do not establish
+        Part 8, Chapter 42 — CPU stage and H100 execution recorded
       
     </span>
   </a>
@@ -2502,21 +2491,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#part-8-chapter-42-bf16-stage-0-cpu-stage-recorded-gpu-not-run" class="md-nav__link">
+  <a href="#part-8-chapter-42-cpu-stage-and-h100-execution-recorded" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part 8, Chapter 42 (BF16 stage 0) — CPU stage recorded, GPU not run
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-passing-checks-do-not-establish" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What passing checks do not establish
+        Part 8, Chapter 42 — CPU stage and H100 execution recorded
       
     </span>
   </a>
@@ -2620,12 +2598,10 @@
 <p>Recorded under <code>validation/part8/</code>: generator output and interpreter fusion checks, CPU execution of every generated and hand-written kernel (118/118 plan runs at four sizes including two small probe sizes; GEMM 9/9), a 26-mutation suite (the new rerun is under <code>validation/part8/review-2026-11-28/</code>) (<code>118_mutation_suite.py</code>) in which every deliberately broken kernel is caught, <code>nvcc</code> builds for <code>sm_80</code> and <code>sm_90</code> (compile-only here), Triton 3.9.0 compilation of the Python-side kernels to <code>sm_90</code>, and a collector self-test. <code>tools/verify_part8.py</code> enforces provenance and that no chapter quotes a GPU rate without a committed results file. These authoring-time compile-only captures are supplemented by the three full H100 executions below, including the library and Python paths.</p>
 <h2 id="part-8-chapter-41-post-hoc-changes-h100-execution-recorded">Part 8, Chapter 41 (post-hoc changes) — H100 execution recorded<a class="headerlink" href="#part-8-chapter-41-post-hoc-changes-h100-execution-recorded" title="Permanent link">&para;</a></h2>
 <p>Recorded under <code>validation/part8/posthoc-2026-11-29/</code>: the generator's held-out rematerialization checks and no-op proof, CPU execution of every generated plan including the rematerialized <code>diamond</code> plan (bitwise identical to <code>fused_v2</code> on the shim), the GEMM shim run with NaN canaries around every operand (including shapes that select the 128-bit kernel), an extended mutation suite (the new rematerialization and GEMM mutations are caught), <code>nvcc</code> builds for sm_80 and sm_90 with <code>ptxas</code> resource and SASS counts for the new GEMM kernel, and the collector's synthetic self-test. Those original captures are compile/CPU evidence. Three later full H100 runs, the memory-checker probes, Inductor output and rejected tuning experiments are archived under <code>validation/part8/results/h100-posthoc/</code>. C8 passes in all three. Nsight Compute was blocked by counter permissions; the pod is confirmed stopped.</p>
-<h2 id="part-8-chapter-42-bf16-stage-0-cpu-stage-recorded-gpu-not-run">Part 8, Chapter 42 (BF16 stage 0) — CPU stage recorded, GPU not run<a class="headerlink" href="#part-8-chapter-42-bf16-stage-0-cpu-stage-recorded-gpu-not-run" title="Permanent link">&para;</a></h2>
-<p>Recorded under <code>validation/part8/posthoc3-2026-11-29/</code>: the BF16 reference and checker, tested against a correct implementation and eight deliberately wrong ones (all eight rejected); a cuBLASLt dispatcher driven through an executing CPU stub (plan cache, per-stream workspace, alignment key, padded strides, thread race); the rematerialization boundary graphs (help, tie, lose) with the generator's own traffic counts and a forced mode that keeps every legality check; a 64x128 SGEMM tile on the CPU shim with NaN canaries; a mutation suite that catches every non-equivalent mutation (equivalent ones are listed and discarded, not counted); and <code>nvcc</code> compile gates for <code>sm_90</code>. <strong>Nothing here was run on a GPU</strong>, <code>125_bench_lt_projection.cu</code> has never executed, and no timing, overhead or library-behaviour claim is made. The generator also records a pre-existing defect in the Chapter 18 fusion pass for a materialised node used twice by one consumer (<code>y = t*t</code>); <code>hammer_core.hpp</code> is deliberately not edited.</p>
-<h2 id="what-passing-checks-do-not-establish">What passing checks do not establish<a class="headerlink" href="#what-passing-checks-do-not-establish" title="Permanent link">&para;</a></h2>
-<p>This is a small compiler built for instruction. Passing examples does not establish a hardened parser, a complete IR verifier, full IEEE-preserving optimization, arbitrary dependence-safe loop fusion, production tuning-cache identity, framework-wide compatibility or a measured GPU performance advantage.</p>
-<p>Historical XLA/TVM/Triton/PyTorch, profiling and no-device transcripts remain historical where not freshly rerun. A CPU reference supplies expected values; it cannot substitute for running the generated kernel. Any unavailable or skipped validation is explicitly distinguished from a pass.</p>
-<p>Three corrected full H100 SXM runs were completed on November 28, 2026 (US Eastern; November 29 UTC). Each contains 124 CUDA, 140 Python and 27 GEMM rows. Every Python and GEMM row passed; four v1 CUDA reduction rows failed in each run. The pod was stopped after evidence retrieval. See the <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-sxm">raw execution dataset</a>. The earlier compile-only captures retain their original scope.</p>
+<h2 id="part-8-chapter-42-cpu-stage-and-h100-execution-recorded">Part 8, Chapter 42 — CPU stage and H100 execution recorded<a class="headerlink" href="#part-8-chapter-42-cpu-stage-and-h100-execution-recorded" title="Permanent link">&para;</a></h2>
+<p>The supplied CPU evidence remains under <code>validation/part8/posthoc3-2026-11-29/</code>, with independent preflight checks under its <code>fresh-review/</code> directory. H100 execution, tested sources, failures, per-batch data and criterion decisions are under <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3"><code>validation/part8/results/h100-posthoc3/</code></a>.</p>
+<p>Numerical correctness, algorithm/kernel identity, graph replay and the gross prefill-latency gate passed for the recorded experiment. The decode host-overhead claim is UNDECIDED because its null control failed. The constructed FP32 comparison has a different ReLU contract and lacks numerical error magnitudes; its timing result is not an equivalent-projection speedup. Every BF16 fixture was served, so GPU unsupported-path behavior remains unexercised. The tile's registered prediction and retained TF32 failures are reported without loosening tolerances.</p>
+<p>The repeated-materialized-operand fusion defect in the frozen Chapter 18 core remains open, and the help/tie/lose GPU arms remain unimplemented. Stage 0 bypasses that IR. Chapter 42 links to the execution record; a dedicated scoped projection collector is required before publishing GPU values inline. The pod was stopped after safe evidence retrieval and checksum verification. Credential-bearing raw profiler containers were excluded; derived CSV is preserved.</p>
 
 
 
