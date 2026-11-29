@@ -1751,6 +1751,7 @@ int main(int argc, char** argv) {
 
     // ================= identity (A2, A3). Runs in EVERY process that times anything. =================
     const bool needIdentity = want("identity") || want("capture") || want("latency") || want("host") || want("incumbent");
+    IdentityRanges identityRanges;
     std::vector<std::shared_ptr<DirectLt>> directs(3);
     if (needIdentity) {
         for (int ri = 0; ri < 3; ++ri) { directs[static_cast<size_t>(ri)] = std::make_shared<DirectLt>(); if (!directs[static_cast<size_t>(ri)]->init(regs[ri].M, N, K, d.x, d.W[0], d.y[0], kWorkspaceBytes)) { std::fprintf(stderr, "direct plan failed for %s\n", regs[ri].name); return 3; } }
