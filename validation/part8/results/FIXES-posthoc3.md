@@ -42,3 +42,26 @@ The t64 tile meets the registered 1024 prediction and is slower at the larger re
 The GPU pod was stopped after all 137 safe captures and the archive hash were locally verified. Raw profiler scans found credentials despite the scrubbed environment. Automatic approval review rejected raw-archive transfer; the two containers were excluded, never retrieved or published, and discarded at pod shutdown. Safe derived CSV, scan counts and original hashes remain. Public files passed the credential-pattern scan.
 
 The CPU collector's post-hoc GEMM label now includes Chapter 42 when the new tile is present; historical table output remains byte-equivalent. `tools/verify_projection_execution.py` binds the captured hashes, identity records and control-aware outcomes. Its regression tests reject a biased null control even when an apparent overhead estimate is small. No GPU measurements were embedded into Chapter 42; it links to the raw/derived execution record pending a scoped display collector.
+
+
+## Revised review integration — November 29, 2026
+
+The original sections above are chronological records of the first experiment. Their A5 **UNDECIDED** verdict is unchanged. The later PASS belongs only to the **post-hoc revised protocol**, frozen at 196e87e before its fresh revised GPU runs, not the original registered protocol. Null acceptance gained a plus/minus-one-tenth-of-a-microsecond equivalence margin; positive controls moved from point estimates to whole-interval recovery. The original overhead limit and five-percent clock rule were not loosened. The original standalone evaluator was not frozen before the original first run; do not claim that it was.
+
+### Three additional mutations: supplied 83 to integrated 86
+
+All three are named in `docs/part8/code/118_mutation_suite.py`:
+
+1. **`preflight: a null zero-byte workspace is incorrectly rejected`** — changes `!p && g.workspace_bytes != 0` to `!p`. The valid zero-byte/null-workspace regression must fail. This replaces the earlier duplicate allocation-failure mutation; the supplied suite already tests failed nonzero allocation.
+2. **`preflight: invalid descriptors and operands are accepted`** — removes the descriptor/pointer preflight guard. Invalid leading dimensions, empty dimensions and null operands must be rejected before plan creation.
+3. **`preflight: backend ERROR is counted as an honest refusal`** — changes the honest-refusal predicate from `UNSUPPORTED` to any non-OK status. The ERROR/refusal distinction regression must fail.
+
+Final full integration run: **86 mutations, 86 caught, zero missed**; one older case was caught only by a crash/timeout on this platform. Exact output: `../posthoc3-review2-2026-11-29/integration/mutations-final.log`. Earlier unapplied-pattern failures and filtered fixups are retained separately, not relabelled as a passing full run.
+
+### Remaining scope
+
+- A4/A6 remain **UNDECIDED** under the unchanged clock rule. Stable-clock/adequate-window testing is needed.
+- Design rule 3 has **no GPU workspace-race evidence**: the chosen D1 algorithm requires zero workspace.
+- Rematerialization help/tie/lose GPU arms, controlled first-call timing and controlled cold-L2 testing remain open. First-dispatch diagnostic logging does not close controlled first-call timing.
+- The frozen Chapter 18 core/backend copies remain byte-identical. The self-use defect is guarded in the generator, not repaired in the core.
+- The first revised timing run omitted full capture/replay in its timing process and remains qualified. The guard-corrected rerun at 82f6588 records it in both processes. Both pods were stopped after verified safe retrieval.
