@@ -415,6 +415,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#part-8-benchmarks-h100-execution-recorded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 8 (benchmarks) — H100 execution recorded
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-passing-checks-do-not-establish" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1905,7 +1916,7 @@
   <span class="md-ellipsis">
     
   
-    Appendices
+    Part 8 -- Benchmarks: Measuring the Moat
   
 
     
@@ -1918,6 +1929,235 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 8 -- Benchmarks: Measuring the Moat
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/35-benchmarking-the-moat-method-and-harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35. Benchmarking the Moat: Method and Harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/36-an-optimized-cuda-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36. An Optimized CUDA Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/37-cuda-hammer-against-hand-written-cuda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    37. CUDA Hammer Against Hand-Written CUDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/38-against-triton-torch-compile-and-cutile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38. Against Triton, torch.compile and cuTile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part8/40-reading-the-results-and-the-limits-of-the-claim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40. Reading the Results, and the Limits of the Claim
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendices
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2162,6 +2402,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#part-8-benchmarks-h100-execution-recorded" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 8 (benchmarks) — H100 execution recorded
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-passing-checks-do-not-establish" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2265,9 +2516,12 @@
 <p>The attention comparison's largest observed absolute error was approximately <strong>2.38e-7</strong> against a float64 reference; its stated test tolerance was 3e-5. No device timing or speedup is inferred from these correctness tests.</p>
 <p>The instance had Python 3.12.3, PyTorch 2.7.0, Triton 3.3.0, NumPy 1.26.4 and JAX 0.6.0. Historical book transcripts may target different versions. Optional introspection was guarded where the installed PyTorch lacked a newer API; no claim of an exhaustive framework-version compatibility sweep is made.</p>
 <p>Actual commands, device metadata, numerical output, sanitizer summaries and source hashes are retained in <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/accuracy-fixes/gpu">GPU code-generation logs</a>, <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/accuracy-fixes/a100-case-studies">A100 case-study logs</a>, and <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/linux-host">Linux host records</a>. These historical results supersede the original no-device diagnostics for their exercised revision and cases; they do not validate later CUDA-generator changes.</p>
+<h2 id="part-8-benchmarks-h100-execution-recorded">Part 8 (benchmarks) — H100 execution recorded<a class="headerlink" href="#part-8-benchmarks-h100-execution-recorded" title="Permanent link">&para;</a></h2>
+<p>Recorded under <code>validation/part8/</code>: generator output and interpreter fusion checks, CPU execution of every generated and hand-written kernel (118/118 plan runs at four sizes including two small probe sizes; GEMM 9/9), a 26-mutation suite (the new rerun is under <code>validation/part8/review-2026-11-28/</code>) (<code>118_mutation_suite.py</code>) in which every deliberately broken kernel is caught, <code>nvcc</code> builds for <code>sm_80</code> and <code>sm_90</code> (compile-only here), Triton 3.9.0 compilation of the Python-side kernels to <code>sm_90</code>, and a collector self-test. <code>tools/verify_part8.py</code> enforces provenance and that no chapter quotes a GPU rate without a committed results file. These authoring-time compile-only captures are supplemented by the three full H100 executions below, including the library and Python paths.</p>
 <h2 id="what-passing-checks-do-not-establish">What passing checks do not establish<a class="headerlink" href="#what-passing-checks-do-not-establish" title="Permanent link">&para;</a></h2>
 <p>This is a small compiler built for instruction. Passing examples does not establish a hardened parser, a complete IR verifier, full IEEE-preserving optimization, arbitrary dependence-safe loop fusion, production tuning-cache identity, framework-wide compatibility or a measured GPU performance advantage.</p>
 <p>Historical XLA/TVM/Triton/PyTorch, profiling and no-device transcripts remain historical where not freshly rerun. A CPU reference supplies expected values; it cannot substitute for running the generated kernel. Any unavailable or skipped validation is explicitly distinguished from a pass.</p>
+<p>Three corrected full H100 SXM runs were completed on November 28, 2026 (US Eastern; November 29 UTC). Each contains 124 CUDA, 140 Python and 27 GEMM rows. Every Python and GEMM row passed; four v1 CUDA reduction rows failed in each run. The pod was stopped after evidence retrieval. See the <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-sxm">raw execution dataset</a>. The earlier compile-only captures retain their original scope.</p>
 
 
 

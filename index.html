@@ -1881,7 +1881,7 @@
   <span class="md-ellipsis">
     
   
-    Appendices
+    Part 8 -- Benchmarks: Measuring the Moat
   
 
     
@@ -1894,6 +1894,235 @@
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 8 -- Benchmarks: Measuring the Moat
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="part8/35-benchmarking-the-moat-method-and-harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35. Benchmarking the Moat: Method and Harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="part8/36-an-optimized-cuda-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36. An Optimized CUDA Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="part8/37-cuda-hammer-against-hand-written-cuda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    37. CUDA Hammer Against Hand-Written CUDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="part8/38-against-triton-torch-compile-and-cutile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38. Against Triton, torch.compile and cuTile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="part8/40-reading-the-results-and-the-limits-of-the-claim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40. Reading the Results, and the Limits of the Claim
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendices
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2171,6 +2400,9 @@
 </li>
 <li>
 <p><strong>Part 7 -- Fixed domain applications.</strong> Preprocessing, a small bag-of-embeddings classifier, a heat stencil and binomial option pricing demonstrate the supported graph operations. These are bounded teaching applications, not complete production systems.</p>
+</li>
+<li>
+<p><strong>Part 8 -- Benchmarks.</strong> A pre-registered benchmark plan and harness that compare CUDA Hammer's generated CUDA with hand-written CUDA, PyTorch eager, <code>torch.compile</code>, Triton, cuTile, cuBLAS, cuBLASLt and CUTLASS, including a prediction that the compiler loses on one workload. <strong>Three H100 runs are recorded:</strong> the chapter tables are regenerated from committed JSON, and failed correctness rows remain visible. The CPU-side validation (generated-kernel execution under a thread-accurate shim, a mutation test, <code>nvcc</code> and Triton compile checks) is recorded.</p>
 </li>
 </ul>
 <h2 id="how-to-read-this-book">How to read this book<a class="headerlink" href="#how-to-read-this-book" title="Permanent link">&para;</a></h2>
