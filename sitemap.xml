@@ -196,4 +196,8 @@
          <loc>https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/part8/40-reading-the-results-and-the-limits-of-the-claim/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
+    <url>
+         <loc>https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
 </urlset>

@@ -1,0 +1,3380 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Tensor Compiler in C++, From a Minimal IR to Fused, Autotuned Kernels">
+      
+      
+        <meta name="author" content="Oluwaseyi Awoga">
+      
+      
+        <link rel="canonical" href="https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm/">
+      
+      
+        <link rel="prev" href="../40-reading-the-results-and-the-limits-of-the-claim/">
+      
+      
+        <link rel="next" href="../../appendix/a-installation-and-setup-building-cuda-hammers-toolchain/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>41. Closing the Gaps: Rematerialization and a Faster SGEMM - CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/image-viewer.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-41-closing-the-gaps-rematerialization-and-a-faster-sgemm-post-hoc" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development" class="md-header__button md-logo" aria-label="CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 19.63 13.43 8.2l-.71-.7 1.42-1.43L12 3.89c1.2-1.19 3.09-1.19 4.27 0l3.6 3.61-1.42 1.41h2.84l.71.71-3.55 3.59-.71-.71V9.62l-1.47 1.42-.71-.71L4.13 21.76z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              41. Closing the Gaps: Rematerialization and a Faster SGEMM
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development" class="md-nav__button md-logo" aria-label="CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 19.63 13.43 8.2l-.71-.7 1.42-1.43L12 3.89c1.2-1.19 3.09-1.19 4.27 0l3.6 3.61-1.42 1.41h2.84l.71.71-3.55 3.59-.71-.71V9.62l-1.47 1.42-.71-.71L4.13 21.76z"/></svg>
+
+    </a>
+    CUDA Hammer - A CUDA C++ Compiler From Scratch -- Under Development
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation-status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation Status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 0 -- Why Compile Tensor Programs At All
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 0 -- Why Compile Tensor Programs At All
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part0/01-the-cost-of-eager-execution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. The Cost of Eager Execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part0/02-what-a-compiler-pipeline-looks-like/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. What a Compiler Pipeline Looks Like
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part0/03-a-tour-of-real-ml-compilers-xla-tvm-and-triton/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. A Tour of Real ML Compilers: XLA, TVM, and Triton
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 1 -- CUDA Hammer's IR: A Minimal Tensor Graph From Scratch
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 1 -- CUDA Hammer's IR: A Minimal Tensor Graph From Scratch
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/04-representing-tensors-and-operations-as-a-graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Representing Tensors and Operations as a Graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/05-building-the-graph-cuda-hammers-frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Building the Graph: CUDA Hammer's Frontend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/06-graph-validation-and-shape-inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Graph Validation and Shape Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part1/07-printing-and-visualizing-cuda-hammers-ir/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Printing and Visualizing CUDA Hammer's IR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 2 -- Basic Optimization Passes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 2 -- Basic Optimization Passes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/08-the-pass-manager-structuring-compiler-transformations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. The Pass Manager: Structuring Compiler Transformations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/09-constant-folding-and-dead-code-elimination/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Constant Folding and Dead Code Elimination
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/10-common-subexpression-elimination-for-tensor-graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Common Subexpression Elimination for Tensor Graphs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part2/11-algebraic-simplification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Algebraic Simplification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 3 -- Operator Fusion
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 3 -- Operator Fusion
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/12-why-fusion-matters-memory-bound-vs-compute-bound-kernels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Why Fusion Matters: Memory-Bound vs. Compute-Bound Kernels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/13-elementwise-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Elementwise Fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/14-reduction-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Reduction Fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/15-loop-fusion-and-tiling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Loop Fusion and Tiling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part3/16-fusion-boundaries/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Fusion Boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 4 -- Code Generation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 4 -- Code Generation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/17-lowering-to-loops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Lowering CUDA Hammer's IR to Loops
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/18-generating-cuda-cpp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Generating CUDA C++ From the Fused IR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/19-generating-vectorized-cpu-code/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Generating Vectorized CPU Code
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part4/20-jit-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. A JIT Backend: Compiling and Loading Generated Code at Runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 5 -- Autotuning
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 5 -- Autotuning
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/21-the-search-space/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. The Search Space: Tile Sizes, Loop Orders, and Unrolling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/22-cost-models-vs-measurement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Cost Models vs. Measurement-Based Autotuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/23-building-the-autotuner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    23. Building CUDA Hammer's Autotuner
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part5/24-caching-and-reusing-autotuning-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    24. Caching and Reusing Autotuning Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 6 -- Case Studies of Real Compilers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 6 -- Case Studies of Real Compilers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/25-xla-fusion-and-autotuning-in-a-real-production-compiler/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    25. XLA: Fusion and Autotuning in a Real Production Compiler
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/26-tvms-real-modern-stack-relax-tir-and-metaschedule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    26. TVM's Real Modern Stack: Relax, TIR, and MetaSchedule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/27-tritons-block-level-programming-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    27. Triton's Block-Level Programming Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/28-torch-compile-and-torchinductor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    28. torch.compile and TorchInductor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/29-flash-attention-as-a-cross-system-fusion-case-study/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    29. Flash Attention as a Cross-System Fusion Case Study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part6/30-quantization-aware-codegen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30. Quantization-Aware Codegen
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 7 -- CUDA Hammer in Practice: Real-World Domain Applications
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 7 -- CUDA Hammer in Practice: Real-World Domain Applications
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/31-computer-vision-a-real-fixed-kernel-preprocessing-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    31. Computer Vision: A Real Fixed-Kernel Preprocessing Pipeline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/32-nlp-transformers-a-real-bag-of-embeddings-classifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    32. NLP / Transformers: A Real Bag-of-Embeddings Classifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/33-scientific-computing-a-real-finite-difference-heat-stencil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    33. Scientific Computing: A Real Finite-Difference Heat Stencil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../part7/34-quantitative-finance-a-real-binomial-option-pricer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    34. Quantitative Finance: A Real Binomial Option Pricer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 8 -- Benchmarks: Measuring the Moat
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Part 8 -- Benchmarks: Measuring the Moat
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../35-benchmarking-the-moat-method-and-harness/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    35. Benchmarking the Moat: Method and Harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../36-an-optimized-cuda-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    36. An Optimized CUDA Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../37-cuda-hammer-against-hand-written-cuda/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    37. CUDA Hammer Against Hand-Written CUDA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../38-against-triton-torch-compile-and-cutile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    38. Against Triton, torch.compile and cuTile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../40-reading-the-results-and-the-limits-of-the-claim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40. Reading the Results, and the Limits of the Claim
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    41. Closing the Gaps: Rematerialization and a Faster SGEMM
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    41. Closing the Gaps: Rematerialization and a Faster SGEMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#411-what-the-h100-said" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.1 What the H100 Said
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#412-rematerialization-trading-an-alu-op-for-a-memory-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.2 Rematerialization: Trading an ALU Op for a Memory Access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#413-checking-a-pass-that-was-written-after-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.3 Checking a Pass That Was Written After the Result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#414-claim-c8-registered-before-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.4 Claim C8, Registered Before the Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#415-a-faster-sgemm-without-tensor-cores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.5 A Faster SGEMM, Without Tensor Cores
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="41.5 A Faster SGEMM, Without Tensor Cores">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-no-tensor-core-variant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why no tensor-core variant
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#416-what-this-chapter-still-cannot-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.6 What This Chapter Still Cannot Show
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#417-what-to-run-and-where-the-results-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.7 What to Run, and Where the Results Go
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="41.7 What to Run, and Where the Results Go">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#c8-post-hoc-registered-after-the-first-h100-results-rematerialization-closes-the-diamond-gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C8 (post-hoc, registered after the first H100 results): rematerialization closes the diamond gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#systems-that-failed-correctness-or-did-not-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Systems that failed correctness or did not run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gemm-bias-relu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GEMM + bias + ReLU
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#418-what-the-additional-checks-established" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.8 What the Additional Checks Established
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_13" >
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendices
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendices
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/a-installation-and-setup-building-cuda-hammers-toolchain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A. Installation and Setup -- Building CUDA Hammer's Toolchain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/b-practice-quiz/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B. Practice Quiz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/c-llvm-and-mlir-the-compiler-infrastructure-you-get-for-free/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C. LLVM and MLIR -- The Compiler Infrastructure You Get for Free
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/d-polyhedral-compilation-what-a-real-scheduler-finds-that-cuda-hammers-search-never-did/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    D. Polyhedral Compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/e-profiling-and-benchmarking-what-real-hardware-counters-show-that-a-clock-alone-cant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    E. Profiling and Benchmarking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/f-from-torch-compile-and-tvms-python-api-to-c-a-rosetta-stone/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    F. From torch.compile and TVM's Python API to C++: A Rosetta Stone
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#411-what-the-h100-said" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.1 What the H100 Said
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#412-rematerialization-trading-an-alu-op-for-a-memory-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.2 Rematerialization: Trading an ALU Op for a Memory Access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#413-checking-a-pass-that-was-written-after-the-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.3 Checking a Pass That Was Written After the Result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#414-claim-c8-registered-before-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.4 Claim C8, Registered Before the Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#415-a-faster-sgemm-without-tensor-cores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.5 A Faster SGEMM, Without Tensor Cores
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="41.5 A Faster SGEMM, Without Tensor Cores">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-no-tensor-core-variant" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why no tensor-core variant
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#416-what-this-chapter-still-cannot-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.6 What This Chapter Still Cannot Show
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#417-what-to-run-and-where-the-results-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.7 What to Run, and Where the Results Go
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="41.7 What to Run, and Where the Results Go">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#c8-post-hoc-registered-after-the-first-h100-results-rematerialization-closes-the-diamond-gap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C8 (post-hoc, registered after the first H100 results): rematerialization closes the diamond gap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#systems-that-failed-correctness-or-did-not-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Systems that failed correctness or did not run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gemm-bias-relu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GEMM + bias + ReLU
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#418-what-the-additional-checks-established" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        41.8 What the Additional Checks Established
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="chapter-41-closing-the-gaps-rematerialization-and-a-faster-sgemm-post-hoc">Chapter 41: Closing the Gaps: Rematerialization and a Faster SGEMM (Post-Hoc)<a class="headerlink" href="#chapter-41-closing-the-gaps-rematerialization-and-a-faster-sgemm-post-hoc" title="Permanent link">&para;</a></h1>
+<p>Chapters 35 through 40 measured CUDA Hammer against hand-written CUDA, Triton, <code>torch.compile</code>, cuTile, cuBLAS, cuBLASLt and CUTLASS on an H100, and reported the result as it came. Two things lost, and for both the book had already named the cause. This chapter changes the compiler to remove those two causes, says what it expects to happen, and sets the test that can prove it wrong. <strong>The optimization and C8 are post-hoc: they were designed after the first results. The prediction sections retain their pre-run expectations; the execution results below now test them.</strong> The original claims and captured results in Chapters 35 through 40 keep their original verdicts; source listings and explanations are updated to show the later code.</p>
+<div class="admonition success">
+<p class="admonition-title">H100 execution — November 28, 2026 (US Eastern)</p>
+<p>Three full runs on one H100 SXM each recorded 128 CUDA rows, 140 Python rows and 30 GEMM rows. Every remat, Python and GEMM row passed; the same four frozen v1 reduction rows failed. All three runs pass C8. The <a href="https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc">dataset</a> preserves commands, system versions, outputs and tested sources. Memory checking passed the dedicated probes. Nsight Compute counter profiling was blocked by host permissions. The pod is stopped.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Which source produced which numbers</p>
+<p>The H100 tables in Chapters 37 through 40 were produced by the sources archived in <code>validation/part8/results/h100-sxm/tested-source/</code>. The listings in this part now show the sources <strong>with</strong> the changes of this chapter. The two differ only by the additions described here; the plans and kernels that Chapters 37 through 40 measured are generated unchanged by the new generator (Section 41.3 shows how that is checked).</p>
+</div>
+<h2 id="411-what-the-h100-said">41.1 What the H100 Said<a class="headerlink" href="#411-what-the-h100-said" title="Permanent link">&para;</a></h2>
+<p>On the four decisive workloads (<code>n = 2^26</code>), three behave the way a compiler with the right fusion should: <code>chain8</code>, <code>sumchain</code> and <code>meancenter</code> are within a few percent of the fastest system, and for the memory-bound ones that means at the machine's measured copy bandwidth. Little can be gained there. Two results are different.</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Size of the loss</th>
+<th>The cause the book had already written down</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diamond</code>: <code>fused_v2</code> against hand CUDA, Triton and <code>torch.compile</code></td>
+<td>about 1.7x slower, so claims C1, C4 and C5 failed</td>
+<td>Chapter 16's pass stores the shared intermediate <code>t5</code> (three kernels, five floats of traffic per element) where the hand CUDA and Triton implementations recompute it; Inductor's generated schedule still needs inspection</td>
+</tr>
+<tr>
+<td>GEMM + bias + ReLU, FP32: best Hammer configuration against cuBLASLt</td>
+<td>roughly one half at 2048 and 4096, one quarter at 1024</td>
+<td>the generated template has no latency hiding and several avoidable memory-system penalties (Section 41.5); it is also not a tensor-core kernel</td>
+</tr>
+</tbody>
+</table>
+<p>A separate set of rows, Chapter 18's backend on <code>diamond</code> and <code>sumchain</code>, failed correctness. That is a finding about Chapter 18, it is documented, and this chapter does not touch it: <code>hammer_backend_v1.hpp</code> stays a byte-identical copy of Chapter 18.</p>
+<h2 id="412-rematerialization-trading-an-alu-op-for-a-memory-access">41.2 Rematerialization: Trading an ALU Op for a Memory Access<a class="headerlink" href="#412-rematerialization-trading-an-alu-op-for-a-memory-access" title="Permanent link">&para;</a></h2>
+<p>Chapter 16 fuses a chain of elementwise operations into one kernel only if each intermediate has <strong>one</strong> consumer. <code>diamond</code>'s <code>t5</code> has two: the <code>Sum</code> and the final multiply. The pass therefore materializes it: a kernel writes <code>t5</code> to memory, the reduction reads it, and the output kernel reads it again. That is a sound rule when recomputing would be expensive. Here <code>t5</code> is five cheap operations on one input <code>a</code>, and the machine is limited by memory, not arithmetic.</p>
+<p>Count the traffic per element, in floats, for a cone <code>X</code> with <code>F</code> full-size input tensors (scalars are free) and <code>k</code> uses:</p>
+<div class="language-text highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>materialize X :  read the F inputs once + write X once + read X back k times   =  F + 1 + k
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>recompute X   :  every one of the k uses re-reads the F inputs                 =  k * F
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>clone X iff     k * F  &lt;  F + 1 + k
+</code></pre></div>
+<p>For <code>diamond</code>, <code>F = 1</code> and <code>k = 2</code>: recomputation moves two floats where materialization moves four, and each kernel's own output adds the same amount either way. The rule generalizes without being fitted to this graph. With two uses a cone of two full-size inputs is still worth cloning (<code>4 &lt; 5</code>); with three uses only a one-input cone is (<code>3 &lt; 5</code>, but <code>6 &lt; 6</code> is false for two inputs); a cone of three inputs is never cloned.</p>
+<p>The pass is an IR-to-IR rewrite that runs <strong>before</strong> the book's fusion pass, in <code>110_hammer_bench_codegen.cc</code> (listed in Chapter 36): it clones the cone once per extra use and leaves <code>boundedReductionFusionPass</code> unchanged to fuse each copy into its consumer. <code>hammer_core.hpp</code> is untouched, and <code>tools/verify_part8.py</code> still proves it is the same file as Chapter 18's. Its legality rules are narrow on purpose:</p>
+<ul>
+<li>only <code>Add</code>, <code>Mul</code> and <code>ReLU</code> nodes are cloned; never a <code>Sum</code>, an input or a constant (cloning a reduction would duplicate a whole pass over the data);</li>
+<li>never the output node, and never a scalar cone;</li>
+<li>a cone may have at most 32 operations, and the total cloned may not exceed the size of the original graph, so a nest of shared cones cannot blow up the kernel;</li>
+<li>the <strong>original</strong> node goes to the first use and clones to the others. If every use received a clone, the original would have no consumer and the fusion pass would still emit it as a dead kernel;</li>
+<li>clone names are unique and identifier-safe, because they become kernel names and the interpreter keys its buffers by name.</li>
+</ul>
+<p>For <code>diamond</code> the result is the plan hand CUDA already uses: a reduction kernel that reads <code>a</code> and computes the sum, and an output kernel that reads <code>a</code> and the scalar <code>s</code> and writes <code>y</code>. Two kernels, three floats per element, and the same per-element arithmetic as before: the generator checks that the two plans' outputs agree bitwise on the shim (Section 41.3).</p>
+<h2 id="413-checking-a-pass-that-was-written-after-the-result">41.3 Checking a Pass That Was Written After the Result<a class="headerlink" href="#413-checking-a-pass-that-was-written-after-the-result" title="Permanent link">&para;</a></h2>
+<p>A pass designed after seeing the one workload it changes invites a fair objection: it is overfitted. Three checks answer it, and all of them run at generation time, so a regression fails the build rather than a benchmark.</p>
+<p><strong>It must not change what it was not meant to change.</strong> For <code>chain8</code>, <code>sumchain</code> and <code>meancenter</code> the pass finds no candidate, and the generator verifies that the plan it would emit is character for character the <code>fused_v2</code> plan (apart from the plan's name). Only <code>diamond</code> gains a new plan, <code>fused_v2_remat</code>. The Chapter 37 and 38 rows for the other three workloads are therefore the same code as before, not merely similar code.</p>
+<p><strong>It must decide correctly on graphs it was not designed around.</strong> Seven held-out graphs, each with the decision the cost model requires, are built, rewritten, fused, and compared with the original graph by the book's interpreter:</p>
+<table>
+<thead>
+<tr>
+<th>Held-out graph</th>
+<th>Required decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t = a*c + a</code> feeds a <code>Sum</code> and an elementwise use (<code>F = 2</code>, <code>k = 2</code>)</td>
+<td>clone (<code>4 &lt; 5</code>)</td>
+</tr>
+<tr>
+<td>the same <code>t</code> with three uses (<code>F = 2</code>, <code>k = 3</code>)</td>
+<td>refuse (<code>6 &lt; 6</code> is false)</td>
+</tr>
+<tr>
+<td><code>y = t * t</code>: both uses come from one consumer</td>
+<td>clone, and the clone is used on the second operand</td>
+</tr>
+<tr>
+<td>the cone is the output</td>
+<td>nothing to clone</td>
+</tr>
+<tr>
+<td>one cone feeding two <code>Sum</code>s</td>
+<td>clone</td>
+</tr>
+<tr>
+<td>a shared cone inside a second reduction</td>
+<td>clone</td>
+</tr>
+<tr>
+<td>a valid graph already containing the would-be clone name <code>t_r1</code></td>
+<td>choose a fresh name without changing the graph's result</td>
+</tr>
+</tbody>
+</table>
+<p><strong>It must preserve the answer.</strong> Every rewritten graph agrees with the original, and on the shim <code>diamond_fused_v2_remat</code> is bitwise identical to <code>diamond_fused_v2</code> at all four sizes. On a GPU only the order of the atomic additions into <code>s</code> can differ, as it already differs between two runs of <code>fused_v2</code>, so the book claims the same per-element arithmetic not bitwise identity of <code>s</code>. Recomputed arithmetic can change register pressure; each kernel's occupancy query determines its own launch grid. The GPU results below measure the combined effect.</p>
+<p>Five new entries in the mutation suite (Chapter 36, Section 36.5) break the remat plan on purpose (a dropped add, a first-wave re-read, an unzeroed accumulator, a dropped <code>s</code>, a dropped multiply in the sum kernel), and the shim must catch each one.</p>
+<p>NaN guards and the CPU shim catch many defects but do not prove memory safety: ReLU can suppress a NaN, and a canary that remains a NaN may hide a NaN write. The device memory-checker results are a separate required check.</p>
+<h2 id="414-claim-c8-registered-before-the-run">41.4 Claim C8, Registered Before the Run<a class="headerlink" href="#414-claim-c8-registered-before-the-run" title="Permanent link">&para;</a></h2>
+<p>The original claims C1 through C7 keep their definitions and their verdicts: C1, C4 and C5 failed on <code>diamond</code>, and they stay failed. A new claim is added and <strong>labelled post-hoc</strong>, because it was designed after the result:</p>
+<blockquote>
+<p><strong>C8 (post-hoc).</strong> At every decisive size, <code>diamond</code> with rematerialization is (a) within 1.10x of hand CUDA, Triton and <code>torch.compile</code>, and (b) faster than <code>diamond</code> without it, with non-overlapping p10-p90 ranges. A missing or incorrect row makes the claim UNDECIDED or FAIL, never a pass.</p>
+</blockquote>
+<p><strong>Prediction, written before any new run.</strong> The remat plan moves three floats per element, the same as hand CUDA's two-kernel plan and the same as <code>meancenter</code>'s fused plan, which was within 1.04x of the fastest system. So <code>diamond_fused_v2_remat</code> is expected within about 1.00 to 1.06x of hand CUDA, and about 0.6x of the time of <code>diamond_fused_v2</code> (three floats against five). <strong>If the remat row lands outside that range, the quantitative prediction failed. C8 can fail even when materialization was costly, because launch, occupancy or other kernel costs remain; profiling and the ablation must distinguish those explanations.</strong></p>
+<p>How to read a pass. It is evidence that the diagnosis was right: the loss was the materialized intermediate. It is <strong>not</strong> evidence that the compiler matches Triton in general. Parity with <code>torch.compile</code> and Triton on this workload says nothing about their schedule at the decisive shape, which this capture did not cover, and a reading of "beats" would be wrong even at a ratio below 1.0: the result is parity, and the section that reports it says so. The tested cuTile implementation also recomputes <code>t5</code>, storing only per-tile partial sums. Its earlier slower result cannot be attributed to materializing the full intermediate.</p>
+<p>The collector keeps <code>fused_v2_remat</code> in Hammer's own variants: it is never counted as an external competitor, and C1 through C7 still read <code>fused_v2</code>.</p>
+<h2 id="415-a-faster-sgemm-without-tensor-cores">41.5 A Faster SGEMM, Without Tensor Cores<a class="headerlink" href="#415-a-faster-sgemm-without-tensor-cores" title="Permanent link">&para;</a></h2>
+<p>Chapter 39's template is a correct tiled SGEMM with a fused epilogue. Read as the GPU sees it (<code>cuobjdump -sass</code> on the <code>sm_90</code> build), it has five avoidable costs, in the order the review ranked their expected effect:</p>
+<ol>
+<li><strong>No latency hiding.</strong> Global loads are issued after the multiply of a K tile and there are two barriers per tile, so the load latency is exposed. This is a leading hypothesis to check with profiling.</li>
+<li><strong>A bank-conflicted store.</strong> The A tile is stored transposed; with a row length of 128 floats, eight threads of a warp write the same bank.</li>
+<li><strong>Scalar shared-memory reads and a K loop that is not unrolled.</strong> Each K step carries loop overhead and several reads that conflict in pairs.</li>
+<li><strong>Scalar global loads.</strong> The kernel issues eight scalar global loads per thread per full K tile, each with its own index arithmetic and bounds test.</li>
+<li><strong>Occupancy bookkeeping.</strong> The kernel uses 122 registers per thread, which is at most two register-limited resident blocks per SM at 256 threads per block, before other resource limits.</li>
+</ol>
+<p>The new post-hoc configuration <code>v2_t128x128</code> (in <code>114_hammer_gemm_codegen.cc</code>, Chapter 39) keeps the algorithm (a 128x128x8 tile, 256 threads, an 8x8 accumulator per thread, plain FP32 FFMA) and removes those costs: one 128-bit load per operand per thread per tile; the A tile padded by four floats; the accumulator organised as two 4x4 sub-tiles per axis so every shared-memory read is a conflict-free 128-bit load; the next tile prefetched into registers and the shared tile double-buffered, so each K tile costs one barrier; the K loop unrolled; and the operand pointers advanced instead of re-derived. The fused bias+ReLU epilogue is the same <code>FusedElementwise</code> node, spliced once per lane of each 128-bit store.</p>
+<p>It needs 16-byte-aligned base pointers and 16-byte rows: <code>K % 4 == 0</code> and <code>N % 4 == 0</code>. The dispatcher now also checks all four base addresses. For any unsupported shape or misaligned view the launch function calls the <strong>original</strong> scalar kernel unchanged, preserving the original path for those shapes; selected vector-path shapes still require correctness and performance validation, and the shim prints which kernel each test shape used. The original offline compiler reported 128 registers and zero spills. The actual H100 benchmark build instead reports 128 registers and a 24-byte stack; its fresh exploratory <code>ptxas</code> log reports spilling. Shared-memory payload is 16,640 bytes (16.25 KiB); the production resource report includes the additional system reservation. These are build-specific static facts, not performance counters. Both the original compile captures and the fresh production reports remain archived; the zero-spill statement is not carried forward as a fact about the tested binary.</p>
+<p><strong>Prediction.</strong> At 2048 and 4096 the kernel is expected at roughly two thirds to four fifths of cuBLASLt FP32 and in the neighbourhood of the CUTLASS SIMT kernel; 1024 is lower, because 128x128 tiles leave a large part of the GPU idle on a matrix that small. <strong>Matching cuBLAS would be a surprise and should be reported as one: an FFMA-only kernel spends issue slots on loads, address arithmetic and barriers, and cuBLAS has already tuned those away.</strong> C7 stays descriptive, with no pass threshold, and the original rows stay in the table beside the new ones.</p>
+<h3 id="why-no-tensor-core-variant">Why no tensor-core variant<a class="headerlink" href="#why-no-tensor-core-variant" title="Permanent link">&para;</a></h3>
+<p>A TF32 <code>mma.sync</code> kernel was designed and rejected for this iteration. CUTLASS's own kernel of that kind, in the same run, reached only a little over half of cuBLASLt TF32, so even a well-tuned version of the same design sits far below the best library; a first, untuned one would plausibly land at a fifth to two fifths of it. It would move Hammer from "a small part of the best overall" to "a larger small part", under a different numerical contract (TF32 rounds its inputs), and it cannot be debugged without a GPU. If it is attempted later it needs a shim emulation of the fragment layout and a one-warp layout self-test before any timing.</p>
+<h2 id="416-what-this-chapter-still-cannot-show">41.6 What This Chapter Still Cannot Show<a class="headerlink" href="#416-what-this-chapter-still-cannot-show" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>It is post-hoc.</strong> Both changes were designed after the data. C8 is a test of the diagnosis, registered before the new run, and it never replaces C1 through C7.</li>
+<li><strong>One workload gains from rematerialization.</strong> The held-out graphs show the rule is general; no benchmark in this part exercises it on more than <code>diamond</code>.</li>
+<li><strong>GPU testing has finite scope.</strong> The three H100 runs and memory checks below establish these cases, not arbitrary graphs or devices. No hardware-counter profile was obtained.</li>
+<li><strong>The reduction order differs only by atomics</strong>, which is not a determinism guarantee. A deterministic two-stage reduction is future work.</li>
+<li><strong>Not attempted:</strong> reverse-order second passes to reuse L2 (a gain of a few percent on the two-pass plans, needing a matching hand-CUDA baseline to be fair), a persistent <code>diamond</code> that retains every input on chip across the global reduction (the input at <code>n = 2^26</code> exceeds on-chip capacity; a single-launch implementation could still make two global-memory passes), autotuning of the new GEMM, and a tensor-core backend.</li>
+</ul>
+<h2 id="417-what-to-run-and-where-the-results-go">41.7 What to Run, and Where the Results Go<a class="headerlink" href="#417-what-to-run-and-where-the-results-go" title="Permanent link">&para;</a></h2>
+<p>On an H100 (and a second GPU model if available), from <code>docs/part8/code</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">CUDA_VISIBLE_DEVICES</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="nv">CUTLASS</span><span class="o">=</span>/path/to/cutlass/include<span class="w"> </span><span class="nv">ARCH</span><span class="o">=</span>sm_90<span class="w"> </span>./run_part8_benchmarks.sh<span class="w">   </span><span class="c1"># three times, back to back</span>
+</code></pre></div>
+<p>The collector prints the C8 table whenever a <code>fused_v2_remat</code> row exists, and labels the new GEMM rows <code>(post-hoc)</code>. Before trusting the new rows:</p>
+<ul>
+<li>rerun the unchanged systems and confirm they land within a couple of percent of the archived H100 results (a drift control: if the old rows moved, the machine moved);</li>
+<li>run the GEMM harness at sizes 1000, 1001 and 4100 correctness-only under <code>compute-sanitizer --tool memcheck</code> (1000 takes the 128-bit path, 1001 the scalar fallback);</li>
+<li>profile <code>hammer_gemm_v2_t128x128_vec</code> at 4096 with <code>ncu</code> (FMA pipe utilisation, shared-memory bank conflicts, stall reasons, achieved occupancy);</li>
+<li>capture <code>TORCH_LOGS=output_code</code> for <code>diamond</code> and <code>meancenter</code>, so any statement about how <code>torch.compile</code> schedules them rests on its generated code.</li>
+</ul>
+<p>The results of those runs, once they exist, belong here, between the markers, pasted byte for byte from the collector and nowhere else.</p>
+<p>The tables use <code>run2</code>, the first final run, selected by chronological order rather than performance. The other two runs are retained and agree on C8. Original C1–C7 results remain in their original chapters.</p>
+<!-- results:summary:begin -->
+<!-- results-source:validation/part8/results/h100-posthoc/run2/tables_summary.md -->
+<h3 id="c8-post-hoc-registered-after-the-first-h100-results-rematerialization-closes-the-diamond-gap">C8 (post-hoc, registered after the first H100 results): rematerialization closes the diamond gap<a class="headerlink" href="#c8-post-hoc-registered-after-the-first-h100-results-rematerialization-closes-the-diamond-gap" title="Permanent link">&para;</a></h3>
+<p>Diamond only: the rematerialization pass changes no other workload (the generator proves each plan identical to <code>fused_v2</code>). C1-C7 above are unchanged and keep their verdicts. A pass here is evidence that the diagnosis was right, not a pre-registered win.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">n</th>
+<th style="text-align: center;">decisive</th>
+<th style="text-align: right;">remat ms</th>
+<th>comparison</th>
+<th style="text-align: right;">comparison ms</th>
+<th style="text-align: right;">ratio</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">16777216</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">0.0726</td>
+<td>hand CUDA, best fused</td>
+<td style="text-align: right;">0.0724</td>
+<td style="text-align: right;">1.00x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">16777216</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">0.0726</td>
+<td>Triton (best of its configs)</td>
+<td style="text-align: right;">0.0729</td>
+<td style="text-align: right;">1.00x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">16777216</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">0.0726</td>
+<td>torch.compile</td>
+<td style="text-align: right;">0.0715</td>
+<td style="text-align: right;">1.01x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">16777216</td>
+<td style="text-align: center;">no</td>
+<td style="text-align: right;">0.0726</td>
+<td>CUDA Hammer, fusion + v2 backend</td>
+<td style="text-align: right;">0.1228</td>
+<td style="text-align: right;">0.59x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">67108864</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">0.2796</td>
+<td>hand CUDA, best fused</td>
+<td style="text-align: right;">0.2752</td>
+<td style="text-align: right;">1.02x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">67108864</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">0.2796</td>
+<td>Triton (best of its configs)</td>
+<td style="text-align: right;">0.2701</td>
+<td style="text-align: right;">1.03x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">67108864</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">0.2796</td>
+<td>torch.compile</td>
+<td style="text-align: right;">0.2699</td>
+<td style="text-align: right;">1.04x</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td style="text-align: right;">67108864</td>
+<td style="text-align: center;">yes</td>
+<td style="text-align: right;">0.2796</td>
+<td>CUDA Hammer, fusion + v2 backend</td>
+<td style="text-align: right;">0.4711</td>
+<td style="text-align: right;">0.59x</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>claim</th>
+<th>statement</th>
+<th>overall (decisive rows only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C8 (post-hoc)</td>
+<td>diamond with rematerialization reaches parity with hand CUDA, Triton and torch.compile and beats diamond without it</td>
+<td>PASS (4 of 4 required rows)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="systems-that-failed-correctness-or-did-not-run">Systems that failed correctness or did not run<a class="headerlink" href="#systems-that-failed-correctness-or-did-not-run" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>workload</th>
+<th style="text-align: right;">n</th>
+<th>system</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sumchain</td>
+<td style="text-align: right;">16777216</td>
+<td>sumchain_fused_v1_n16777216</td>
+<td>output differs from host reference</td>
+</tr>
+<tr>
+<td>diamond</td>
+<td style="text-align: right;">16777216</td>
+<td>diamond_fused_v1_n16777216</td>
+<td>output differs from host reference</td>
+</tr>
+<tr>
+<td>sumchain</td>
+<td style="text-align: right;">67108864</td>
+<td>sumchain_fused_v1_n67108864</td>
+<td>output differs from host reference</td>
+</tr>
+<tr>
+<td>diamond</td>
+<td style="text-align: right;">67108864</td>
+<td>diamond_fused_v1_n67108864</td>
+<td>output differs from host reference</td>
+</tr>
+</tbody>
+</table>
+<!-- results:summary:end -->
+
+<!-- results:gemm:begin -->
+<!-- results-source:validation/part8/results/h100-posthoc/run2/tables_gemm.md -->
+<h3 id="gemm-bias-relu">GEMM + bias + ReLU<a class="headerlink" href="#gemm-bias-relu" title="Permanent link">&para;</a></h3>
+<ul>
+<li>NVIDIA H100 80GB HBM3, compute capability 9.0, 132 SMs; settings {"reps": 20, "warmup": 3, "l2_flush": true}</li>
+</ul>
+<p><strong>M = N = K = 1024</strong></p>
+<table>
+<thead>
+<tr>
+<th>system</th>
+<th>precision</th>
+<th style="text-align: right;">median ms</th>
+<th style="text-align: right;">GFLOP/s</th>
+<th style="text-align: right;">% of best FP32</th>
+<th style="text-align: right;">% of best overall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cublaslt_tf32(fused)</td>
+<td>tf32</td>
+<td style="text-align: right;">0.0181</td>
+<td style="text-align: right;">118358</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">100.0</td>
+</tr>
+<tr>
+<td>cublas_tf32+epilogue</td>
+<td>tf32</td>
+<td style="text-align: right;">0.0223</td>
+<td style="text-align: right;">96282</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">81.3</td>
+</tr>
+<tr>
+<td>cutlass_tf32(fused)</td>
+<td>tf32</td>
+<td style="text-align: right;">0.0346</td>
+<td style="text-align: right;">62138</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">52.5</td>
+</tr>
+<tr>
+<td>cublaslt_fp32(fused)</td>
+<td>fp32</td>
+<td style="text-align: right;">0.0629</td>
+<td style="text-align: right;">34152</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">28.9</td>
+</tr>
+<tr>
+<td>cublas_sgemm+epilogue</td>
+<td>fp32</td>
+<td style="text-align: right;">0.0676</td>
+<td style="text-align: right;">31760</td>
+<td style="text-align: right;">93.0</td>
+<td style="text-align: right;">26.8</td>
+</tr>
+<tr>
+<td>hammer_v2_t128x128 (post-hoc)</td>
+<td>fp32</td>
+<td style="text-align: right;">0.1109</td>
+<td style="text-align: right;">19356</td>
+<td style="text-align: right;">56.7</td>
+<td style="text-align: right;">16.4</td>
+</tr>
+<tr>
+<td>cutlass_simt_fp32(fused)</td>
+<td>fp32</td>
+<td style="text-align: right;">0.1142</td>
+<td style="text-align: right;">18808</td>
+<td style="text-align: right;">55.1</td>
+<td style="text-align: right;">15.9</td>
+</tr>
+<tr>
+<td>hammer_t128x64</td>
+<td>fp32</td>
+<td style="text-align: right;">0.2383</td>
+<td style="text-align: right;">9013</td>
+<td style="text-align: right;">26.4</td>
+<td style="text-align: right;">7.6</td>
+</tr>
+<tr>
+<td>hammer_t64x64</td>
+<td>fp32</td>
+<td style="text-align: right;">0.2390</td>
+<td style="text-align: right;">8984</td>
+<td style="text-align: right;">26.3</td>
+<td style="text-align: right;">7.6</td>
+</tr>
+<tr>
+<td>hammer_t128x128</td>
+<td>fp32</td>
+<td style="text-align: right;">0.2757</td>
+<td style="text-align: right;">7790</td>
+<td style="text-align: right;">22.8</td>
+<td style="text-align: right;">6.6</td>
+</tr>
+</tbody>
+</table>
+<p>Verdict (mechanical): best Hammer configuration of the original template (hammer_t128x64) reaches 26.4% of the best correct FP32 system and 7.6% of the best correct system overall.</p>
+<p>Post-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): hammer_v2_t128x128 reaches 56.7% of the best correct FP32 system and 16.4% of the best correct system overall.</p>
+<p><strong>M = N = K = 2048</strong></p>
+<table>
+<thead>
+<tr>
+<th>system</th>
+<th>precision</th>
+<th style="text-align: right;">median ms</th>
+<th style="text-align: right;">GFLOP/s</th>
+<th style="text-align: right;">% of best FP32</th>
+<th style="text-align: right;">% of best overall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cublaslt_tf32(fused)</td>
+<td>tf32</td>
+<td style="text-align: right;">0.0516</td>
+<td style="text-align: right;">332840</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">100.0</td>
+</tr>
+<tr>
+<td>cublas_tf32+epilogue</td>
+<td>tf32</td>
+<td style="text-align: right;">0.0619</td>
+<td style="text-align: right;">277740</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">83.4</td>
+</tr>
+<tr>
+<td>cutlass_tf32(fused)</td>
+<td>tf32</td>
+<td style="text-align: right;">0.0908</td>
+<td style="text-align: right;">189239</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">56.9</td>
+</tr>
+<tr>
+<td>cublaslt_fp32(fused)</td>
+<td>fp32</td>
+<td style="text-align: right;">0.3458</td>
+<td style="text-align: right;">49683</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">14.9</td>
+</tr>
+<tr>
+<td>cublas_sgemm+epilogue</td>
+<td>fp32</td>
+<td style="text-align: right;">0.3549</td>
+<td style="text-align: right;">48410</td>
+<td style="text-align: right;">97.4</td>
+<td style="text-align: right;">14.5</td>
+</tr>
+<tr>
+<td>hammer_v2_t128x128 (post-hoc)</td>
+<td>fp32</td>
+<td style="text-align: right;">0.4077</td>
+<td style="text-align: right;">42134</td>
+<td style="text-align: right;">84.8</td>
+<td style="text-align: right;">12.7</td>
+</tr>
+<tr>
+<td>cutlass_simt_fp32(fused)</td>
+<td>fp32</td>
+<td style="text-align: right;">0.4235</td>
+<td style="text-align: right;">40564</td>
+<td style="text-align: right;">81.6</td>
+<td style="text-align: right;">12.2</td>
+</tr>
+<tr>
+<td>hammer_t128x128</td>
+<td>fp32</td>
+<td style="text-align: right;">0.6923</td>
+<td style="text-align: right;">24817</td>
+<td style="text-align: right;">50.0</td>
+<td style="text-align: right;">7.5</td>
+</tr>
+<tr>
+<td>hammer_t128x64</td>
+<td>fp32</td>
+<td style="text-align: right;">1.0375</td>
+<td style="text-align: right;">16559</td>
+<td style="text-align: right;">33.3</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr>
+<td>hammer_t64x64</td>
+<td>fp32</td>
+<td style="text-align: right;">1.0477</td>
+<td style="text-align: right;">16398</td>
+<td style="text-align: right;">33.0</td>
+<td style="text-align: right;">4.9</td>
+</tr>
+</tbody>
+</table>
+<p>Verdict (mechanical): best Hammer configuration of the original template (hammer_t128x128) reaches 50.0% of the best correct FP32 system and 7.5% of the best correct system overall.</p>
+<p>Post-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): hammer_v2_t128x128 reaches 84.8% of the best correct FP32 system and 12.7% of the best correct system overall.</p>
+<p><strong>M = N = K = 4096</strong></p>
+<table>
+<thead>
+<tr>
+<th>system</th>
+<th>precision</th>
+<th style="text-align: right;">median ms</th>
+<th style="text-align: right;">GFLOP/s</th>
+<th style="text-align: right;">% of best FP32</th>
+<th style="text-align: right;">% of best overall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cublaslt_tf32(fused)</td>
+<td>tf32</td>
+<td style="text-align: right;">0.3488</td>
+<td style="text-align: right;">393998</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">100.0</td>
+</tr>
+<tr>
+<td>cublas_tf32+epilogue</td>
+<td>tf32</td>
+<td style="text-align: right;">0.3986</td>
+<td style="text-align: right;">344811</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">87.5</td>
+</tr>
+<tr>
+<td>cutlass_tf32(fused)</td>
+<td>tf32</td>
+<td style="text-align: right;">0.6560</td>
+<td style="text-align: right;">209500</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">53.2</td>
+</tr>
+<tr>
+<td>cublaslt_fp32(fused)</td>
+<td>fp32</td>
+<td style="text-align: right;">2.6380</td>
+<td style="text-align: right;">52101</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">13.2</td>
+</tr>
+<tr>
+<td>cublas_sgemm+epilogue</td>
+<td>fp32</td>
+<td style="text-align: right;">2.6904</td>
+<td style="text-align: right;">51084</td>
+<td style="text-align: right;">98.0</td>
+<td style="text-align: right;">13.0</td>
+</tr>
+<tr>
+<td>hammer_v2_t128x128 (post-hoc)</td>
+<td>fp32</td>
+<td style="text-align: right;">3.1664</td>
+<td style="text-align: right;">43405</td>
+<td style="text-align: right;">83.3</td>
+<td style="text-align: right;">11.0</td>
+</tr>
+<tr>
+<td>cutlass_simt_fp32(fused)</td>
+<td>fp32</td>
+<td style="text-align: right;">3.3832</td>
+<td style="text-align: right;">40624</td>
+<td style="text-align: right;">78.0</td>
+<td style="text-align: right;">10.3</td>
+</tr>
+<tr>
+<td>hammer_t128x128</td>
+<td>fp32</td>
+<td style="text-align: right;">5.4597</td>
+<td style="text-align: right;">25173</td>
+<td style="text-align: right;">48.3</td>
+<td style="text-align: right;">6.4</td>
+</tr>
+<tr>
+<td>hammer_t128x64</td>
+<td>fp32</td>
+<td style="text-align: right;">7.8522</td>
+<td style="text-align: right;">17503</td>
+<td style="text-align: right;">33.6</td>
+<td style="text-align: right;">4.4</td>
+</tr>
+<tr>
+<td>hammer_t64x64</td>
+<td>fp32</td>
+<td style="text-align: right;">8.1202</td>
+<td style="text-align: right;">16926</td>
+<td style="text-align: right;">32.5</td>
+<td style="text-align: right;">4.3</td>
+</tr>
+</tbody>
+</table>
+<p>Verdict (mechanical): best Hammer configuration of the original template (hammer_t128x128) reaches 48.3% of the best correct FP32 system and 6.4% of the best correct system overall.</p>
+<p>Post-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): hammer_v2_t128x128 reaches 83.3% of the best correct FP32 system and 11.0% of the best correct system overall.</p>
+<!-- results:gemm:end -->
+
+<h2 id="418-what-the-additional-checks-established">41.8 What the Additional Checks Established<a class="headerlink" href="#418-what-the-additional-checks-established" title="Permanent link">&para;</a></h2>
+<p><strong>Memory safety.</strong> The device probe completed 132 full-matrix checks, including aligned/ragged shapes, misaligned scalar fallback and the two exploratory grouped schedules, with zero memcheck errors. The second graph, <code>t=a*c+a; y=Sum(t)+t*c</code>, passed 16 device runs against a float64 reference under both one-block and occupancy grids, also with zero memcheck errors. This tests a two-input cone beyond diamond. The larger-shape harness check likewise reported zero memory errors; CUTLASS TF32 declined the unsupported odd 1001 shape, recorded as a non-pass rather than erased. These sanitizer-run timings are not benchmark results.</p>
+<p><strong>Compiler output.</strong> Captured Inductor code uses one kernel invocation at <code>n=2048</code> and three at <code>n=65536</code> for both diamond and meancenter. Diamond recomputes <code>t5</code> in the output phase at both captured shapes, without a full-size <code>t5</code> buffer. One invocation still makes two logical input traversals. These generated schedules do not establish physical HBM traffic or the specialization at the decisive size.</p>
+<p><strong>Rejected experiments.</strong> Grouping output tiles in groups of four or eight did not improve GEMM reproducibly. Allowing only one resident block through a relaxed launch bound was substantially slower in both exploratory repeats, despite its different register allocation. Neither experiment replaces the supplied v2 configuration. Their source, JSON and logs remain archived.</p>
+<p><strong>Profiling limitation.</strong> Nsight Compute returned <code>ERR_NVGPUCTRPERM</code>. No claims about measured bank conflicts, FMA-pipe utilization or stall counters follow from this run. Static resource/SASS evidence and event timings are distinct from a hardware-counter profile.</p>
+<p><strong>Reading the result.</strong> Rematerialization closes the measured diamond gap under C8, while the old v2 row stays visible as its ablation. The new GEMM exceeds the original template substantially and approaches the tested FP32 libraries more closely; it remains a prototype rather than a general library replacement. The grouped and launch-bound experiments show why plausible optimizations must be measured, including when the answer is to reject them.</p>
+<h2 id="exercises">Exercises<a class="headerlink" href="#exercises" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Apply the cost rule by hand to a cone with two full-size inputs that has three uses. Predict the decision, then add it to the held-out cases in <code>rematSelfChecks</code> (Chapter 36's listing of <code>110_hammer_bench_codegen.cc</code>) to confirm it.</li>
+<li><code>y = t * t</code> takes the clone on its second operand. Explain why the kernel then computes the cone twice per element, why that is still profitable here, and when it would not be.</li>
+<li>The pass hands the original to the first use and clones to the rest. Remove that rule and describe the failure the generator's "no consumer" check reports.</li>
+<li>The vector GEMM kernel is selected for <code>K % 4 == 0 &amp;&amp; N % 4 == 0</code>. Give a shape where the 128-bit path is selected although <code>M</code> is ragged, and a shape where the original kernel is used, and say what each guard in the new kernel protects.</li>
+<li>Design the mutation that would show the A tile's padding is necessary for speed but not for correctness, and explain why the shim cannot catch it.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../40-reading-the-results-and-the-limits-of-the-claim/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 40. Reading the Results, and the Limits of the Claim">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                40. Reading the Results, and the Limits of the Claim
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../appendix/a-installation-and-setup-building-cuda-hammers-toolchain/" class="md-footer__link md-footer__link--next" aria-label="Next: A. Installation and Setup -- Building CUDA Hammer&#39;s Toolchain">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                A. Installation and Setup -- Building CUDA Hammer's Toolchain
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Oluwaseyi Awoga
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+        <script src="../../javascripts/image-viewer.js"></script>
+      
+    
+  </body>
+</html>

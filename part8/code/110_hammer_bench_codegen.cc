@@ -85,7 +85,116 @@ struct Plan {
     std::map<int, Shape> shapes;
 };
 
-static Plan makePlan(const Workload& w, long long N, bool fuse) {
+
+// ---------------------------------------------------------------------------------------------
+// Rematerialization (post-hoc, Part 8 Chapter 41). Chapter 16's pass materializes an elementwise result that has
+// two consumers (diamond's t5: one feeds the Sum, one feeds the output), because inlining it into both would
+// compute it twice. For a CHEAP cone over ONE full-size input that is the wrong trade on a memory-bound machine:
+// storing t5 and reading it back costs more bytes than reading `a` again. This pass runs BEFORE the book's fusion
+// pass, clones such a cone once per extra use, and leaves the unchanged boundedReductionFusionPass to fuse each copy
+// into its consumer. hammer_core.hpp is untouched.
+//
+// Profitability, in floats of traffic per element (scalars are free):
+//   materialize: read the F full-size frontier tensors once, write X, read X back k times     = F + 1 + k
+//   rematerialize: every one of the k uses re-reads the frontier                               = k * F
+//   clone iff k * F < F + 1 + k   (so k = 2 allows F <= 2, k >= 3 allows F <= 1), and the cone has <= 32 ops.
+// Legality: Add/Mul/ReLU only; never a Sum, Input or Const; never the output "y"; full-size only.
+// ---------------------------------------------------------------------------------------------
+struct RematStats { int cones = 0, clones = 0; std::string log; };
+
+static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long long>& counts, long long N,
+                                     int maxConeOps, RematStats& st) {
+    TopoResult topo = topologicalSort(g);
+    if (!topo.ok) throw std::runtime_error("remat: graph is not acyclic");
+    std::map<int, int> consumers;  // EDGE uses, which is what boundedReductionFusionPass counts
+    for (const auto& n : g.nodes()) consumers[n->id] = 0;
+    for (const auto& n : g.nodes()) for (const Value& in : n->inputs) consumers[in.nodeId]++;
+    auto isEw = [&](const Node* n) { return n->op == OpKind::Add || n->op == OpKind::Mul || n->op == OpKind::ReLU; };
+    // cone(X): X plus every Add/Mul/ReLU input reached through single-consumer edges (what fusion would inline anyway)
+    std::function<void(int, std::vector<int>&, std::set<int>&)> cone = [&](int id, std::vector<int>& nodes, std::set<int>& frontier) {
+        nodes.push_back(id);
+        for (const Value& in : g.node(id)->inputs) {
+            const Node* p = g.node(in.nodeId);
+            if (isEw(p) && consumers.at(p->id) == 1) cone(p->id, nodes, frontier); else frontier.insert(p->id);
+        }
+    };
+    std::set<int> rematRoots;
+    int cloneBudget = static_cast<int>(g.size());   // total clones may not exceed the original graph size
+    for (int id : topo.order) {
+        const Node* n = g.node(id);
+        if (!isEw(n) || consumers.at(id) < 2 || n->debugName == "y") continue;
+        if (counts.at(id) != N || N == 1) continue;   // scalar cones are never worth cloning
+        std::vector<int> nodes; std::set<int> frontier; cone(id, nodes, frontier);
+        int F = 0;
+        for (int f : frontier) if (counts.at(f) != 1) ++F;
+        const int k = consumers.at(id);
+        const int cost = static_cast<int>(nodes.size()) * (k - 1);
+        const bool profitable = k * F < F + 1 + k;
+        const bool take = profitable && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
+        st.log += "  candidate " + n->debugName + ": uses=" + std::to_string(k) + " cone ops=" + std::to_string(nodes.size()) +
+                  " full-size inputs F=" + std::to_string(F) + " remat traffic " + std::to_string(k * F) + " vs materialize " +
+                  std::to_string(F + 1 + k) + (take ? " -> REMAT\n" : " -> keep\n");
+        if (take) { rematRoots.insert(id); st.cones++; cloneBudget -= cost; }
+    }
+    Graph out;
+    // Reserve EVERY original name before assigning clone names: a later original node may already be named
+    // t_r1, and two cloned cones may otherwise reuse the same child/suffix combination.
+    std::set<std::string> allocatedNames;
+    for (const auto& n : g.nodes())
+        if (!allocatedNames.insert(n->debugName).second)
+            throw std::runtime_error("remat: duplicate original name " + n->debugName);
+    auto cloneName = [&](const std::string& base) {
+        std::string name = base;
+        int serial = 0;
+        while (!allocatedNames.insert(name).second) name = base + "_u" + std::to_string(++serial);
+        return name;
+    };
+    std::map<int, Value> primary;           // old id -> new value (first copy)
+    std::map<int, int> usesSeen;            // remat root -> uses handed out so far
+    std::function<Value(int, const std::string&)> cloneCone = [&](int id, const std::string& sfx) -> Value {
+        const Node* n = g.node(id);
+        if (!(isEw(n) && (consumers.at(id) == 1 || rematRoots.count(id)))) return primary.at(id);
+        std::vector<Value> ins;
+        for (const Value& in : n->inputs) {
+            const Node* p = g.node(in.nodeId);
+            ins.push_back((isEw(p) && consumers.at(p->id) == 1) ? cloneCone(p->id, sfx) : primary.at(p->id));
+        }
+        st.clones++;
+        const std::string name = cloneName(n->debugName + sfx);
+        if (n->op == OpKind::ReLU) return out.addUnary(OpKind::ReLU, ins[0], name);
+        return out.addBinary(n->op, ins[0], ins[1], name);
+    };
+    // The ORIGINAL goes to the first use and clones to the others: if every use got a clone, the original would have
+    // no consumer and the fusion pass would still emit it as a dead kernel.
+    auto operandFor = [&](int oldIn) -> Value {
+        if (!rematRoots.count(oldIn)) return primary.at(oldIn);
+        int k = usesSeen[oldIn]++;
+        if (k == 0) return primary.at(oldIn);
+        return cloneCone(oldIn, "_r" + std::to_string(k));
+    };
+    for (int id : topo.order) {
+        const Node* n = g.node(id);
+        Value v;
+        if (n->op == OpKind::Input) v = out.addInput(n->debugName);
+        else if (n->op == OpKind::Const) v = out.addConst(n->constValue, n->debugName);
+        else if (n->op == OpKind::Sum || n->op == OpKind::ReLU) v = out.addUnary(n->op, operandFor(n->inputs[0].nodeId), n->debugName);
+        else if (n->op == OpKind::Add || n->op == OpKind::Mul) {
+            Value l = operandFor(n->inputs[0].nodeId); Value r = operandFor(n->inputs[1].nodeId);
+            v = out.addBinary(n->op, l, r, n->debugName);
+        } else throw std::runtime_error("remat: unexpected fused node in input graph");
+        primary[id] = v;
+    }
+    std::set<std::string> names;
+    for (const auto& n : out.nodes()) if (!names.insert(n->debugName).second) throw std::runtime_error("remat: duplicate name " + n->debugName);
+    std::map<int, int> cons2;
+    for (const auto& n : out.nodes()) for (const Value& in : n->inputs) cons2[in.nodeId]++;
+    for (const auto& n : out.nodes())
+        if (n->op != OpKind::Input && n->op != OpKind::Const && n->debugName != "y" && cons2[n->id] == 0)
+            throw std::runtime_error("remat: node " + n->debugName + " has no consumer (it would become a dead kernel)");
+    return out;
+}
+
+static Plan makePlan(const Workload& w, long long N, bool fuse, bool remat = false, RematStats* rsOut = nullptr) {
     Graph g;
     std::map<std::string, Value> in;
     std::map<int, Shape> declared;
@@ -98,6 +207,19 @@ static Plan makePlan(const Workload& w, long long N, bool fuse) {
     std::map<int, Shape> shapes = inferShapes(g, declared);
     std::map<int, long long> counts;
     for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
+    if (remat) {
+        RematStats rs;
+        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
+        std::map<int, Shape> d2;
+        for (const auto& n : r.nodes())
+            if (n->op == OpKind::Input)
+                for (const auto& kv : w.inputs) if (kv.first == n->debugName) d2[n->id] = kv.second ? Shape{{static_cast<int>(N)}} : Shape{};
+        g = std::move(r);
+        shapes = inferShapes(g, d2);
+        counts.clear();
+        for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
+        if (rsOut) *rsOut = rs;
+    }
     Plan p;
     if (!fuse) { p.graph = std::move(g); p.shapes = shapes; p.counts = counts; return p; }
     FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
@@ -134,6 +256,95 @@ static bool fusionPreservesSemantics(const Workload& w, std::string& report) {
     }
     report = "unfused nodes=" + std::to_string(plain.graph.size()) + " fused nodes=" + std::to_string(fused.graph.size()) +
              " worst relative difference=" + std::to_string(worst);
+    return ok;
+}
+
+
+// Self-checks for the rematerialization pass, run at generation time. A held-out set of graphs the pass was NOT
+// designed around, with the decision it must make, and the interpreter comparing every rewritten graph with the
+// original. A wrong decision or a changed answer fails generation.
+struct RematCase { std::string name; int expectCones; std::function<void(Graph&, std::map<std::string, Value>&)> build; };
+static bool rematSelfChecks(std::string& report) {
+    const long long N = 64;
+    std::vector<RematCase> cases = {
+        {"k=2, F=2: t=a*c+a feeds sum and y", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value a = v["a"], c = v["c"];
+            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
+            Value s = g.addUnary(OpKind::Sum, t, "s");
+            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }},
+        {"k=3, F=2: three uses of a two-input cone must be refused", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value a = v["a"], c = v["c"];
+            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
+            Value s = g.addUnary(OpKind::Sum, t, "s");
+            Value u = g.addBinary(OpKind::Mul, t, c, "u");
+            Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }},
+        {"self-use: y = t*t", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value a = v["a"], b = v["b"];
+            Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, a, "r"), b, "t");
+            g.addBinary(OpKind::Mul, t, t, "y"); }},
+        {"clone-name collision: a live original already owns t_r1", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = g.addUnary(OpKind::ReLU, v["a"], "t");
+            Value existing = g.addUnary(OpKind::ReLU, v["a"], "t_r1");
+            Value square = g.addBinary(OpKind::Mul, t, t, "square");
+            g.addBinary(OpKind::Add, square, existing, "y"); }},
+        {"the cone IS the output: nothing to clone", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }},
+        {"cone feeding two Sums", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "r"), v["b"], "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), g.addUnary(OpKind::Sum, t, "s2"), "y"); }},
+        {"nested: a shared cone inside a second reduction", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value b = v["b"];
+            Value t3 = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "t1"), b, "t2"), b, "t3");
+            Value s = g.addUnary(OpKind::Sum, t3, "s");
+            Value s2 = g.addUnary(OpKind::Sum, g.addBinary(OpKind::Mul, t3, b, "y2"), "s2");
+            g.addBinary(OpKind::Add, s, s2, "y"); }},
+    };
+    bool ok = true;
+    report.clear();
+    for (const RematCase& rc : cases) {
+        Graph g;
+        std::map<std::string, Value> in;
+        std::map<int, Shape> declared;
+        std::map<std::string, std::vector<float>> inputs;
+        for (const char* nm : {"a", "b", "c"}) {
+            Value v = g.addInput(nm);
+            in[nm] = v;
+            const bool vec = std::string(nm) != "b";
+            declared[v.nodeId] = vec ? Shape{{static_cast<int>(N)}} : Shape{};
+            std::vector<float> d(vec ? static_cast<size_t>(N) : 1u);
+            for (size_t i = 0; i < d.size(); ++i) d[i] = std::sin(0.31f * static_cast<float>(i) + nm[0]) * 0.8f;
+            if (!vec) d[0] = 0.6f;
+            inputs[nm] = d;
+        }
+        rc.build(g, in);
+        std::map<int, Shape> shapes = inferShapes(g, declared);
+        std::map<int, long long> counts;
+        for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
+        RematStats rs;
+        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
+        std::map<int, Shape> d2;
+        for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
+        std::map<int, Shape> shapes2 = inferShapes(r, d2);
+        std::map<int, long long> counts2;
+        for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
+        auto A = evaluateArrays(g, inputs, counts);
+        auto B = evaluateArrays(r, inputs, counts2);
+        FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
+        std::map<int, long long> counts3;
+        for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
+        auto C = evaluateArrays(fr.graph, inputs, counts3);
+        float worst = 0.0f;
+        for (const auto* X : {&B, &C}) {
+            const auto& ya = A.at("y"); const auto& yb = X->at("y");
+            if (ya.size() != yb.size()) { worst = 1e9f; continue; }
+            for (size_t i = 0; i < ya.size(); ++i) worst = std::max(worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
+        }
+        const bool right = (rs.cones == rc.expectCones) && worst <= 1e-5f;
+        ok = ok && right;
+        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(rs.cones) + " (expected " +
+                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(worst) + "\n";
+    }
     return ok;
 }
 
@@ -303,7 +514,7 @@ static bool isLeaf(const Node* n) { return n->op == OpKind::Input || n->op == Op
 static EmittedPlan emitPlan(const Workload& w, const std::string& mode, long long N, long long fixedN, const std::string& id) {
     const bool fuse = (mode != "unfused_v2");
     const bool v1 = (mode == "fused_v1");
-    Plan p = makePlan(w, N, fuse);
+    Plan p = makePlan(w, N, fuse, mode == "fused_v2_remat");
     const Graph& g = p.graph;
     TopoResult topo = topologicalSort(g);
     EmittedPlan e;
@@ -427,6 +638,12 @@ int main(int argc, char** argv) {
     std::vector<EmittedPlan> plans;
     bool ok = true;
     std::printf("=== Chapter 36: generating Part 8 benchmark plans ===\n\n");
+    {
+        std::string rr;
+        bool rok = rematSelfChecks(rr);
+        std::printf("rematerialization held-out checks: %s\n%s\n", rok ? "all passed" : "FAILED", rr.c_str());
+        ok = ok && rok;
+    }
     for (const Workload& w : workloads()) {
         std::string report;
         bool sem = fusionPreservesSemantics(w, report);
@@ -434,6 +651,20 @@ int main(int argc, char** argv) {
         ok = ok && sem;
         plans.push_back(emitPlan(w, "unfused_v2", NSYM, 0, w.name + "_unfused_v2"));
         plans.push_back(emitPlan(w, "fused_v2", NSYM, 0, w.name + "_fused_v2"));
+        {   // post-hoc rematerialization (Chapter 41): registered only where it changes the plan; a no-op must reproduce fused_v2 exactly
+            RematStats rs;
+            Plan rp = makePlan(w, NSYM, true, true, &rs);
+            std::printf("[%s] rematerialization: %d cone(s), %d clone(s)\n%s", w.name.c_str(), rs.cones, rs.clones, rs.log.c_str());
+            if (rs.cones > 0) plans.push_back(emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2_remat"));
+            else {
+                EmittedPlan same = emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2");
+                std::string a = same.source, b = plans.back().source;
+                auto strip = [](std::string t) { size_t p; while ((p = t.find("fused_v2_remat")) != std::string::npos) t.replace(p, 14, "fused_v2"); return t; };
+                const bool identical = strip(a) == strip(b);
+                std::printf("[%s] rematerialization is a no-op here; plan identical to fused_v2: %s\n", w.name.c_str(), identical ? "yes" : "NO");
+                ok = ok && identical;
+            }
+        }
         for (long long n : v1Sizes) plans.push_back(emitPlan(w, "fused_v1", n, n, w.name + "_fused_v1_n" + std::to_string(n)));
     }
     std::string reg = "// GENERATED by 110_hammer_bench_codegen.cc -- plan registry\n#pragma once\n";

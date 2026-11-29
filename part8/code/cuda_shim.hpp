@@ -29,6 +29,7 @@
 #define __forceinline__ inline
 #define __launch_bounds__(...)
 #define __shared__ static
+#define __align__(n) __attribute__((aligned(n)))   // CUDA spells alignment __align__; the host compiler spells it this way
 #define __restrict__ __restrict
 #define __ldg(p) (*(p))
 
