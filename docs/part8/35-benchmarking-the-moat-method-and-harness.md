@@ -1122,7 +1122,8 @@ def gemm_tables(g, out):
                 h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
         if post and best32:
             h = max(post, key=lambda r: r["gflops"])
-            out.append("\nPost-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): %s reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
+            scope = "Chapters 41–42" if any(r["system"] == "hammer_v2_t64x128" for r in post) else "Chapter 41"
+            out.append(("\nPost-hoc kernel (%s, written after the first H100 results; descriptive, no pass threshold): " % scope) + "%s reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
                 h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
         out.append("")
         for r in rows:

@@ -1,0 +1,16 @@
+{
+  "id": "ufpsprgvwet0ch",
+  "status": "EXITED",
+  "costPerHour": 4.39,
+  "createdAt": "2026-11-29T07:41:37.148Z",
+  "startedAt": "2026-11-29T07:41:37.141Z",
+  "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404",
+  "dataCenterId": "AP-IN-1",
+  "gpu": {
+    "count": 1,
+    "id": "NVIDIA H100 80GB HBM3",
+    "memory": 251,
+    "vcpuCount": 28
+  },
+  "uptimeSeconds": 813
+}

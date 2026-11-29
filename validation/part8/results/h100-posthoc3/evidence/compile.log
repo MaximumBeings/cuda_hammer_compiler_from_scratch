@@ -1,0 +1,110 @@
+2026-11-29T07:42:02Z
+=== Chapter 36: generating Part 8 benchmark plans ===
+
+rematerialization held-out checks: all passed
+  ok   k=2, F=2: t=a*c+a feeds sum and y: cones=1 (expected 1), worst difference 0.000000, k=2 F=2 k*F=4 vs F+1+k=5; plan traffic: materialise 7, recompute 5;
+  ok   k=3, F=2: three uses of a two-input cone must be refused (the boundary k*F == F+1+k): cones=0 (expected 0), worst difference 0.000000, k=3 F=2 k*F=6 vs F+1+k=6;
+  ok   k=3, F=1: three uses of a one-input cone are recomputed: cones=1 (expected 1), worst difference 0.000000, k=3 F=1 k*F=3 vs F+1+k=5;
+  ok   tie, k=2, F=3: t=a*c+d, all inputs full-size, rule says keep (6 < 6 is false): cones=0 (expected 0), worst difference 0.000000, k=2 F=3 k*F=6 vs F+1+k=6; plan traffic: materialise 7, recompute 7;
+  ok   lose, k=2, F=4: t=a*c+d*e, all inputs full-size, rule says keep (8 < 7 is false): cones=0 (expected 0), worst difference 0.000000, k=2 F=4 k*F=8 vs F+1+k=7; plan traffic: materialise 8, recompute 9;
+  ok   self-use: y = t*t: cones=1 (expected 1), worst difference 0.000000, KNOWN DEFECT in hammer_core.hpp: the fused plan WITHOUT the rewrite differs from the graph by 0.124837; k=2 F=1 k*F=2 vs F+1+k=4;
+  ok   clone-name collision: a live original already owns t_r1: cones=1 (expected 1), worst difference 0.000000,
+  ok   the cone IS the output: nothing to clone, even when forced: cones=0 (expected 0), worst difference 0.000000,
+  ok   a shared REDUCTION is never cloned, even when forced: cones=0 (expected 0), worst difference 0.000000,
+  ok   a 33-op cone is over the size limit: refused even when forced: cones=0 (expected 0), worst difference 0.000000, k=2 F=2 k*F=4 vs F+1+k=5;
+  ok   a reduction feeding a cone is a frontier input, never part of the clone: cones=1 (expected 1), worst difference 0.000000, k=2 F=1 k*F=2 vs F+1+k=4;
+  ok   cone feeding two Sums: cones=1 (expected 1), worst difference 0.000000,
+  ok   nested: a shared cone inside a second reduction: cones=1 (expected 1), worst difference 0.000000,
+
+[diamond] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=10 fused nodes=5 worst relative difference=0.000000)
+[diamond] rematerialization: 1 cone(s), 5 clone(s)
+  candidate t5: uses=2 cone ops=5 full-size inputs F=1 remat traffic 2 vs materialize 4 -> REMAT
+[diamond] reverse-order plan differs from the remat plan only in its 2 loop headers: yes
+[chain8] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=11 fused nodes=4 worst relative difference=0.000000)
+[chain8] rematerialization: 0 cone(s), 0 clone(s)
+[chain8] rematerialization is a no-op here; plan identical to fused_v2: yes
+[sumchain] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=3 worst relative difference=0.000000)
+[sumchain] rematerialization: 0 cone(s), 0 clone(s)
+[sumchain] rematerialization is a no-op here; plan identical to fused_v2: yes
+[meancenter] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=5 worst relative difference=0.000000)
+[meancenter] rematerialization: 0 cone(s), 0 clone(s)
+[meancenter] rematerialization is a no-op here; plan identical to fused_v2: yes
+
+plan                                kernels  N-fixed floats/elem
+diamond_unfused_v2                        8        0       15.0
+diamond_fused_v2                          3        0        5.0
+diamond_fused_v2_remat                    2        0        3.0
+diamond_fused_v2_remat_rev                2        0        3.0
+diamond_fused_v1_n256                     3      256        5.0
+diamond_fused_v1_n259                     3      259        5.0
+diamond_fused_v1_n4096                    3     4096        5.0
+diamond_fused_v1_n4099                    3     4099        5.0
+chain8_unfused_v2                         8        0       19.0
+chain8_fused_v2                           1        0        3.0
+chain8_fused_v1_n256                      1      256        3.0
+chain8_fused_v1_n259                      1      259        3.0
+chain8_fused_v1_n4096                     1     4096        3.0
+chain8_fused_v1_n4099                     1     4099        3.0
+sumchain_unfused_v2                       5        0       12.0
+sumchain_fused_v2                         1        0        2.0
+sumchain_fused_v1_n256                    1      256        2.0
+sumchain_fused_v1_n259                    1      259        2.0
+sumchain_fused_v1_n4096                   1     4096        2.0
+sumchain_fused_v1_n4099                   1     4099        2.0
+meancenter_unfused_v2                     4        0        3.0
+meancenter_fused_v2                       2        0        3.0
+meancenter_fused_v1_n256                  2      256        3.0
+meancenter_fused_v1_n259                  2      259        3.0
+meancenter_fused_v1_n4096                 2     4096        3.0
+meancenter_fused_v1_n4099                 2     4099        3.0
+
+wrote 26 plans to /workspace/hammer/gen/
+generation complete
+=== Chapter 39: GEMM + fused epilogue ===
+epilogue fusion: graph nodes 4 -> 3; fused node 'y' has 2 steps
+  const float ep0 = accv + bias[gc];
+  const float ep1 = fmaxf(0.0f, ep0);
+  C[...] = ep1
+
+wrote /workspace/hammer/gen/hammer_gemm_generated.cuh (5 configurations)
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z17k_f32_to_bf16_rnePKfPtx' for 'sm_90'
+ptxas info    : Function properties for _Z17k_f32_to_bf16_rnePKfPtx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 12.878 ms
+ptxas info    : Compiling entry function '_Z23k_transpose_bf16_to_f32PKtPfii' for 'sm_90'
+ptxas info    : Function properties for _Z23k_transpose_bf16_to_f32PKtPfii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 20.772 ms
+ptxas info    : Compiling entry function '_Z13k_bf16_to_f32PKtPfx' for 'sm_90'
+ptxas info    : Function properties for _Z13k_bf16_to_f32PKtPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.095 ms
+ptxas info    : Compiling entry function '_Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, used 1 barriers, 12544 bytes smem
+ptxas info    : Compile time = 26.109 ms
+ptxas info    : Compiling entry function '_Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii
+    24 bytes stack frame, 24 bytes spill stores, 24 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 24 bytes cumulative stack size, 16640 bytes smem
+ptxas info    : Compile time = 55.373 ms
+ptxas info    : Compiling entry function '_Z19hammer_gemm_t128x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z19hammer_gemm_t128x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, used 1 barriers, 6144 bytes smem
+ptxas info    : Compile time = 49.808 ms
+ptxas info    : Compiling entry function '_Z18hammer_gemm_t64x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z18hammer_gemm_t64x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 4096 bytes smem
+ptxas info    : Compile time = 31.965 ms
+ptxas info    : Compiling entry function '_Z20hammer_gemm_t128x128PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z20hammer_gemm_t128x128PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 127 registers, used 1 barriers, 8192 bytes smem
+ptxas info    : Compile time = 46.233 ms

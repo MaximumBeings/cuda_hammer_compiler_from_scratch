@@ -1,0 +1,59 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=3 N=40 K=24: 145814.950 us (plan/workspace/submission; excludes completion)
+fixture layout trap 3x40x24                aligned     OK          PASS
+first dispatch M=3 N=40 K=24: 241.791 us (plan/workspace/submission; excludes completion)
+fixture layout trap 3x40x24                misaligned  OK          PASS
+first dispatch M=7 N=72 K=136: 391.206 us (plan/workspace/submission; excludes completion)
+fixture layout trap 7x72x136               aligned     OK          PASS
+first dispatch M=7 N=72 K=136: 4907.581 us (plan/workspace/submission; excludes completion)
+fixture layout trap 7x72x136               misaligned  OK          PASS
+first dispatch M=4 N=8 K=16: 1908.739 us (plan/workspace/submission; excludes completion)
+fixture rounding ties and range 4x8x16     aligned     OK          PASS
+first dispatch M=4 N=8 K=16: 162.114 us (plan/workspace/submission; excludes completion)
+fixture rounding ties and range 4x8x16     misaligned  OK          PASS
+first dispatch M=1 N=8 K=16: 364.501 us (plan/workspace/submission; excludes completion)
+fixture overflow edge 1x8x16               aligned     OK          PASS
+first dispatch M=1 N=8 K=16: 177.271 us (plan/workspace/submission; excludes completion)
+fixture overflow edge 1x8x16               misaligned  OK          PASS
+first dispatch M=2 N=8 K=4096: 1978.038 us (plan/workspace/submission; excludes completion)
+fixture cancellation K=4096                aligned     OK          PASS
+first dispatch M=2 N=8 K=4096: 187.448 us (plan/workspace/submission; excludes completion)
+fixture cancellation K=4096                misaligned  OK          PASS
+fixture all ones K=4096                    aligned     OK          PASS
+fixture all ones K=4096                    misaligned  OK          PASS
+first dispatch M=1 N=72 K=264: 1964.651 us (plan/workspace/submission; excludes completion)
+fixture ragged M 1x72x264                  aligned     OK          PASS
+first dispatch M=1 N=72 K=264: 159.985 us (plan/workspace/submission; excludes completion)
+fixture ragged M 1x72x264                  misaligned  OK          PASS
+first dispatch M=2 N=72 K=264: 338.149 us (plan/workspace/submission; excludes completion)
+fixture ragged M 2x72x264                  aligned     OK          PASS
+first dispatch M=2 N=72 K=264: 135.186 us (plan/workspace/submission; excludes completion)
+fixture ragged M 2x72x264                  misaligned  OK          PASS
+first dispatch M=7 N=72 K=264: 313.059 us (plan/workspace/submission; excludes completion)
+fixture ragged M 7x72x264                  aligned     OK          PASS
+first dispatch M=7 N=72 K=264: 129.935 us (plan/workspace/submission; excludes completion)
+fixture ragged M 7x72x264                  misaligned  OK          PASS
+first dispatch M=17 N=72 K=264: 1959.945 us (plan/workspace/submission; excludes completion)
+fixture ragged M 17x72x264                 aligned     OK          PASS
+first dispatch M=17 N=72 K=264: 168.722 us (plan/workspace/submission; excludes completion)
+fixture ragged M 17x72x264                 misaligned  OK          PASS
+first dispatch M=65 N=72 K=264: 447.447 us (plan/workspace/submission; excludes completion)
+fixture ragged M 65x72x264                 aligned     OK          PASS
+first dispatch M=65 N=72 K=264: 139.315 us (plan/workspace/submission; excludes completion)
+fixture ragged M 65x72x264                 misaligned  OK          PASS
+first dispatch M=17 N=136 K=520: 2012.446 us (plan/workspace/submission; excludes completion)
+fixture ragged 17x136x520                  aligned     OK          PASS
+first dispatch M=17 N=136 K=520: 173.889 us (plan/workspace/submission; excludes completion)
+fixture ragged 17x136x520                  misaligned  OK          PASS
+first dispatch M=6 N=4 K=16: 170.749 us (plan/workspace/submission; excludes completion)
+fixture specials 6x4x16                    aligned     OK          PASS
+first dispatch M=6 N=4 K=16: 126.425 us (plan/workspace/submission; excludes comCUDA error cudaGraphKernelNodeGetParams(nd, &kp) at 125_bench_lt_projection.cu:363: invalid device function
+pletion)
+fixture specials 6x4x16                    misaligned  OK          PASS
+first dispatch M=2048 N=14336 K=4096: 2356.029 us (plan/workspace/submission; excludes completion)
+shape P1 (M=2048): PASS 
+first dispatch M=1 N=14336 K=4096: 645.109 us (plan/workspace/submission; excludes completion)
+shape D1 (M=1): PASS 
+first dispatch M=16 N=14336 K=4096: 2593.759 us (plan/workspace/submission; excludes completion)
+shape D2 (M=16): PASS 

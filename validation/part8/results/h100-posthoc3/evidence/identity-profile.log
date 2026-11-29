@@ -1,0 +1,15 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 2565.247 us (plan/workspace/submission; excludes completion)
+identity P1: bitwise equal, algo equal, kernel sequence equal (2 vs 2 kernel nodes)
+first dispatch M=1 N=14336 K=4096: 1924.063 us (plan/workspace/submission; excludes completion)
+identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=16 N=14336 K=4096: 1826.038 us (plan/workspace/submission; excludes completion)
+identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+
+wrote /workspace/hammer/evidence/results_lt_identity_profile.json (no failures)
+Collecting data...
+Generating '/tmp/nsys-report-4d53.qdstrm'
+[1/1] [0%                          ] identity.nsys-rep[1/1] [0%                          ] identity.nsys-rep[1/1] [===========50%              ] identity.nsys-rep[1/1] [========================100%] identity.nsys-rep[1/1] [========================100%] identity.nsys-rep
+Generated:
+	/workspace/hammer/private-profile/identity.nsys-rep

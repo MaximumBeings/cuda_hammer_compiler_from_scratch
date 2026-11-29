@@ -1,0 +1,13 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 2298.529 us (plan/workspace/submission; excludes completion)
+first dispatch M=1 N=14336 K=4096: 1702.770 us (plan/workspace/submission; excludes completion)
+first dispatch M=16 N=14336 K=4096: 1717.677 us (plan/workspace/submission; excludes completion)
+host D1 batch 0: hammer-direct median 0.082 us [0.075, 0.087]; null [-0.026, -0.011]; controls 0.5ok/1.0ok; void groups 4
+host D1 batch 1: hammer-direct median 0.083 us [0.075, 0.091]; null [-0.019, -0.002]; controls 0.5ok/1.0ok; void groups 4
+host D1 batch 2: hammer-direct median 0.088 us [0.080, 0.098]; null [-0.024, -0.007]; controls 0.5ok/1.0ok; void groups 5
+host D2 batch 0: hammer-direct median 0.084 us [0.077, 0.090]; null [-0.030, -0.010]; controls 0.5ok/1.0ok; void groups 3
+host D2 batch 1: hammer-direct median 0.083 us [0.077, 0.091]; null [-0.034, -0.018]; controls 0.5ok/1.0ok; void groups 2
+host D2 batch 2: hammer-direct median 0.087 us [0.078, 0.096]; null [-0.030, -0.017]; controls 0.5ok/1.0ok; void groups 7
+
+wrote /workspace/hammer/evidence/results_lt_host.json (no failures)

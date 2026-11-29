@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "kind": "lt_projection",
+  "device": {"name": "NVIDIA H100 80GB HBM3", "cc": "9.0", "sms": 132, "runtime": 12080, "driver": 13020, "cublaslt_version": 120804},
+  "settings": {"reps": 200, "host_groups": 600, "workspace_bytes": 33554432, "pinned_cpu": 3},
+  "correctness": {"fixtures_served": 26, "fixtures_refused": 0, "silent_wrong_outputs": 0, "failed": 0, "rows": [
+    {"fixture": "layout trap 3x40x24", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "layout trap 3x40x24", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "layout trap 7x72x136", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "layout trap 7x72x136", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "rounding ties and range 4x8x16", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "rounding ties and range 4x8x16", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "overflow edge 1x8x16", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "overflow edge 1x8x16", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "cancellation K=4096", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "cancellation K=4096", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "all ones K=4096", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "all ones K=4096", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 1x72x264", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 1x72x264", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 2x72x264", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 2x72x264", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 7x72x264", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 7x72x264", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 17x72x264", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 17x72x264", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 65x72x264", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged M 65x72x264", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged 17x136x520", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "ragged 17x136x520", "misaligned": true, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "specials 6x4x16", "misaligned": false, "status": "OK", "correct": true, "note": ""},
+    {"fixture": "specials 6x4x16", "misaligned": true, "status": "OK", "correct": true, "note": ""}
+  ]},
+  "identity": {"cublaslt_version": 120804, "plans_created": 27, "distinct_keys_requested": 27, "a3_plans_equal_keys": true, "rows": [
+    {"shape": "P1", "m": 2048, "bitwise_equal": true, "algo_equal": true, "kernel_sequence_equal": true, "kernels_hammer": 1, "kernels_direct": 1, "graph_nodes_hammer": 2, "graph_nodes_direct": 2, "algo_hammer": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}, "algo_direct": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}},
+    {"shape": "D1", "m": 1, "bitwise_equal": true, "algo_equal": true, "kernel_sequence_equal": true, "kernels_hammer": 1, "kernels_direct": 1, "graph_nodes_hammer": 1, "graph_nodes_direct": 1, "algo_hammer": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}},
+    {"shape": "D2", "m": 16, "bitwise_equal": true, "algo_equal": true, "kernel_sequence_equal": true, "kernels_hammer": 1, "kernels_direct": 1, "graph_nodes_hammer": 1, "graph_nodes_direct": 1, "algo_hammer": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}}
+  ]},
+  "capture": {"graph_replay_bitwise_equal_to_eager": true, "plans_created_during_capture": 0, "two_streams_bitwise_equal_to_serial": true},
+  "final_stats": {"plans_created": 27, "plan_hits": 309, "workspaces_created": 29, "unsupported": 0, "distinct_keys_requested": 27},
+  "complete": true
+}

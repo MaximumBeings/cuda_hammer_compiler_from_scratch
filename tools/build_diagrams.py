@@ -78,7 +78,8 @@ def build():
   if n >= 35:
    topics=[re.sub(r'^## \d+\.\d+\s*(?:--)?\s*','',x) for x in sections[:3]]
    if n==42:topics=['One BF16 projection: prefill and decode','One cached library plan, two independent call paths','Correctness and identity before latency claims']
-   asset=opener(f'openers/{n:02}',title,f'CHAPTER {n:02}',topics)
+   opener_title='One BF16 Projection, Two Regimes' if n==42 else title
+   asset=opener(f'openers/{n:02}',opener_title,f'CHAPTER {n:02}',topics)
    page.write_text(inject(s,{h1:embed(page,f'opener-{n}',asset,title,'Chapter roadmap. Execution evidence and open limits are stated separately.')}))
    records.append(str(asset[0].relative_to(ROOT/'docs')))
    continue

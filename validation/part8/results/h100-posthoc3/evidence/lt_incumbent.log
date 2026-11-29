@@ -1,0 +1,16 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 2305.831 us (plan/workspace/submission; excludes completion)
+first dispatch M=1 N=14336 K=4096: 1715.249 us (plan/workspace/submission; excludes completion)
+first dispatch M=16 N=14336 K=4096: 1681.948 us (plan/workspace/submission; excludes completion)
+incumbent P1 batch 0: hammer_lt 312.37 us, incumbent 5668.23 us
+incumbent P1 batch 1: hammer_lt 312.40 us, incumbent 5628.19 us
+incumbent P1 batch 2: hammer_lt 312.40 us, incumbent 5628.39 us
+incumbent D1 batch 0: hammer_lt 51.61 us, incumbent 451.00 us
+incumbent D1 batch 1: hammer_lt 51.55 us, incumbent 451.14 us
+incumbent D1 batch 2: hammer_lt 51.48 us, incumbent 451.07 us
+incumbent D2 batch 0: hammer_lt 52.21 us, incumbent 457.19 us
+incumbent D2 batch 1: hammer_lt 52.21 us, incumbent 457.19 us
+incumbent D2 batch 2: hammer_lt 52.28 us, incumbent 457.05 us
+
+wrote /workspace/hammer/evidence/results_lt_incumbent.json (no failures)

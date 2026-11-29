@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "kind": "lt_projection",
+  "device": {"name": "NVIDIA H100 80GB HBM3", "cc": "9.0", "sms": 132, "runtime": 12080, "driver": 13020, "cublaslt_version": 120804},
+  "settings": {"reps": 200, "host_groups": 600, "workspace_bytes": 33554432, "pinned_cpu": 3},
+  "timing_identity": [{"shape": "P1", "algo_equal": true, "algo_hammer": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}, "algo_direct": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}},{"shape": "D1", "algo_equal": true, "algo_hammer": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}},{"shape": "D2", "algo_equal": true, "algo_hammer": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}}],
+  "incumbent": {"weight_memory_note": "FP32 weights are 2x the BF16 bytes", "rows": [
+    {"shape": "P1", "batch": 0, "hammer_median_us": 312.369019, "hammer_p10_us": 310.843994, "hammer_p90_us": 314.552002, "incumbent_median_us": 5668.22693, "incumbent_p10_us": 5627.745, "incumbent_p90_us": 5671.34497, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "P1", "batch": 1, "hammer_median_us": 312.400024, "hammer_p10_us": 311.47998, "hammer_p90_us": 314.332031, "incumbent_median_us": 5628.19202, "incumbent_p10_us": 5626.59802, "incumbent_p90_us": 5630.83801, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "P1", "batch": 2, "hammer_median_us": 312.400024, "hammer_p10_us": 311.471069, "hammer_p90_us": 314.208984, "incumbent_median_us": 5628.38599, "incumbent_p10_us": 5626.38599, "incumbent_p90_us": 5630.31799, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "D1", "batch": 0, "hammer_median_us": 51.612915, "hammer_p10_us": 50.94104, "hammer_p90_us": 52.3649902, "incumbent_median_us": 451.00293, "incumbent_p10_us": 448.625, "incumbent_p90_us": 453.434082, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "D1", "batch": 1, "hammer_median_us": 51.5479736, "hammer_p10_us": 51.0689697, "hammer_p90_us": 52.2630615, "incumbent_median_us": 451.140015, "incumbent_p10_us": 448.555908, "incumbent_p90_us": 453.457031, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "D1", "batch": 2, "hammer_median_us": 51.4830322, "hammer_p10_us": 51.0609131, "hammer_p90_us": 52.0789795, "incumbent_median_us": 451.074951, "incumbent_p10_us": 448.466919, "incumbent_p90_us": 453.228027, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "D2", "batch": 0, "hammer_median_us": 52.2130127, "hammer_p10_us": 51.4689941, "hammer_p90_us": 53.0769043, "incumbent_median_us": 457.187012, "incumbent_p10_us": 454.763062, "incumbent_p90_us": 462.472046, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "D2", "batch": 1, "hammer_median_us": 52.2139893, "hammer_p10_us": 51.3690186, "hammer_p90_us": 52.9909668, "incumbent_median_us": 457.189941, "incumbent_p10_us": 454.507935, "incumbent_p90_us": 460.620972, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""},
+    {"shape": "D2", "batch": 2, "hammer_median_us": 52.2840576, "hammer_p10_us": 51.3919678, "hammer_p90_us": 53.2340088, "incumbent_median_us": 457.046021, "incumbent_p10_us": 454.776978, "incumbent_p90_us": 460.989014, "incumbent_correct_vs_relu_reference": true, "incumbent_note": ""}
+  ]},
+  "final_stats": {"plans_created": 3, "plan_hits": 900, "workspaces_created": 3, "unsupported": 0, "distinct_keys_requested": 3},
+  "complete": true
+}

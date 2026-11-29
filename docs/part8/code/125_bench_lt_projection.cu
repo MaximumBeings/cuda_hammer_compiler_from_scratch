@@ -33,6 +33,7 @@
 #include <sched.h>
 #include <dlfcn.h>
 #include <cuda_runtime.h>
+#include <cuda.h>
 #include <cublasLt.h>
 
 #include "bench_common.hpp"
@@ -63,6 +64,19 @@ struct IdentityRanges {
     void begin(const std::string& name) { if (push) push(name.c_str()); }
     void end() { if (pop) pop(); }
 };
+
+// cuBLASLt may capture driver-loaded kernels that the runtime cannot translate to a host function.
+// Query their CUfunction with the driver API; compare the same function identity and full launch geometry.
+static CUDA_KERNEL_NODE_PARAMS driverKernelParams(cudaGraphNode_t node) {
+    using Query = CUresult (CUDAAPI *)(CUgraphNode, CUDA_KERNEL_NODE_PARAMS*);
+    static void* driver = dlopen("libcuda.so.1", RTLD_NOW | RTLD_LOCAL);
+    static Query query = driver ? reinterpret_cast<Query>(dlsym(driver, "cuGraphKernelNodeGetParams")) : nullptr;
+    if (!query) { std::fprintf(stderr, "driver graph-query API is unavailable\n"); std::exit(3); }
+    CUDA_KERNEL_NODE_PARAMS params{};
+    const CUresult status = query(reinterpret_cast<CUgraphNode>(node), &params);
+    if (status != CUDA_SUCCESS) { std::fprintf(stderr, "cuGraphKernelNodeGetParams failed: %d\n", static_cast<int>(status)); std::exit(3); }
+    return params;
+}
 
 // ------------------------------------------------------------------------------------------------------------------------------
 // The direct baseline. Deliberately NOT built on hlt::build_lt_plan: its own alignment arithmetic, its own descriptors, its own
@@ -359,17 +373,26 @@ int main(int argc, char** argv) {
                     }
                     if (!advanced) { std::fprintf(stderr, "cannot order captured graph dependencies\n"); std::exit(3); }
                 }
-                for (cudaGraphNode_t nd : ordered) { cudaGraphNodeType t; CK(cudaGraphNodeGetType(nd, &t)); if (t != cudaGraphNodeTypeKernel) { ks.push_back({0xFFFFu, static_cast<unsigned>(t), 0, 0, 0, 0, 0, 0, 0}); continue; }
-                    cudaKernelNodeParams kp; CK(cudaGraphKernelNodeGetParams(nd, &kp)); ks.push_back({0u, reinterpret_cast<uintptr_t>(kp.func), kp.gridDim.x, kp.gridDim.y, kp.gridDim.z, kp.blockDim.x, kp.blockDim.y, kp.blockDim.z, kp.sharedMemBytes}); }
+                for (cudaGraphNode_t nd : ordered) { cudaGraphNodeType t; CK(cudaGraphNodeGetType(nd, &t)); if (t != cudaGraphNodeTypeKernel) {
+                        std::array<uintptr_t, 9> sig{0xFFFFu, static_cast<unsigned>(t), 0, 0, 0, 0, 0, 0, 0};
+                        if (t == cudaGraphNodeTypeMemset) {
+                            cudaMemsetParams mp{}; CK(cudaGraphMemsetNodeGetParams(nd, &mp));
+                            sig = {0xFFFFu, static_cast<unsigned>(t), mp.elementSize, mp.width, mp.height, mp.pitch, mp.value, 0, 0};
+                        }
+                        ks.push_back(sig); continue;
+                    }
+                    const CUDA_KERNEL_NODE_PARAMS kp = driverKernelParams(nd); ks.push_back({0u, reinterpret_cast<uintptr_t>(kp.func), kp.gridDimX, kp.gridDimY, kp.gridDimZ, kp.blockDimX, kp.blockDimY, kp.blockDimZ, kp.sharedMemBytes}); }
                 CK(cudaGraphDestroy(gr)); return ks; };
             const auto kh = captureKernels([&] { hcall(g, d.x, d.W[0], d.y[0], st); });
             const auto kd = captureKernels([&] { directs[static_cast<size_t>(ri)]->run(d.x, d.W[0], d.y[1], st); });
+            const size_t kernelH = std::count_if(kh.begin(), kh.end(), [](const auto& sig) { return sig[0] == 0; });
+            const size_t kernelD = std::count_if(kd.begin(), kd.end(), [](const auto& sig) { return sig[0] == 0; });
             const bool sameSeq = kh == kd;
             const bool ok = bitwise && sameAlgo && sameSeq; if (!ok) anyFail = true;
             if (ri) rows << ","; rows << "\n    {\"shape\": \"" << r.name << "\", \"m\": " << r.M << ", \"bitwise_equal\": " << (bitwise ? "true" : "false") << ", \"algo_equal\": " << (sameAlgo ? "true" : "false")
-                << ", \"kernel_sequence_equal\": " << (sameSeq ? "true" : "false") << ", \"kernels_hammer\": " << kh.size() << ", \"kernels_direct\": " << kd.size()
+                << ", \"kernel_sequence_equal\": " << (sameSeq ? "true" : "false") << ", \"kernels_hammer\": " << kernelH << ", \"kernels_direct\": " << kernelD << ", \"graph_nodes_hammer\": " << kh.size() << ", \"graph_nodes_direct\": " << kd.size()
                 << ", \"algo_hammer\": " << recordStr(hrec) << ", \"algo_direct\": " << recordStr(directs[static_cast<size_t>(ri)]->rec) << "}";
-            std::printf("identity %s: bitwise %s, algo %s, kernel sequence %s (%zu vs %zu kernel nodes)\n", r.name, bitwise ? "equal" : "DIFFERENT", sameAlgo ? "equal" : "DIFFERENT", sameSeq ? "equal" : "DIFFERENT", kh.size(), kd.size());
+            std::printf("identity %s: bitwise %s, algo %s, kernel sequence %s (%zu vs %zu kernel nodes)\n", r.name, bitwise ? "equal" : "DIFFERENT", sameAlgo ? "equal" : "DIFFERENT", sameSeq ? "equal" : "DIFFERENT", kernelH, kernelD);
         }
         rows << "\n  ]";
         const hlt::Stats ss = disp.stats();
@@ -381,6 +404,28 @@ int main(int argc, char** argv) {
         std::printf("\nSTOP RULE: correctness or identity failed; no timing phase runs.\n");
         std::ofstream(jsonPath) << js.str() << "  \"stopped\": true,\n  \"complete\": false\n}\n";
         return 1;
+    }
+
+    // Verify algorithm identity in the process that will actually time the calls, not just in a previous process.
+    if (want("latency") || want("host") || want("incumbent")) {
+        std::ostringstream rows; rows << "[";
+        bool equal = true;
+        for (int ri = 0; ri < 3; ++ri) {
+            auto g = descFor(regs[ri].M);
+            const auto status = hcall(g, d.x, d.W[0], d.y[0], st); CK(cudaStreamSynchronize(st));
+            auto plan = disp.peek(g, d.x, d.W[0], d.y[0]);
+            const auto record = plan ? algoRecord(plan->algo, plan->workspaceNeeded) : AlgoRecord{};
+            const bool same = status == hlt::Status::OK && plan && record == directs[static_cast<size_t>(ri)]->rec;
+            equal = equal && same;
+            if (ri) rows << ",";
+            rows << "{\"shape\": \"" << regs[ri].name << "\", \"algo_equal\": " << (same ? "true" : "false")
+                 << ", \"algo_hammer\": " << recordStr(record) << ", \"algo_direct\": " << recordStr(directs[static_cast<size_t>(ri)]->rec) << "}";
+        }
+        rows << "]"; section("timing_identity", rows.str());
+        if (!equal) {
+            std::ofstream(jsonPath) << js.str() << "  \"stopped\": true, \"complete\": false\n}\n";
+            std::fprintf(stderr, "STOP RULE: algorithm identity failed in timing process\n"); return 1;
+        }
     }
 
     // ================= latency (A4) =================

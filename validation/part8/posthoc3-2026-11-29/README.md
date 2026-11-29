@@ -11,3 +11,5 @@ Produced on a machine without a GPU: CUDA 12.0 `nvcc` for compile checks only, g
 - `collector-selftest.txt` — synthetic rows only; now includes a check that GEMM rows of different shapes are tabled under their own headings.
 - `nvcc-compile.txt` — compile-only gates for `sm_90` with `-Xptxas -v`: `121_lt_gemm_cublaslt.cuh` (through `lt_compile_gate.cu`), `125_bench_lt_projection.cu`, `113_bench_gemm.cu` and the generated GEMM kernels (through `gemm_gate.cu`). ptxas resources of the new `v2_t64x128` kernel and of `v2_t128x128` under **CUDA 12.0**; the H100 session must re-report both under CUDA 12.8.
 - `lt_compile_gate.cu`, `gemm_gate.cu` — the two one-line translation units used by the gates above.
+
+The statements above describe the original supplied CPU-stage captures, which remain unchanged. Subsequent preflight corrections and H100 execution are recorded separately in [`../results/h100-posthoc3/`](../results/h100-posthoc3/README.md).

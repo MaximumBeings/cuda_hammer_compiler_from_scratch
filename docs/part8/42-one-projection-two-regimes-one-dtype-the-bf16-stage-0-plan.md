@@ -1,9 +1,9 @@
-# Chapter 42: One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan (Results Pending)
+# Chapter 42: One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan (Execution Record Available)
 
 <!-- hammer:figure:opener-42:start -->
 <figure class="chapter-figure" markdown="1">
 
-[![One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan (Results Pending)](../images/openers/42.svg?v=ba9d0aac261d)](../images/openers/42.svg?v=ba9d0aac261d)
+[![One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan (Execution Record Available)](../images/openers/42.svg?v=4f0fd4d2f645)](../images/openers/42.svg?v=4f0fd4d2f645)
 
 <figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
 </figure>
@@ -13,9 +13,9 @@ Chapter 41 ended with a sentence the H100 had earned: the generated FP32 SGEMM r
 
 This chapter plans that experiment, builds everything that can be built and tested without a GPU, and registers the criteria **before any measurement**. It reports no timing. Every label below is one of *measured* (a program printed it and the log is committed), *derived* (arithmetic from stated inputs), *hypothesis* (stated so that a run can refute it) or *proposed* (a rule or threshold chosen now, frozen before the run).
 
-!!! warning "RESULTS-PENDING"
-    No GPU number appears in this chapter. The CPU stage is finished and its logs are under `validation/part8/posthoc3-2026-11-29/`. The GPU harness `125_bench_lt_projection.cu` has been **compiled for `sm_90` and never run**. First-run failures must be classified: reproduce harness defects on the CPU stub where possible, while recording contrary library behavior as a finding; the stop rule below says that if correctness or identity fails, nothing is timed. When the H100 numbers exist they will be added here through the same collector discipline as Chapters 37 to 41.
-    <!-- RESULTS-PENDING -->
+!!! info "H100 execution recorded — inline performance tables pending"
+    The H100 execution record is now available, including the original failed harness attempt, its correction, correctness and identity checks, caller-visible timing, failed host-method controls, shape-aware tile comparisons and explicit remaining gaps. See the [verified execution report](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3). The frozen criteria and predictions below are retained unchanged. No GPU performance values are embedded here: a dedicated scoped projection collector is still required. The frozen-core fusion defect and the unimplemented rematerialization timing arms remain open.
+    <!-- RESULTS-PENDING: projection display collector -->
 
 ## 42.1 The Bounded Scope
 
@@ -63,11 +63,11 @@ Stage 0 adds no IR. It is a runtime dispatch layer that a later lowering pass co
 - `lt-self-test.txt`: **58 checks, 0 failed.** They cover the hand-computed BF16 facts, the mapping, true alignment, the eight checker mutants, the dispatcher driven end to end through the executing stub on every fixture, padded leading dimensions (the padding of `y` must stay untouched), plan creation counts, the key distinguishing leading dimension, each of the four alignments and the workspace allowance, a cached `UNSUPPORTED`, per-stream workspaces, workspace size equal to the allowance, destruction freeing every workspace, and four threads racing on the first call of one key (create is held open so that, without the lock, every thread would create its own plan).
 - The dispatcher, mapping and checker mutations added to `118_mutation_suite.py` (swapped transpose flags, swapped m and n, swapped operand roles, each leading dimension ignoring its padded stride, the key dropping alignments, leading dimensions or the workspace allowance, no caching, a missing algorithm not cached, one workspace shared by every stream, half-size workspaces, a wrong size passed to the library, a fallback never taken, workspaces never freed, the cache lock removed, alignment ignoring the row stride, and four checker and reference defects): **23 of 23 caught**. The first run of that group caught 20; the three it missed each exposed a gap in the tests, and each is closed. A leading-dimension test that changed the stride also changed the alignment and so hid the missing key field; the thread-safety mutation was invisible until the stub's `create()` could be held open; and a checker whose tolerance had been made enormous passed because no test pinned the tolerance from above.
 - The **whole** mutation suite, rerun at the end on the final code: **76 mutations, 76 caught** (the earlier 41 plus 35 new: 23 dispatcher, mapping and checker, 7 rematerialization rule and traffic counter, 5 for the new tile) [measured: `mutation-test.txt`]. On a two-core machine it takes about 45 minutes, because each mutation recompiles and runs a thread-accurate shim.
-- `nvcc` 12.0 compiles `121_lt_gemm_cublaslt.cuh` and `125_bench_lt_projection.cu` for `sm_90` against the real `cublasLt.h` (`nvcc-compile.txt`). No GPU was used, so nothing about library behaviour is claimed.
+- `nvcc` 12.0 compiles `121_lt_gemm_cublaslt.cuh` and `125_bench_lt_projection.cu` for `sm_90` against the real `cublasLt.h` (`nvcc-compile.txt`). Those supplied captures used no GPU and apply to the original baseline. The corrected harness and subsequent library behavior are documented separately in the execution report.
 
 **Independent preflight additions.** The fresh dispatcher suite passes **65 checks**, including allocation failure, invalid descriptors/null operands and rejection of ERROR as an unsupported-boundary pass. Three added mutations that remove those checks are all caught. These checks supplement the supplied 58-check capture above; its original log is preserved. The [correction record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/blob/main/validation/part8/results/FIXES-posthoc3.md) distinguishes the supplied evidence from the fresh review. Graph identity now compares kernel function identity and every grid/block dimension; timing arms exclude the harness's key-tracking set.
 
-*Not established:* which algorithm the heuristic returns, whether it serves small alignments, whether its stores round to nearest-even, any timing, any overhead. Those are the GPU stage.
+*Not established by the CPU stage:* library algorithm choice, supported alignments, store behavior, timing or overhead. The subsequent execution report records what the GPU checks established and which acceptance criteria remain unresolved. Timed phases require an explicit permitted `--cpu`; failed affinity setup is an error.
 
 ## 42.5 Acceptance Criteria [proposed; frozen before the first GPU run]
 
@@ -1160,6 +1160,7 @@ int main() {
 #include <sched.h>
 #include <dlfcn.h>
 #include <cuda_runtime.h>
+#include <cuda.h>
 #include <cublasLt.h>
 
 #include "bench_common.hpp"
@@ -1190,6 +1191,19 @@ struct IdentityRanges {
     void begin(const std::string& name) { if (push) push(name.c_str()); }
     void end() { if (pop) pop(); }
 };
+
+// cuBLASLt may capture driver-loaded kernels that the runtime cannot translate to a host function.
+// Query their CUfunction with the driver API; compare the same function identity and full launch geometry.
+static CUDA_KERNEL_NODE_PARAMS driverKernelParams(cudaGraphNode_t node) {
+    using Query = CUresult (CUDAAPI *)(CUgraphNode, CUDA_KERNEL_NODE_PARAMS*);
+    static void* driver = dlopen("libcuda.so.1", RTLD_NOW | RTLD_LOCAL);
+    static Query query = driver ? reinterpret_cast<Query>(dlsym(driver, "cuGraphKernelNodeGetParams")) : nullptr;
+    if (!query) { std::fprintf(stderr, "driver graph-query API is unavailable\n"); std::exit(3); }
+    CUDA_KERNEL_NODE_PARAMS params{};
+    const CUresult status = query(reinterpret_cast<CUgraphNode>(node), &params);
+    if (status != CUDA_SUCCESS) { std::fprintf(stderr, "cuGraphKernelNodeGetParams failed: %d\n", static_cast<int>(status)); std::exit(3); }
+    return params;
+}
 
 // ------------------------------------------------------------------------------------------------------------------------------
 // The direct baseline. Deliberately NOT built on hlt::build_lt_plan: its own alignment arithmetic, its own descriptors, its own
@@ -1486,17 +1500,26 @@ int main(int argc, char** argv) {
                     }
                     if (!advanced) { std::fprintf(stderr, "cannot order captured graph dependencies\n"); std::exit(3); }
                 }
-                for (cudaGraphNode_t nd : ordered) { cudaGraphNodeType t; CK(cudaGraphNodeGetType(nd, &t)); if (t != cudaGraphNodeTypeKernel) { ks.push_back({0xFFFFu, static_cast<unsigned>(t), 0, 0, 0, 0, 0, 0, 0}); continue; }
-                    cudaKernelNodeParams kp; CK(cudaGraphKernelNodeGetParams(nd, &kp)); ks.push_back({0u, reinterpret_cast<uintptr_t>(kp.func), kp.gridDim.x, kp.gridDim.y, kp.gridDim.z, kp.blockDim.x, kp.blockDim.y, kp.blockDim.z, kp.sharedMemBytes}); }
+                for (cudaGraphNode_t nd : ordered) { cudaGraphNodeType t; CK(cudaGraphNodeGetType(nd, &t)); if (t != cudaGraphNodeTypeKernel) {
+                        std::array<uintptr_t, 9> sig{0xFFFFu, static_cast<unsigned>(t), 0, 0, 0, 0, 0, 0, 0};
+                        if (t == cudaGraphNodeTypeMemset) {
+                            cudaMemsetParams mp{}; CK(cudaGraphMemsetNodeGetParams(nd, &mp));
+                            sig = {0xFFFFu, static_cast<unsigned>(t), mp.elementSize, mp.width, mp.height, mp.pitch, mp.value, 0, 0};
+                        }
+                        ks.push_back(sig); continue;
+                    }
+                    const CUDA_KERNEL_NODE_PARAMS kp = driverKernelParams(nd); ks.push_back({0u, reinterpret_cast<uintptr_t>(kp.func), kp.gridDimX, kp.gridDimY, kp.gridDimZ, kp.blockDimX, kp.blockDimY, kp.blockDimZ, kp.sharedMemBytes}); }
                 CK(cudaGraphDestroy(gr)); return ks; };
             const auto kh = captureKernels([&] { hcall(g, d.x, d.W[0], d.y[0], st); });
             const auto kd = captureKernels([&] { directs[static_cast<size_t>(ri)]->run(d.x, d.W[0], d.y[1], st); });
+            const size_t kernelH = std::count_if(kh.begin(), kh.end(), [](const auto& sig) { return sig[0] == 0; });
+            const size_t kernelD = std::count_if(kd.begin(), kd.end(), [](const auto& sig) { return sig[0] == 0; });
             const bool sameSeq = kh == kd;
             const bool ok = bitwise && sameAlgo && sameSeq; if (!ok) anyFail = true;
             if (ri) rows << ","; rows << "\n    {\"shape\": \"" << r.name << "\", \"m\": " << r.M << ", \"bitwise_equal\": " << (bitwise ? "true" : "false") << ", \"algo_equal\": " << (sameAlgo ? "true" : "false")
-                << ", \"kernel_sequence_equal\": " << (sameSeq ? "true" : "false") << ", \"kernels_hammer\": " << kh.size() << ", \"kernels_direct\": " << kd.size()
+                << ", \"kernel_sequence_equal\": " << (sameSeq ? "true" : "false") << ", \"kernels_hammer\": " << kernelH << ", \"kernels_direct\": " << kernelD << ", \"graph_nodes_hammer\": " << kh.size() << ", \"graph_nodes_direct\": " << kd.size()
                 << ", \"algo_hammer\": " << recordStr(hrec) << ", \"algo_direct\": " << recordStr(directs[static_cast<size_t>(ri)]->rec) << "}";
-            std::printf("identity %s: bitwise %s, algo %s, kernel sequence %s (%zu vs %zu kernel nodes)\n", r.name, bitwise ? "equal" : "DIFFERENT", sameAlgo ? "equal" : "DIFFERENT", sameSeq ? "equal" : "DIFFERENT", kh.size(), kd.size());
+            std::printf("identity %s: bitwise %s, algo %s, kernel sequence %s (%zu vs %zu kernel nodes)\n", r.name, bitwise ? "equal" : "DIFFERENT", sameAlgo ? "equal" : "DIFFERENT", sameSeq ? "equal" : "DIFFERENT", kernelH, kernelD);
         }
         rows << "\n  ]";
         const hlt::Stats ss = disp.stats();
@@ -1508,6 +1531,28 @@ int main(int argc, char** argv) {
         std::printf("\nSTOP RULE: correctness or identity failed; no timing phase runs.\n");
         std::ofstream(jsonPath) << js.str() << "  \"stopped\": true,\n  \"complete\": false\n}\n";
         return 1;
+    }
+
+    // Verify algorithm identity in the process that will actually time the calls, not just in a previous process.
+    if (want("latency") || want("host") || want("incumbent")) {
+        std::ostringstream rows; rows << "[";
+        bool equal = true;
+        for (int ri = 0; ri < 3; ++ri) {
+            auto g = descFor(regs[ri].M);
+            const auto status = hcall(g, d.x, d.W[0], d.y[0], st); CK(cudaStreamSynchronize(st));
+            auto plan = disp.peek(g, d.x, d.W[0], d.y[0]);
+            const auto record = plan ? algoRecord(plan->algo, plan->workspaceNeeded) : AlgoRecord{};
+            const bool same = status == hlt::Status::OK && plan && record == directs[static_cast<size_t>(ri)]->rec;
+            equal = equal && same;
+            if (ri) rows << ",";
+            rows << "{\"shape\": \"" << regs[ri].name << "\", \"algo_equal\": " << (same ? "true" : "false")
+                 << ", \"algo_hammer\": " << recordStr(record) << ", \"algo_direct\": " << recordStr(directs[static_cast<size_t>(ri)]->rec) << "}";
+        }
+        rows << "]"; section("timing_identity", rows.str());
+        if (!equal) {
+            std::ofstream(jsonPath) << js.str() << "  \"stopped\": true, \"complete\": false\n}\n";
+            std::fprintf(stderr, "STOP RULE: algorithm identity failed in timing process\n"); return 1;
+        }
     }
 
     // ================= latency (A4) =================

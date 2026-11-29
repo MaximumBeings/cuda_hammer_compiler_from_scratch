@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "kind": "lt_projection",
+  "device": {"name": "NVIDIA H100 80GB HBM3", "cc": "9.0", "sms": 132, "runtime": 12080, "driver": 13020, "cublaslt_version": 120804},
+  "settings": {"reps": 200, "host_groups": 600, "workspace_bytes": 33554432, "pinned_cpu": 3},
+  "timing_identity": [{"shape": "P1", "algo_equal": true, "algo_hammer": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}, "algo_direct": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}},{"shape": "D1", "algo_equal": true, "algo_hammer": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}},{"shape": "D2", "algo_equal": true, "algo_hammer": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}}],
+  "latency": [
+    {"shape": "P1", "m": 2048, "batch": 0, "mode": "warm", "hammer_median_us": 340.55896, "direct_median_us": 340.515991, "ratio": 1.00012619, "hammer_p10_us": 327.603027, "hammer_p90_us": 348.878052, "direct_p10_us": 327.203003, "direct_p90_us": 349.92395, "samples_per_arm": 400},
+    {"shape": "P1", "m": 2048, "batch": 1, "mode": "warm", "hammer_median_us": 355.947998, "direct_median_us": 355.999023, "ratio": 0.99985667, "hammer_p10_us": 354.861938, "hammer_p90_us": 358.855957, "direct_p10_us": 354.805054, "direct_p90_us": 358.825073, "samples_per_arm": 400},
+    {"shape": "P1", "m": 2048, "batch": 2, "mode": "warm", "hammer_median_us": 356.108032, "direct_median_us": 356.072998, "ratio": 1.00009839, "hammer_p10_us": 354.380981, "hammer_p90_us": 393.259888, "direct_p10_us": 354.312988, "direct_p90_us": 386.161987, "samples_per_arm": 400},
+    {"shape": "D1", "m": 1, "batch": 0, "mode": "warm", "hammer_median_us": 54.1350098, "direct_median_us": 54.0579834, "ratio": 1.00142488, "hammer_p10_us": 51.7399902, "hammer_p90_us": 55.592041, "direct_p10_us": 51.6529541, "direct_p90_us": 55.473999, "samples_per_arm": 400},
+    {"shape": "D1", "m": 1, "batch": 1, "mode": "warm", "hammer_median_us": 51.9080811, "direct_median_us": 51.8459473, "ratio": 1.00119843, "hammer_p10_us": 51.3850098, "hammer_p90_us": 52.6269531, "direct_p10_us": 51.4169922, "direct_p90_us": 52.519043, "samples_per_arm": 400},
+    {"shape": "D1", "m": 1, "batch": 2, "mode": "warm", "hammer_median_us": 51.2709961, "direct_median_us": 51.2490234, "ratio": 1.00042874, "hammer_p10_us": 50.6650391, "hammer_p90_us": 52.1589355, "direct_p10_us": 50.6099854, "direct_p90_us": 52.1259766, "samples_per_arm": 400},
+    {"shape": "D2", "m": 16, "batch": 0, "mode": "warm", "hammer_median_us": 51.5229492, "direct_median_us": 51.4279785, "ratio": 1.00184667, "hammer_p10_us": 51.0079346, "hammer_p90_us": 52.2950439, "direct_p10_us": 51.0090332, "direct_p90_us": 52.2529297, "samples_per_arm": 400},
+    {"shape": "D2", "m": 16, "batch": 1, "mode": "warm", "hammer_median_us": 51.5731201, "direct_median_us": 51.4870605, "ratio": 1.00167148, "hammer_p10_us": 51.0489502, "hammer_p90_us": 52.3349609, "direct_p10_us": 51.0150146, "direct_p90_us": 52.2320557, "samples_per_arm": 400},
+    {"shape": "D2", "m": 16, "batch": 2, "mode": "warm", "hammer_median_us": 51.5699463, "direct_median_us": 51.4379883, "ratio": 1.00256538, "hammer_p10_us": 51.0350342, "hammer_p90_us": 52.3319092, "direct_p10_us": 51.0419922, "direct_p90_us": 52.1810303, "samples_per_arm": 400}
+  ],
+  "final_stats": {"plans_created": 3, "plan_hits": 3660, "workspaces_created": 3, "unsupported": 0, "distinct_keys_requested": 3},
+  "complete": true
+}

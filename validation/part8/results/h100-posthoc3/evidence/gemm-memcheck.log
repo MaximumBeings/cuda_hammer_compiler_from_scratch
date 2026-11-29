@@ -1,0 +1,72 @@
+========= COMPUTE-SANITIZER
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132
+1000           hammer_t128x128            fp32 ok    median    5.2821 ms      378.6 GFLOP/s
+1000           hammer_t64x64              fp32 ok    median    7.5892 ms      263.5 GFLOP/s
+1000           hammer_t128x64             fp32 ok    median    5.7169 ms      349.8 GFLOP/s
+1000           hammer_v2_t128x128         fp32 ok    median    3.4380 ms      581.7 GFLOP/s
+1000           hammer_v2_t64x128          fp32 ok    median    4.3200 ms      463.0 GFLOP/s
+1000           cublas_sgemm+epilogue      fp32 ok    median    5.2532 ms      380.7 GFLOP/s
+1000           cublas_tf32+epilogue       tf32 ok    median    0.9481 ms     2109.5 GFLOP/s
+1000           cublaslt_fp32(fused)       fp32 ok    median    4.8493 ms      412.4 GFLOP/s
+1000           cublaslt_tf32(fused)       tf32 ok    median    0.6804 ms     2939.4 GFLOP/s
+1000           cutlass_simt_fp32(fused)   fp32 ok    median    5.1889 ms      385.4 GFLOP/s
+1000           cutlass_tf32(fused)        tf32 ok    median    2.8565 ms      700.1 GFLOP/s
+1001           hammer_t128x128            fp32 ok    median    5.3368 ms      375.9 GFLOP/s
+1001           hammer_t64x64              fp32 ok    median    7.6594 ms      261.9 GFLOP/s
+1001           hammer_t128x64             fp32 ok    median    5.7539 ms      348.6 GFLOP/s
+1001           hammer_v2_t128x128         fp32 ok    median    5.3375 ms      375.8 GFLOP/s
+1001           hammer_v2_t64x128          fp32 ok    median    5.2925 ms      379.0 GFLOP/s
+1001           cublas_sgemm+epilogue      fp32 ok    median    5.1384 ms      390.4 GFLOP/s
+1001           cublas_tf32+epilogue       tf32 ok    median    2.9524 ms      679.5 GFLOP/s
+1001           cublaslt_fp32(fused)       fp32 ok    median    4.9572 ms      404.7 GFLOP/s
+1001           cublaslt_tf32(fused)       tf32 ok    median    2.8777 ms      697.1 GFLOP/s
+1001           cutlass_simt_fp32(fused)   fp32 ok    median    5.2932 ms      379.0 GFLOP/s
+1001           cutlass_tf32(fused)        tf32 FAIL  library or kernel reported failure to run
+1022x1030x1024 hammer_t128x128            fp32 ok    median    5.6298 ms      382.9 GFLOP/s
+1022x1030x1024 hammer_t64x64              fp32 ok    median    9.3011 ms      231.8 GFLOP/s
+1022x1030x1024 hammer_t128x64             fp32 ok    median    8.0483 ms      267.9 GFLOP/s
+1022x1030x1024 hammer_v2_t128x128         fp32 ok    median    5.6198 ms      383.6 GFLOP/s
+1022x1030x1024 hammer_v2_t64x128          fp32 ok    median    5.6128 ms      384.1 GFLOP/s
+1022x1030x1024 cublas_sgemm+epilogue      fp32 ok    median    4.9098 ms      439.1 GFLOP/s
+1022x1030x1024 cublas_tf32+epilogue       tf32 ok    median    3.3655 ms      640.6 GFLOP/s
+1022x1030x1024 cublaslt_fp32(fused)       fp32 ok    median    4.6023 ms      468.4 GFLOP/s
+1022x1030x1024 cublaslt_tf32(fused)       tf32 ok    median    2.9832 ms      722.7 GFLOP/s
+1022x1030x1024 cutlass_simt_fp32(fused)   fp32 ok    median    5.3883 ms      400.1 GFLOP/s
+1022x1030x1024 cutlass_tf32(fused)        tf32 FAIL  library or kernel reported failure to run
+1x132x36       hammer_t128x128            fp32 ok    median    0.2980 ms        0.0 GFLOP/s
+1x132x36       hammer_t64x64              fp32 ok    median    0.1464 ms        0.1 GFLOP/s
+1x132x36       hammer_t128x64             fp32 ok    median    0.2044 ms        0.0 GFLOP/s
+1x132x36       hammer_v2_t128x128         fp32 ok    median    0.1600 ms        0.1 GFLOP/s
+1x132x36       hammer_v2_t64x128          fp32 ok    median    0.1362 ms        0.1 GFLOP/s
+1x132x36       cublas_sgemm+epilogue      fp32 ok    median    0.1163 ms        0.1 GFLOP/s
+1x132x36       cublas_tf32+epilogue       tf32 ok    median    0.1153 ms        0.1 GFLOP/s
+1x132x36       cublaslt_fp32(fused)       fp32 ok    median    0.0907 ms        0.1 GFLOP/s
+1x132x36       cublaslt_tf32(fused)       tf32 ok    median    0.0982 ms        0.1 GFLOP/s
+1x132x36       cutlass_simt_fp32(fused)   fp32 ok    median    0.3766 ms        0.0 GFLOP/s
+1x132x36       cutlass_tf32(fused)        tf32 ok    median    0.2524 ms        0.0 GFLOP/s
+17x132x36      hammer_t128x128            fp32 ok    median    0.4159 ms        0.4 GFLOP/s
+17x132x36      hammer_t64x64              fp32 ok    median    0.1645 ms        1.0 GFLOP/s
+17x132x36      hammer_t128x64             fp32 ok    median    0.2527 ms        0.6 GFLOP/s
+17x132x36      hammer_v2_t128x128         fp32 ok    median    0.1769 ms        0.9 GFLOP/s
+17x132x36      hammer_v2_t64x128          fp32 ok    median    0.1620 ms        1.0 GFLOP/s
+17x132x36      cublas_sgemm+epilogue      fp32 ok    median    0.2210 ms        0.7 GFLOP/s
+17x132x36      cublas_tf32+epilogue       tf32 ok    median    0.1619 ms        1.0 GFLOP/s
+17x132x36      cublaslt_fp32(fused)       fp32 ok    median    0.2116 ms        0.8 GFLOP/s
+17x132x36      cublaslt_tf32(fused)       tf32 ok    median    0.1450 ms        1.1 GFLOP/s
+17x132x36      cutlass_simt_fp32(fused)   fp32 ok    median    0.4429 ms        0.4 GFLOP/s
+17x132x36      cutlass_tf32(fused)        tf32 ok    median    0.2720 ms        0.6 GFLOP/s
+130x132x36     hammer_t128x128            fp32 ok    median    0.4314 ms        2.9 GFLOP/s
+130x132x36     hammer_t64x64              fp32 ok    median    0.1781 ms        6.9 GFLOP/s
+130x132x36     hammer_t128x64             fp32 ok    median    0.2797 ms        4.4 GFLOP/s
+130x132x36     hammer_v2_t128x128         fp32 ok    median    0.2155 ms        5.7 GFLOP/s
+130x132x36     hammer_v2_t64x128          fp32 ok    median    0.1661 ms        7.4 GFLOP/s
+130x132x36     cublas_sgemm+epilogue      fp32 ok    median    0.3407 ms        3.6 GFLOP/s
+130x132x36     cublas_tf32+epilogue       tf32 ok    median    0.1581 ms        7.8 GFLOP/s
+130x132x36     cublaslt_fp32(fused)       fp32 ok    median    0.3338 ms        3.7 GFLOP/s
+130x132x36     cublaslt_tf32(fused)       tf32 ok    median    0.1495 ms        8.3 GFLOP/s
+130x132x36     cutlass_simt_fp32(fused)   fp32 ok    median    0.5266 ms        2.3 GFLOP/s
+130x132x36     cutlass_tf32(fused)        tf32 ok    median    0.3109 ms        4.0 GFLOP/s
+
+64 systems timed, 2 failed; wrote /workspace/hammer/evidence/results_gemm_memcheck.json
+========= Target application returned an error
+========= ERROR SUMMARY: 0 errors

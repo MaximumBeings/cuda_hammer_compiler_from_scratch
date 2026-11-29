@@ -1,0 +1,17 @@
+{
+  "P1": {
+    "hammer_kernel_count": 1,
+    "direct_kernel_count": 1,
+    "names_and_geometry_equal": true
+  },
+  "D1": {
+    "hammer_kernel_count": 1,
+    "direct_kernel_count": 1,
+    "names_and_geometry_equal": true
+  },
+  "D2": {
+    "hammer_kernel_count": 1,
+    "direct_kernel_count": 1,
+    "names_and_geometry_equal": true
+  }
+}

@@ -1,0 +1,16 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 2319.758 us (plan/workspace/submission; excludes completion)
+first dispatch M=1 N=14336 K=4096: 1712.593 us (plan/workspace/submission; excludes completion)
+first dispatch M=16 N=14336 K=4096: 1693.150 us (plan/workspace/submission; excludes completion)
+latency P1 batch 0: hammer 340.56 us, direct 340.52 us, ratio 1.0001
+latency P1 batch 1: hammer 355.95 us, direct 356.00 us, ratio 0.9999
+latency P1 batch 2: hammer 356.11 us, direct 356.07 us, ratio 1.0001
+latency D1 batch 0: hammer 54.14 us, direct 54.06 us, ratio 1.0014
+latency D1 batch 1: hammer 51.91 us, direct 51.85 us, ratio 1.0012
+latency D1 batch 2: hammer 51.27 us, direct 51.25 us, ratio 1.0004
+latency D2 batch 0: hammer 51.52 us, direct 51.43 us, ratio 1.0018
+latency D2 batch 1: hammer 51.57 us, direct 51.49 us, ratio 1.0017
+latency D2 batch 2: hammer 51.57 us, direct 51.44 us, ratio 1.0026
+
+wrote /workspace/hammer/evidence/results_lt_latency.json (no failures)

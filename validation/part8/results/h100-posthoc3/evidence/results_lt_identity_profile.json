@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "lt_projection",
+  "device": {"name": "NVIDIA H100 80GB HBM3", "cc": "9.0", "sms": 132, "runtime": 12080, "driver": 13020, "cublaslt_version": 120804},
+  "settings": {"reps": 200, "host_groups": 600, "workspace_bytes": 33554432, "pinned_cpu": 3},
+  "identity": {"cublaslt_version": 120804, "plans_created": 3, "distinct_keys_requested": 3, "a3_plans_equal_keys": true, "rows": [
+    {"shape": "P1", "m": 2048, "bitwise_equal": true, "algo_equal": true, "kernel_sequence_equal": true, "kernels_hammer": 2, "kernels_direct": 2, "algo_hammer": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}, "algo_direct": {"id": 66, "tile": 24, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 7, "workspace_bytes": 4}},
+    {"shape": "D1", "m": 1, "bitwise_equal": true, "algo_equal": true, "kernel_sequence_equal": true, "kernels_hammer": 1, "kernels_direct": 1, "algo_hammer": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 10, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}},
+    {"shape": "D2", "m": 16, "bitwise_equal": true, "algo_equal": true, "kernel_sequence_equal": true, "kernels_hammer": 1, "kernels_direct": 1, "algo_hammer": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}, "algo_direct": {"id": 66, "tile": 312, "stages": 35, "splitk": 1, "reduction": 0, "swizzle": 0, "custom": 1, "workspace_bytes": 0}}
+  ]},
+  "final_stats": {"plans_created": 3, "plan_hits": 3, "workspaces_created": 3, "unsupported": 0, "distinct_keys_requested": 3},
+  "complete": true
+}

@@ -1,0 +1,42 @@
+Generating SQLite file /workspace/hammer/private-profile/identity.sqlite from /workspace/hammer/private-profile/identity.nsys-rep
+Processing [/workspace/hammer/private-profile/identity.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/cuda_gpu_trace.py]... 
+Start (ns),Duration (ns),CorrId,GrdX,GrdY,GrdZ,BlkX,BlkY,BlkZ,Reg/Trd,StcSMem (MB),DymSMem (MB),Bytes (MB),Throughput (MB/s),SrcMemKd,DstMemKd,Device,Ctx,GreenCtx,Strm,Name
+3559127751,15102587,3633,,,,,,,,,,117.441,7751.074,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3574537089,12063202,3635,,,,,,,,,,117.441,9630.122,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3586890723,11329860,3637,,,,,,,,,,117.441,10334.765,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3598490950,10048744,3639,,,,,,,,,,117.441,11626.611,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3608820941,9709608,3641,,,,,,,,,,117.441,11978.932,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3618774389,9432712,3643,,,,,,,,,,117.441,12448.694,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3628472285,9118825,3645,,,,,,,,,,117.441,12801.016,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3639887809,9068074,3647,,,,,,,,,,117.441,12918.456,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3649215754,1664956,3649,,,,,,,,,,16.777,10066.330,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+3816808016,18976,3725,,,,,,,,,,58.720,3094440.051,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+3816828208,19360,3726,,,,,,,,,,58.720,3033018.663,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+3819536457,960,3738,,,,,,,,,,0.000,4.167,Device,,NVIDIA H100 80GB HBM3 (0),1,,13,[CUDA memset]
+3819554537,303615,3739,2,66,1,384,1,1,168,0.000,0.213,,,,,NVIDIA H100 80GB HBM3 (0),1,,13,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT
+3819860232,1088,3744,,,,,,,,,,0.000,3.676,Device,,NVIDIA H100 80GB HBM3 (0),1,,13,[CUDA memset]
+3819862856,296672,3745,2,66,1,384,1,1,168,0.000,0.213,,,,,NVIDIA H100 80GB HBM3 (0),1,,13,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT
+3846247495,5429843,3747,,,,,,,,,,58.720,10804.527,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+3877950008,3700375,3748,,,,,,,,,,58.720,15854.469,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+3895397325,1120,3785,,,,,,,,,,0.029,25599.996,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+3895407629,1120,3786,,,,,,,,,,0.029,25599.996,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+3897333256,46016,3797,2,66,1,384,1,1,168,0.000,0.164,,,,,NVIDIA H100 80GB HBM3 (0),1,,13,nvjet_tst_64x8_64x16_2x1_v_bz_TNT
+3897380456,41056,3802,2,66,1,384,1,1,168,0.000,0.164,,,,,NVIDIA H100 80GB HBM3 (0),1,,13,nvjet_tst_64x8_64x16_2x1_v_bz_TNT
+3897441256,3456,3804,,,,,,,,,,0.029,8296.272,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+3897463048,3328,3805,,,,,,,,,,0.029,8615.363,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+3897539976,1152,3834,,,,,,,,,,0.459,398221.967,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+3897545704,1120,3835,,,,,,,,,,0.459,409599.934,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+3899371171,43264,3846,2,66,1,384,1,1,168,0.000,0.181,,,,,NVIDIA H100 80GB HBM3 (0),1,,13,nvjet_tst_64x16_64x16_2x1_v_bz_TNT
+3899415683,42560,3851,2,66,1,384,1,1,168,0.000,0.181,,,,,NVIDIA H100 80GB HBM3 (0),1,,13,nvjet_tst_64x16_64x16_2x1_v_bz_TNT
+3899666147,12224,3853,,,,,,,,,,0.459,37528.666,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+3899948962,12352,3854,,,,,,,,,,0.459,37139.644,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+
+Processing [/workspace/hammer/private-profile/identity.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/nvtx_gpu_proj_trace.py]... 
+Name,Projected Start (ns),Projected Duration (ns),Orig Start (ns),Orig Duration (ns),Style,PID,TID,NumGPUOps,Lvl,NumChild,RangeId,ParentId,RangeStack
+:identity/P1/hammer,3819536457,321695,3816989174,2581109,PushPop,1326,1326,2,0,0,1,,:1
+:identity/P1/direct,3819860232,299296,3819575407,28750,PushPop,1326,1326,2,0,0,2,,:2
+:identity/D1/hammer,3897333256,46016,3895411404,1930812,PushPop,1326,1326,1,0,0,3,,:3
+:identity/D1/direct,3897380456,41056,3897344726,17844,PushPop,1326,1326,1,0,0,4,,:4
+:identity/D2/hammer,3899371171,43264,3897544558,1833223,PushPop,1326,1326,1,0,0,5,,:5
+:identity/D2/direct,3899415683,42560,3899380104,15193,PushPop,1326,1326,1,0,0,6,,:6
+
