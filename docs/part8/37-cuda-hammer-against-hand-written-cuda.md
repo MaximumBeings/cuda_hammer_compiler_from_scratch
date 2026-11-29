@@ -488,6 +488,32 @@ __global__ void hk_center_1(const float* __restrict__ x, const float* __restrict
     for (long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; i < n; i += stride) y[i] = x[i] + nm;
 }
 
+// POST-HOC (Chapter 41.9): the same two output kernels walking the array from the END. The sum kernel above visits ascending
+// indices, so the last slice of `a` it read is the one most likely to still be in L2; starting the output pass there lets the
+// first loads of the pass hit in L2. Same arithmetic, same inputs per element, different visit order. This is the hand-CUDA twin of
+// the generated plan diamond_fused_v2_remat_rev: the comparison between "backwards" variants is made between like and like.
+__global__ void hk_diamond_out_4_rev(const float* __restrict__ a, const float* __restrict__ b, const float* __restrict__ s,
+                                     float* __restrict__ y, long long n4) {
+    const float bb = b[0], ss = s[0];
+    const long long stride = static_cast<long long>(gridDim.x) * blockDim.x;
+    for (long long j = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; j < n4; j += stride) {
+        const long long i = n4 - 1 - j;
+        float4 va = reinterpret_cast<const float4*>(a)[i], r;
+        r.x = ss + diamond_t5(va.x, bb) * bb; r.y = ss + diamond_t5(va.y, bb) * bb;
+        r.z = ss + diamond_t5(va.z, bb) * bb; r.w = ss + diamond_t5(va.w, bb) * bb;
+        reinterpret_cast<float4*>(y)[i] = r;
+    }
+}
+__global__ void hk_diamond_out_1_rev(const float* __restrict__ a, const float* __restrict__ b, const float* __restrict__ s,
+                                     float* __restrict__ y, long long n) {
+    const float bb = b[0], ss = s[0];
+    const long long stride = static_cast<long long>(gridDim.x) * blockDim.x;
+    for (long long j = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; j < n; j += stride) {
+        const long long i = n - 1 - j;
+        y[i] = ss + diamond_t5(a[i], bb) * bb;
+    }
+}
+
 // ---- launchers: same d[] convention as the generated plans (index = position in the node list) --
 #define HK_PLAIN(n) static_cast<unsigned>(((n) + 255) / 256)
 
@@ -514,6 +540,18 @@ inline void hand_run_diamond_fused(float** d, long long n, cudaStream_t st) {
     } else {
         HAMMER_LAUNCH(hk_diamond_sum_1, hand_grid(hk_diamond_sum_1, n), 256, st, a, b, s, n);
         HAMMER_LAUNCH(hk_diamond_out_1, hand_grid(hk_diamond_out_1, n), 256, st, a, b, s, y, n);
+    }
+}
+// diamond, hand fused with recomputation, output pass backwards (post-hoc twin of diamond_fused_v2_remat_rev). nodes: a b s y
+inline void hand_run_diamond_fused_rev(float** d, long long n, cudaStream_t st) {
+    float *a = d[0], *b = d[1], *s = d[2], *y = d[3];
+    cudaMemsetAsync(s, 0, sizeof(float), st);
+    if ((n & 3) == 0) {
+        HAMMER_LAUNCH(hk_diamond_sum_4, hand_grid(hk_diamond_sum_4, n / 4), 256, st, a, b, s, n / 4);
+        HAMMER_LAUNCH(hk_diamond_out_4_rev, hand_grid(hk_diamond_out_4_rev, n / 4), 256, st, a, b, s, y, n / 4);
+    } else {
+        HAMMER_LAUNCH(hk_diamond_sum_1, hand_grid(hk_diamond_sum_1, n), 256, st, a, b, s, n);
+        HAMMER_LAUNCH(hk_diamond_out_1_rev, hand_grid(hk_diamond_out_1_rev, n), 256, st, a, b, s, y, n);
     }
 }
 // chain8, unfused. nodes: a b c t1 t2 t3 t4 t5 t6 t7 y
@@ -609,6 +647,7 @@ static const int hhs_st[] = {1, 1};
     inline void fn##_w2(float** d, long long n, cudaStream_t st) { g_hand_waves = 2; fn(d, n, st); } \
     inline void fn##_w4(float** d, long long n, cudaStream_t st) { g_hand_waves = 4; fn(d, n, st); }
 HAND_WAVES(hand_run_diamond_fused)
+HAND_WAVES(hand_run_diamond_fused_rev)
 HAND_WAVES(hand_run_chain8_fused)
 HAND_WAVES(hand_run_sumchain_fused)
 HAND_WAVES(hand_run_meancenter_fused)
@@ -619,6 +658,9 @@ static const HammerPlan hand_plans[] = {
     {"diamond_hand_fused_w1", "diamond", "hand_fused", 0, 2, 3.0, 4, hh_d_fu, hhk_d_fu, hhs_d_fu, hand_run_diamond_fused_w1},
     {"diamond_hand_fused_w2", "diamond", "hand_fused", 0, 2, 3.0, 4, hh_d_fu, hhk_d_fu, hhs_d_fu, hand_run_diamond_fused_w2},
     {"diamond_hand_fused_w4", "diamond", "hand_fused", 0, 2, 3.0, 4, hh_d_fu, hhk_d_fu, hhs_d_fu, hand_run_diamond_fused_w4},
+    {"diamond_hand_fused_rev_w1", "diamond", "hand_fused_rev", 0, 2, 3.0, 4, hh_d_fu, hhk_d_fu, hhs_d_fu, hand_run_diamond_fused_rev_w1},
+    {"diamond_hand_fused_rev_w2", "diamond", "hand_fused_rev", 0, 2, 3.0, 4, hh_d_fu, hhk_d_fu, hhs_d_fu, hand_run_diamond_fused_rev_w2},
+    {"diamond_hand_fused_rev_w4", "diamond", "hand_fused_rev", 0, 2, 3.0, 4, hh_d_fu, hhk_d_fu, hhs_d_fu, hand_run_diamond_fused_rev_w4},
     {"chain8_hand_unfused", "chain8", "hand_unfused", 0, 8, 19.0, 11, hh_c_un, hhk_c_un, hhs_c_un, hand_run_chain8_unfused},
     {"chain8_hand_fused_w1", "chain8", "hand_fused", 0, 1, 3.0, 4, hh_c_fu, hhk_c_fu, hhs_c_fu, hand_run_chain8_fused_w1},
     {"chain8_hand_fused_w2", "chain8", "hand_fused", 0, 1, 3.0, 4, hh_c_fu, hhk_c_fu, hhs_c_fu, hand_run_chain8_fused_w2},

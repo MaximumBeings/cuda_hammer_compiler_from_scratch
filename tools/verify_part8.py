@@ -33,12 +33,12 @@ if body(CODE / "hammer_backend_v1.hpp") != lines(CH18, 507, 623):
     errors.append("hammer_backend_v1.hpp differs from lines 507-623 of Chapter 18's 044 listing")
 
 required = ["110_hammer_bench_codegen.cc", "111_bench_cuda.cu", "112_shim_test.cc", "113_bench_gemm.cu", "114_hammer_gemm_codegen.cc",
-            "115_gemm_shim_test.cc", "116_bench_python.py", "117_collect_results.py", "118_mutation_suite.py", "hand_kernels.cuh", "bench_common.hpp",
+            "115_gemm_shim_test.cc", "116_bench_python.py", "117_collect_results.py", "118_mutation_suite.py", "119_gemm_ablation.cu", "119_gemm_ablation.py", "hand_kernels.cuh", "bench_common.hpp",
             "bench_runtime.hpp", "cuda_shim.hpp", "run_part8_benchmarks.sh"]
 for name in required:
     if not (CODE / name).is_file():
         errors.append("missing docs/part8/code/" + name)
-for name in ("116_bench_python.py", "117_collect_results.py", "118_mutation_suite.py"):
+for name in ("116_bench_python.py", "117_collect_results.py", "118_mutation_suite.py", "119_gemm_ablation.py"):
     try:
         compile((CODE / name).read_text(), name, "exec")   # syntax check only; writes nothing
     except SyntaxError as exc:

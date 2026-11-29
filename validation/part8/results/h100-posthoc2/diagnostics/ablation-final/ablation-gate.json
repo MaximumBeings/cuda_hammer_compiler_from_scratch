@@ -1,0 +1,60 @@
+{
+ "gate": false,
+ "arch": "sm_90",
+ "variants": {
+  "full": {
+   "ptxas": {
+    "stack": 24,
+    "spill_st": 24,
+    "spill_ld": 24,
+    "regs": 128
+   },
+   "sass": {
+    "FFMA": 512,
+    "LDS": 32,
+    "LDG": 20,
+    "STS": 10,
+    "BAR": 2,
+    "STL": 5,
+    "LDL": 5,
+    "LDS.128": 32
+   }
+  },
+  "fma8": {
+   "ptxas": {
+    "stack": 8,
+    "spill_st": 8,
+    "spill_ld": 8,
+    "regs": 128
+   },
+   "sass": {
+    "FFMA": 64,
+    "LDS": 32,
+    "LDG": 20,
+    "STS": 10,
+    "BAR": 2,
+    "STL": 2,
+    "LDL": 2,
+    "LDS.128": 32
+   }
+  },
+  "gload_l1": {
+   "ptxas": {
+    "stack": 0,
+    "spill_st": 0,
+    "spill_ld": 0,
+    "regs": 128
+   },
+   "sass": {
+    "FFMA": 512,
+    "LDS": 32,
+    "LDG": 20,
+    "STS": 10,
+    "BAR": 2,
+    "STL": 0,
+    "LDL": 0,
+    "LDS.128": 32
+   }
+  }
+ }
+}

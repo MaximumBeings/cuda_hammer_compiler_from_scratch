@@ -1296,21 +1296,34 @@ static std::string v2Hoists(const std::vector<int>& cls, const std::vector<Fused
     return out;
 }
 
+// rev (post-hoc, Chapter 41.9): visit the elements of a grid-stride loop in DESCENDING order, so the output kernel of a
+// two-pass plan starts at the end of the input that the first pass read last (most likely still in L2). Every output element
+// is still computed from exactly the same inputs by exactly the same arithmetic; only the order of the visits changes.
 static std::string v2ElementwiseKernel(const std::string& name, const LoweredNode& L, size_t numExt,
-                                       const std::vector<int>& cls, bool vec4) {
+                                       const std::vector<int>& cls, bool vec4, bool rev = false) {
     std::string src = "__global__ void " + name + "(" + v2Params(numExt, cls, true) + ") {\n";
     src += v2Hoists(cls, L.steps);
     src += "    const long long stride = static_cast<long long>(gridDim.x) * blockDim.x;\n";
     if (vec4) {
         src += "    const long long n4 = n >> 2;\n";
-        src += "    for (long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; i < n4; i += stride) {\n";
+        if (rev) {
+            src += "    for (long long j = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; j < n4; j += stride) {\n";
+            src += "        const long long i = n4 - 1 - j;\n";
+        } else {
+            src += "    for (long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; i < n4; i += stride) {\n";
+        }
         src += v2Loads(cls, true, "i", "        ", L.steps, false);
         std::vector<std::string> lines; std::string fin[4];
         for (int lane = 0; lane < 4; ++lane) fin[lane] = v2Steps(L.steps, false, cls, true, lane, lines);
         for (const std::string& l : lines) src += "        " + l + "\n";
         src += "        reinterpret_cast<float4*>(out)[i] = make_float4(" + fin[0] + ", " + fin[1] + ", " + fin[2] + ", " + fin[3] + ");\n";
     } else {
-        src += "    for (long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; i < n; i += stride) {\n";
+        if (rev) {
+            src += "    for (long long j = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; j < n; j += stride) {\n";
+            src += "        const long long i = n - 1 - j;\n";
+        } else {
+            src += "    for (long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; i < n; i += stride) {\n";
+        }
         src += v2Loads(cls, false, "i", "        ", L.steps, false);
         std::vector<std::string> lines;
         std::string fin = v2Steps(L.steps, false, cls, false, 0, lines);
@@ -1375,7 +1388,8 @@ static bool isLeaf(const Node* n) { return n->op == OpKind::Input || n->op == Op
 static EmittedPlan emitPlan(const Workload& w, const std::string& mode, long long N, long long fixedN, const std::string& id) {
     const bool fuse = (mode != "unfused_v2");
     const bool v1 = (mode == "fused_v1");
-    Plan p = makePlan(w, N, fuse, mode == "fused_v2_remat");
+    const bool rev = (mode == "fused_v2_remat_rev");   // post-hoc: remat plan whose elementwise (output) kernels visit elements in descending order
+    Plan p = makePlan(w, N, fuse, mode == "fused_v2_remat" || rev);
     const Graph& g = p.graph;
     TopoResult topo = topologicalSort(g);
     EmittedPlan e;
@@ -1440,11 +1454,11 @@ static EmittedPlan emitPlan(const Workload& w, const std::string& mode, long lon
         if (red && extent != N) throw std::runtime_error("reduction extent must equal N for these workloads");
         const bool canVec = !anyGeneral && extent == N;
         std::string ksrc = red ? v2ReductionKernel(kname + "_lane1", L, n->inputs.size(), cls, false)
-                               : v2ElementwiseKernel(kname + "_lane1", L, n->inputs.size(), cls, false);
+                               : v2ElementwiseKernel(kname + "_lane1", L, n->inputs.size(), cls, false, rev);
         kernels += ksrc + "\n";
         if (canVec)
             kernels += (red ? v2ReductionKernel(kname + "_lane4", L, n->inputs.size(), cls, true)
-                            : v2ElementwiseKernel(kname + "_lane4", L, n->inputs.size(), cls, true)) + "\n";
+                            : v2ElementwiseKernel(kname + "_lane4", L, n->inputs.size(), cls, true, rev)) + "\n";
 
         std::string cn = red ? "n" : cntExpr(nodeId);
         std::string args;
@@ -1516,7 +1530,34 @@ int main(int argc, char** argv) {
             RematStats rs;
             Plan rp = makePlan(w, NSYM, true, true, &rs);
             std::printf("[%s] rematerialization: %d cone(s), %d clone(s)\n%s", w.name.c_str(), rs.cones, rs.clones, rs.log.c_str());
-            if (rs.cones > 0) plans.push_back(emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2_remat"));
+            if (rs.cones > 0) {
+                plans.push_back(emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2_remat"));
+                if (w.name == "diamond") {   // Chapter 41.9: the same plan with its output kernel walking the array backwards
+                    plans.push_back(emitPlan(w, "fused_v2_remat_rev", NSYM, 0, w.name + "_fused_v2_remat_rev"));
+                    // Static proof that the reverse plan differs from the remat plan ONLY in its loop headers: delete the two
+                    // `const long long i = ... - 1 - j;` lines, turn the two `j` headers back into `i` headers, rename the plan id,
+                    // and the text must equal the remat plan's text. (Correctness tests cannot tell that a reversal was applied at all.)
+                    std::string a = plans[plans.size() - 1].source, b = plans[plans.size() - 2].source;
+                    auto replaceAll = [](std::string t, const std::string& from, const std::string& to) {
+                        size_t p = 0; int count = 0;
+                        while ((p = t.find(from, p)) != std::string::npos) { t.replace(p, from.size(), to); p += to.size(); ++count; }
+                        return std::make_pair(t, count);
+                    };
+                    int reversals = 0;
+                    auto r1 = replaceAll(a, "        const long long i = n4 - 1 - j;\n", ""); reversals += r1.second;
+                    auto r2 = replaceAll(r1.first, "        const long long i = n - 1 - j;\n", ""); reversals += r2.second;
+                    std::string t = r2.first;
+                    for (const char* pr : {"long long j = ", "; j < ", "; j += stride"}) {
+                        std::string from = pr, to = pr; to[to.find('j')] = 'i';
+                        t = replaceAll(t, from, to).first;
+                    }
+                    t = replaceAll(t, "fused_v2_remat_rev", "fused_v2_remat").first;
+                    t = replaceAll(t, "mode fused_v2_remat)", "mode fused_v2_remat)").first;
+                    const bool onlyHeaders = (reversals == 2) && (t == b);
+                    std::printf("[%s] reverse-order plan differs from the remat plan only in its 2 loop headers: %s\n", w.name.c_str(), onlyHeaders ? "yes" : "NO");
+                    ok = ok && onlyHeaders;
+                }
+            }
             else {
                 EmittedPlan same = emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2");
                 std::string a = same.source, b = plans.back().source;
@@ -1759,11 +1800,15 @@ int main() {
     for (long long n : sizes) {
         for (int i = 0; i < hammer_num_plans; ++i) {
             const HammerPlan* rp = &hammer_plans[i];
-            if (std::string(rp->mode) != "fused_v2_remat") continue;
+            // fused_v2_remat must equal fused_v2; the reverse-order variant (post-hoc 2) must equal fused_v2_remat: the order of the visits
+            // changes, the per-element arithmetic does not, and the sum kernel is untouched, so on the shim the output is bitwise equal.
+            const std::string rmode = rp->mode;
+            if (rmode != "fused_v2_remat" && rmode != "fused_v2_remat_rev") continue;
+            const std::string twinMode = (rmode == "fused_v2_remat") ? "fused_v2" : "fused_v2_remat";
             const HammerPlan* base = nullptr;
             for (int j = 0; j < hammer_num_plans; ++j)
-                if (std::string(hammer_plans[j].workload) == rp->workload && std::string(hammer_plans[j].mode) == "fused_v2") base = &hammer_plans[j];
-            if (!base) { std::printf("%s has no fused_v2 twin\n", rp->id); ++failed; continue; }
+                if (std::string(hammer_plans[j].workload) == rp->workload && std::string(hammer_plans[j].mode) == twinMode) base = &hammer_plans[j];
+            if (!base) { std::printf("%s has no %s twin\n", rp->id, twinMode.c_str()); ++failed; continue; }
             HostInputs in = makeInputs(rp->workload, n);
             PlanInstance ia, ib;
             std::string ea = instantiate(*base, n, in, ia), eb = instantiate(*rp, n, in, ib);
@@ -1771,7 +1816,7 @@ int main() {
             runTwiceForCheck(*base, ia, n); runTwiceForCheck(*rp, ib, n);
             std::vector<float> ya = readOutput(ia), yb = readOutput(ib);
             const bool same = ya.size() == yb.size() && std::memcmp(ya.data(), yb.data(), ya.size() * sizeof(float)) == 0;
-            std::printf("%-30s %7lld bitwise identical to fused_v2: %s\n", rp->id, n, same ? "yes" : "NO");
+            std::printf("%-30s %7lld bitwise identical to %s: %s\n", rp->id, n, twinMode.c_str(), same ? "yes" : "NO");
             ++bitwiseChecked; if (!same) ++failed;
             releaseInstance(ia); releaseInstance(ib);
         }
@@ -1839,6 +1884,10 @@ MUTATIONS = [
     ("remat diamond: the sum accumulator is never zeroed", "hammer_diamond_fused_v2_remat.cuh", r"cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);", ""),
     ("remat diamond: the output drops the reduction result s (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step6_x = sc0 \+ step5_x;", "const float step6_x = step5_x;"),
     ("remat diamond: the recomputed chain in the SUM kernel loses a multiply (scalar path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step3 = step2 \* sc1;", "const float step3 = step2;"),
+    ("remat_rev diamond: the reversed index is off by one (vector path)", "hammer_diamond_fused_v2_remat_rev.cuh", r"const long long i = n4 - 1 - j;", "const long long i = n4 - j;"),
+    ("remat_rev diamond: the reversed index is off by one (scalar path)", "hammer_diamond_fused_v2_remat_rev.cuh", r"const long long i = n - 1 - j;", "const long long i = n - j;"),
+    ("hand_rev diamond: the reversed index is off by one (vector path)", "hand_kernels.cuh", r"const long long i = n4 - 1 - j;", "const long long i = n4 - j;"),
+    ("hand_rev diamond: the reversed output re-reads the first wave on later iterations (scalar path)", "hand_kernels.cuh", r"y\[i\] = ss \+ diamond_t5\(a\[i\], bb\) \* bb;\n    \}\n\}\n\n// ---- launchers", "y[i] = ss + diamond_t5(a[i % stride], bb) * bb;\n    }\n}\n\n// ---- launchers"),
     ("gemm v2: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aRowOk && k0 \+ aK < K\) \?", "ra = (aRowOk) ?"),
     ("gemm v2: the prefetch is stored into the buffer being read", "hammer_gemm_generated.cuh", r"const int nx = cur \^ 1;", "const int nx = cur;"),
     ("gemm v2: the last K tile is skipped", "hammer_gemm_generated.cuh", r"const bool more = t \+ 1 < tiles;", "const bool more = t + 2 < tiles;"),
@@ -1863,6 +1912,8 @@ def build_and_run(code, gen, work, test="112_shim_test.cc"):
         return (0, 1, ["HUNG@timeout"]), ""   # a mutation that deadlocks a barrier or loops forever is caught by the time limit
     m = re.search(r"(\d+) (?:plan )?runs, (\d+) failed", r.stdout)
     if not m:
+        if r.returncode != 0:   # the test aborted or was killed by a signal before it could print a summary: an out-of-bounds write that corrupts the heap is a detection too
+            return (0, 1, ["CRASH@rc=%d" % r.returncode]), ""
         return None, "no summary line: " + r.stdout[-200:]
     failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if "FAIL" in ln.split("worst-rel-error")[-1][-60:] or ln.rstrip().endswith("FAIL")]
     return (int(m.group(1)), int(m.group(2)), failed), ""

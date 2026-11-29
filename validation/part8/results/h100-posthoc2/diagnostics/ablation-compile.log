@@ -1,0 +1,10 @@
+Instruction and resource gate (a variant is only interpretable if it differs from the full kernel in the intended class alone):
+
+variant     regs  stack  spill | FFMA     LDS      LDG      STS      BAR      STL      LDL      LDS.128
+full         128     24     48 | 512      32       20       10       2        5        5        32     
+fma8         128      8     16 | 64       32       20       10       2        2        2        32     
+  GATE FAILED for fma8: STL, LDL, registers/stack/spill bytes differ from the full kernel; its timing must not be interpreted
+gload_l1     128      0      0 | 512      32       20       10       2        0        0        32     
+  GATE FAILED for gload_l1: STL, LDL, registers/stack/spill bytes differ from the full kernel; its timing must not be interpreted
+
+gate: FAIL

@@ -1,0 +1,21 @@
+========= COMPUTE-SANITIZER
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  L2 51200 KiB  runtime 12080  driver 13020
+small-n probes (n = 256, 259, 4096, 4099; one-block grid): 0 plan(s) failed
+n=65536     stream_hand_fused_w1           hand_fused    k=1  ok    median    0.0278 ms  useful    18.9 GB/s
+n=65536     stream_hand_fused_w2           hand_fused    k=1  ok    median    0.0280 ms  useful    18.7 GB/s
+n=65536     stream_hand_fused_w4           hand_fused    k=1  ok    median    0.0277 ms  useful    18.9 GB/s
+n=65536     diamond_unfused_v2             unfused_v2    k=8  ok    median    0.2388 ms  useful     3.3 GB/s
+n=65536     diamond_fused_v2               fused_v2      k=3  ok    median    0.1060 ms  useful     7.4 GB/s
+n=65536     diamond_fused_v2_remat         fused_v2_remat k=2  ok    median    0.0795 ms  useful     9.9 GB/s
+n=65536     diamond_fused_v2_remat_rev     fused_v2_remat_rev k=2  ok    median    0.0872 ms  useful     9.0 GB/s
+n=65536     diamond_fused_v1_n65536        fused_v1      k=3  ok    median    0.2156 ms  useful     3.6 GB/s
+n=65536     diamond_hand_unfused           hand_unfused  k=8  ok    median    0.2544 ms  useful     3.1 GB/s
+n=65536     diamond_hand_fused_w1          hand_fused    k=2  ok    median    0.0546 ms  useful    14.4 GB/s
+n=65536     diamond_hand_fused_w2          hand_fused    k=2  ok    median    0.0540 ms  useful    14.6 GB/s
+n=65536     diamond_hand_fused_w4          hand_fused    k=2  ok    median    0.0546 ms  useful    14.4 GB/s
+n=65536     diamond_hand_fused_rev_w1      hand_fused_rev k=2  ok    median    0.0538 ms  useful    14.6 GB/s
+n=65536     diamond_hand_fused_rev_w2      hand_fused_rev k=2  ok    median    0.0540 ms  useful    14.6 GB/s
+n=65536     diamond_hand_fused_rev_w4      hand_fused_rev k=2  ok    median    0.0537 ms  useful    14.6 GB/s
+
+15 plans timed, 0 failed or skipped; wrote /workspace/hammer/diagnostics/memcheck.json
+========= ERROR SUMMARY: 0 errors

@@ -1,0 +1,443 @@
+2026-11-29T05:31:18Z
+Linux 06228c25ea84 6.8.0-149-generic #149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.3 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Sun Nov 29 05:31:18 2026
+Driver Version                                         : 595.112.07
+CUDA Version                                           : 13.2
+
+Attached GPUs                                          : 1
+GPU 00000000:BB:00.0
+    Product Name                                       : NVIDIA H100 80GB HBM3
+    Product Brand                                      : NVIDIA
+    Product Architecture                               : Hopper
+    Display Mode                                       : Requested functionality has been deprecated
+    Display Attached                                   : Yes
+    Display Active                                     : Disabled
+    Persistence Mode                                   : Enabled
+    Addressing Mode                                    : None
+    MIG Mode
+        Current                                        : Disabled
+        Pending                                        : Disabled
+    Accounting Mode                                    : Disabled
+    Accounting Mode Buffer Size                        : 4000
+    Driver Model
+        Current                                        : N/A
+        Pending                                        : N/A
+    Serial Number                                      : 1652624087657
+    GPU UUID                                           : GPU-a0e9ff46-0f29-1aae-6f3f-18391c657f27
+    GPU PDI                                            : 0x79df7ba834fd6f9a
+    Minor Number                                       : 5
+    VBIOS Version                                      : 96.00.DA.00.0C
+    MultiGPU Board                                     : No
+    Board ID                                           : 0xbb00
+    Board Part Number                                  : 692-2G520-0200-000
+    GPU Part Number                                    : 2330-885-A1
+    FRU Part Number                                    : N/A
+    Platform Info
+        Chassis Serial Number                          : N/A
+        Slot Number                                    : N/A
+        Tray Index                                     : N/A
+        Host ID                                        : N/A
+        Peer Type                                      : N/A
+        Module Id                                      : 5
+        GPU Fabric GUID                                : N/A
+    Inforom Version
+        Image Version                                  : G520.0200.00.05
+        OEM Object                                     : 2.1
+        ECC Object                                     : 7.16
+        Power Management Object                        : N/A
+    Inforom BBX Object Flush
+        Latest Timestamp                               : 2026/11/29 01:53:11.963
+        Latest Duration                                : 138332 us
+    GPU Operation Mode
+        Current                                        : N/A
+        Pending                                        : N/A
+    GPU C2C Mode                                       : Disabled
+    GPU Virtualization Mode
+        Virtualization Mode                            : None
+        Host VGPU Mode                                 : N/A
+        vGPU Heterogeneous Mode                        : N/A
+    GPU Recovery Action                                : None
+    GSP Firmware Version                               : 595.112.07
+    IBMNPU
+        Relaxed Ordering Mode                          : N/A
+    PCI
+        Bus                                            : 0xBB
+        Device                                         : 0x00
+        Domain                                         : 0x0000
+        Base Classcode                                 : 0x3
+        Sub Classcode                                  : 0x2
+        Device Id                                      : 0x233010DE
+        Bus Id                                         : 00000000:BB:00.0
+        Sub System Id                                  : 0x16C110DE
+        GPU Link Info
+            PCIe Generation
+                Max                                    : 5
+                Current                                : 5
+                Device Current                         : 5
+                Device Max                             : 5
+                Host Max                               : 5
+            Link Width
+                Max                                    : 16x
+                Current                                : 16x
+        Bridge Chip
+            Type                                       : N/A
+            Firmware                                   : N/A
+        Replays Since Reset                            : 0
+        Replay Number Rollovers                        : 0
+        Tx Throughput                                  : 707 KB/s
+        Rx Throughput                                  : 739 KB/s
+        Atomic Caps Outbound                           : FETCHADD_32 FETCHADD_64 SWAP_32 SWAP_64 CAS_32 CAS_64 
+        Atomic Caps Inbound                            : N/A
+    Fan Speed                                          : N/A
+    Performance State                                  : P0
+    Clocks Event Reasons
+        Idle                                           : Active
+        Applications Clocks Setting                    : Not Active
+        SW Power Cap                                   : Not Active
+        HW Slowdown                                    : Not Active
+            HW Thermal Slowdown                        : Not Active
+            HW Power Brake Slowdown                    : Not Active
+        Sync Boost                                     : Not Active
+        SW Thermal Slowdown                            : Not Active
+        Display Clock Setting                          : Not Active
+    Clocks Event Reasons Counters
+        SW Power Capping                               : 120206841344 us
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : 0 us
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : Disabled
+    FB Memory Usage
+        Total                                          : 81559 MiB
+        Reserved                                       : 478 MiB
+        Used                                           : 0 MiB
+        Free                                           : 81081 MiB
+    BAR1 Memory Usage
+        Total                                          : 131072 MiB
+        Used                                           : 0 MiB
+        Free                                           : 131072 MiB
+    Conf Compute Protected Memory Usage
+        Total                                          : 0 MiB
+        Used                                           : 0 MiB
+        Free                                           : 0 MiB
+    Compute Mode                                       : Default
+    Utilization
+        GPU                                            : 0 %
+        Memory                                         : 0 %
+        Encoder                                        : 0 %
+        Decoder                                        : 0 %
+        JPEG                                           : 0 %
+        OFA                                            : 0 %
+    Encoder Stats
+        Active Sessions                                : 0
+        Average FPS                                    : 0
+        Average Latency                                : 0
+    FBC Stats
+        Active Sessions                                : 0
+        Average FPS                                    : 0
+        Average Latency                                : 0
+    DRAM Encryption Mode
+        Current                                        : N/A
+        Pending                                        : N/A
+    ECC Mode
+        Current                                        : Enabled
+        Pending                                        : Enabled
+    ECC Errors
+        Volatile
+            SRAM Correctable                           : 0
+            SRAM Uncorrectable Parity                  : 0
+            SRAM Uncorrectable SEC-DED                 : 0
+            DRAM Correctable                           : 0
+            DRAM Uncorrectable                         : 0
+        Aggregate
+            SRAM Correctable                           : 0
+            SRAM Uncorrectable Parity                  : 0
+            SRAM Uncorrectable SEC-DED                 : 0
+            DRAM Correctable                           : 0
+            DRAM Uncorrectable                         : 0
+            SRAM Threshold Exceeded                    : No
+        Aggregate Uncorrectable SRAM Sources
+            SRAM L2                                    : 0
+            SRAM SM                                    : 0
+            SRAM Microcontroller                       : 0
+            SRAM PCIE                                  : 0
+            SRAM Other                                 : 0
+        Channel Repair Pending                         : No
+        TPC Repair Pending                             : No
+        Unrepairable Memory                            : No
+    Retired Pages
+        Single Bit ECC                                 : N/A
+        Double Bit ECC                                 : N/A
+        Pending Page Blacklist                         : N/A
+    Remapped Rows
+        Correctable Error                              : 0
+        Inactive Correctable Error                     : 0
+        Uncorrectable Error                            : 0
+        Inactive Uncorrectable Error                   : 0
+        Pending                                        : No
+        Remapping Failure Occurred                     : No
+        Bank Remap Availability Histogram
+            Max                                        : 2560 bank(s)
+            High                                       : 0 bank(s)
+            Partial                                    : 0 bank(s)
+            Low                                        : 0 bank(s)
+            None                                       : 0 bank(s)
+    Temperature
+        GPU Current Temp                               : 32 C
+        GPU T.Limit Temp                               : 55 C
+        GPU Shutdown T.Limit Temp                      : -8 C
+        GPU Slowdown T.Limit Temp                      : -2 C
+        GPU Max Operating T.Limit Temp                 : 0 C
+        GPU Target Temperature                         : N/A
+        Memory Current Temp                            : 36 C
+        Memory Max Operating T.Limit Temp              : 0 C
+    GPU Power Readings
+        Average Power Draw                             : 73.39 W
+        Instantaneous Power Draw                       : 72.86 W
+        Current Power Limit                            : 700.00 W
+        Requested Power Limit                          : 700.00 W
+        Default Power Limit                            : 700.00 W
+        Min Power Limit                                : 200.00 W
+        Max Power Limit                                : 700.00 W
+    GPU Memory Power Readings 
+        Average Power Draw                             : 50.57 W
+        Instantaneous Power Draw                       : N/A
+    Module Power Readings
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+        Current Power Limit                            : N/A
+        Requested Power Limit                          : N/A
+        Default Power Limit                            : N/A
+        Min Power Limit                                : N/A
+        Max Power Limit                                : N/A
+    Power Smoothing                                    : N/A
+    Workload Power Profiles
+        Requested Profiles                             : N/A
+        Enforced Profiles                              : N/A
+    EDPp Multiplier                                    : 100.00%
+    Clocks
+        Graphics                                       : 345 MHz
+        SM                                             : 345 MHz
+        Memory                                         : 2619 MHz
+        Video                                          : 765 MHz
+    Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Default Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1980 MHz
+        SM                                             : 1980 MHz
+        Memory                                         : 2619 MHz
+        Video                                          : 1545 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1980 MHz
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+    Fabric
+        State                                          : Completed
+        Status                                         : Success
+        CliqueId                                       : 0
+        ClusterUUID                                    : 00000000-0000-0000-0000-000000000000
+        Health
+            Summary                                    : N/A
+            Bandwidth                                  : N/A
+            Route Recovery in progress                 : N/A
+            Route Unhealthy                            : N/A
+            Access Timeout Recovery                    : N/A
+            Incorrect Configuration                    : N/A
+            Partition Assigned                         : N/A
+    Processes                                          : None
+    Capabilities
+        EGM                                            : disabled
+
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Fri_Feb_21_20:23:50_PST_2025
+Cuda compilation tools, release 12.8, V12.8.93
+Build cuda_12.8.r12.8/compiler.35583870_0
+anyio==4.11.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==25.1.0
+arrow==1.3.0
+asttokens==3.0.0
+async-lru==2.0.5
+attrs==25.4.0
+babel==2.17.0
+beautifulsoup4==4.14.2
+bleach==6.2.0
+blinker==1.7.0
+certifi==2025.10.5
+cffi==2.0.0
+charset-normalizer==3.4.3
+comm==0.2.3
+cryptography==41.0.7
+cuda-tile==1.8.1
+cuda-toolkit==13.5.0
+dbus-python==1.3.2
+debugpy==1.8.17
+decorator==5.2.1
+defusedxml==0.7.1
+distlib==0.4.0
+distro==1.9.0
+executing==2.2.1
+fastjsonschema==2.21.2
+filelock==3.20.0
+fqdn==1.5.1
+fsspec==2024.6.1
+h11==0.16.0
+httpcore==1.0.9
+httplib2==0.20.4
+httpx==0.28.1
+idna==3.10
+ipykernel==6.30.1
+ipython==9.6.0
+ipython_pygments_lexers==1.1.1
+ipywidgets==8.1.7
+isoduration==20.11.0
+jedi==0.19.2
+Jinja2==3.1.6
+json5==0.12.1
+jsonpointer==3.0.0
+jsonschema==4.25.1
+jsonschema-specifications==2025.9.1
+jupyter-archive==3.4.0
+jupyter-events==0.12.0
+jupyter-lsp==2.3.0
+jupyter_client==8.6.3
+jupyter_core==5.8.1
+jupyter_server==2.17.0
+jupyter_server_terminals==0.5.3
+jupyterlab==4.4.9
+jupyterlab_pygments==0.3.0
+jupyterlab_server==2.27.3
+jupyterlab_widgets==3.0.15
+lark==1.3.0
+launchpadlib==1.11.0
+lazr.restfulclient==0.14.6
+lazr.uri==1.0.6
+MarkupSafe==3.0.3
+matplotlib-inline==0.1.7
+mistune==3.1.4
+mpmath==1.3.0
+nbclient==0.10.2
+nbconvert==7.16.6
+nbformat==5.10.4
+nest-asyncio==1.6.0
+networkx==3.3
+notebook==7.4.2
+notebook_shim==0.2.4
+numpy==2.1.2
+nvidia-cublas-cu12==12.8.4.1
+nvidia-cuda-crt==13.5.37
+nvidia-cuda-cupti-cu12==12.8.90
+nvidia-cuda-nvcc==13.5.37
+nvidia-cuda-nvrtc-cu12==12.8.93
+nvidia-cuda-runtime==13.5.37
+nvidia-cuda-runtime-cu12==12.8.90
+nvidia-cuda-tileiras==13.5.37
+nvidia-cudnn-cu12==9.10.2.21
+nvidia-cufft-cu12==11.3.3.83
+nvidia-cufile-cu12==1.13.1.3
+nvidia-curand-cu12==10.3.9.90
+nvidia-cusolver-cu12==11.7.3.90
+nvidia-cusparse-cu12==12.5.8.93
+nvidia-cusparselt-cu12==0.7.1
+nvidia-nccl-cu12==2.27.3
+nvidia-nvjitlink==13.5.37
+nvidia-nvjitlink-cu12==12.8.93
+nvidia-nvtx-cu12==12.8.90
+nvidia-nvvm==13.5.37
+oauthlib==3.2.2
+packaging==25.0
+pandocfilters==1.5.1
+parso==0.8.5
+pexpect==4.9.0
+pillow==11.0.0
+platformdirs==4.5.0
+prometheus_client==0.23.1
+prompt_toolkit==3.0.52
+psutil==7.1.0
+ptyprocess==0.7.0
+pure_eval==0.2.3
+pycparser==2.23
+Pygments==2.19.2
+PyGObject==3.48.2
+PyJWT==2.7.0
+pyparsing==3.1.1
+python-apt==2.7.7+ubuntu5
+python-dateutil==2.9.0.post0
+python-json-logger==4.0.0
+PyYAML==6.0.3
+pyzmq==27.1.0
+referencing==0.36.2
+requests==2.32.5
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rfc3987-syntax==1.1.0
+rpds-py==0.27.1
+Send2Trash==1.8.3
+setuptools==80.9.0
+six==1.16.0
+sniffio==1.3.1
+soupsieve==2.8
+stack-data==0.6.3
+sympy==1.13.3
+terminado==0.18.1
+tinycss2==1.4.0
+torch==2.8.0+cu128
+torchaudio==2.8.0+cu128
+torchvision==0.23.0+cu128
+tornado==6.5.2
+traitlets==5.14.3
+triton==3.4.0
+types-python-dateutil==2.9.0.20251008
+typing_extensions==4.15.0
+uri-template==1.3.0
+urllib3==2.5.0
+virtualenv==20.34.0
+wadllib==1.3.6
+wcwidth==0.2.14
+webcolors==24.11.1
+webencodings==0.5.1
+websocket-client==1.9.0
+widgetsnbextension==4.0.14
+5c149f52a436782210263fb2f19b354443a61c6a
+c0fc56a36897c94590c5c9a7eb0953d716b55581a48a8708f3f7325e02cc395f  116_bench_python.py
+be04d793a5fdab9d694598d200f2387a907e222a95e2805eaf2da600adacc5ac  117_collect_results.py
+3aa9a0a5973ac5aa7ddbdfb8c65ac42a95ceeb200187306960da4e54ea7564fa  118_mutation_suite.py
+cb3a6f4a5df94679d417957a65bbfd7888bb8bf339b35b5397a165faddb8c278  119_gemm_ablation.py
+3d95e2f6ceb19633ebc5446f319d9a47a3e41c44acaeab87e39303cff70c93e8  111_bench_cuda.cu
+818903192fd2bf1920412111b27d6f583b454b3c0ff7544a7c0d73ffb39d2987  113_bench_gemm.cu
+bd301d2fd1ee08a93637796d46872ab61d27c1a9041c49559c7973d0a03c2167  119_gemm_ablation.cu
+21a2cd318e04a592c709789307e1cdced9accec656b20884a9e375ef571d06d6  110_hammer_bench_codegen.cc
+03400ff171ff6106752f11ffb308ba61a3fb37c70e4f484d706625ea94ad2705  112_shim_test.cc
+e60fe2773b64d7e794e8a5305fdd72260d325abf74c5fa5c57cec84c3abbeaaa  114_hammer_gemm_codegen.cc
+9bccaa35fa10db96d3e67de1d14863915c7b8053826b72e6bcd316de2a260879  115_gemm_shim_test.cc
+a8eed9dbe261c2fb886d1b831df11c440f372fe240563bf91b46dbef8212f7fd  bench_common.hpp
+0ed60db93b0d4a02a8a17a4ca8b6386d8165950f927ab180716e8d0ad1065335  bench_runtime.hpp
+b6d251864f986df70ee84a8d721dd4e0a28826b7a167c3654bbf20f031826b7a  cuda_shim.hpp
+bb5dc4ac2a21360ae8e9e73748c4526f10d97209e631ac94f0ac9fb882948bc6  hammer_backend_v1.hpp
+6081f46d6f1dfb81e5c6ea6c51a3ca6d4ff03f89cec99d1831a0884f0cdc36ec  hammer_core.hpp
+18ffd92979c8e48efd741422423fd7ab2e6a9d3f02b3519bb891fb1b080b3e50  hand_kernels.cuh
+2d7db6cc3bdb6d61ac6a41c7abdb6db6c285c09e21ce89271f3d6f860ad9c31a  run_part8_benchmarks.sh

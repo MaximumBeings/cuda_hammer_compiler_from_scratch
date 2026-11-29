@@ -11,3 +11,7 @@ _verify_*_bin
 *.bin
 *.so
 *.dylib
+
+# Raw profiler metadata may contain container credentials; retain privately.
+/validation/part8/results/h100-posthoc2/diagnostics/cublaslt.nsys-rep
+/validation/part8/results/h100-posthoc2/diagnostics/cublaslt.sqlite

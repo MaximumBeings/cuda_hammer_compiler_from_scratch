@@ -1,0 +1,33 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132
+ 1024  hammer_t128x128            fp32 ok    median    0.2792 ms     7690.7 GFLOP/s
+ 1024  hammer_t64x64              fp32 ok    median    0.2406 ms     8925.2 GFLOP/s
+ 1024  hammer_t128x64             fp32 ok    median    0.2392 ms     8979.0 GFLOP/s
+ 1024  hammer_v2_t128x128         fp32 ok    median    0.1116 ms    19251.0 GFLOP/s
+ 1024  cublas_sgemm+epilogue      fp32 ok    median    0.0679 ms    31625.3 GFLOP/s
+ 1024  cublas_tf32+epilogue       tf32 ok    median    0.0236 ms    91180.5 GFLOP/s
+ 1024  cublaslt_fp32(fused)       fp32 ok    median    0.0631 ms    34013.6 GFLOP/s
+ 1024  cublaslt_tf32(fused)       tf32 ok    median    0.0196 ms   109834.5 GFLOP/s
+ 1024  cutlass_simt_fp32(fused)   fp32 ok    median    0.1146 ms    18745.5 GFLOP/s
+ 1024  cutlass_tf32(fused)        tf32 ok    median    0.0348 ms    61680.9 GFLOP/s
+ 2048  hammer_t128x128            fp32 ok    median    0.6964 ms    24667.8 GFLOP/s
+ 2048  hammer_t64x64              fp32 ok    median    1.0587 ms    16227.0 GFLOP/s
+ 2048  hammer_t128x64             fp32 ok    median    1.0426 ms    16478.5 GFLOP/s
+ 2048  hammer_v2_t128x128         fp32 ok    median    0.4095 ms    41952.9 GFLOP/s
+ 2048  cublas_sgemm+epilogue      fp32 ok    median    0.3554 ms    48340.6 GFLOP/s
+ 2048  cublas_tf32+epilogue       tf32 ok    median    0.0623 ms   275742.6 GFLOP/s
+ 2048  cublaslt_fp32(fused)       fp32 ok    median    0.3487 ms    49263.3 GFLOP/s
+ 2048  cublaslt_tf32(fused)       tf32 ok    median    0.0525 ms   327160.8 GFLOP/s
+ 2048  cutlass_simt_fp32(fused)   fp32 ok    median    0.4245 ms    40466.6 GFLOP/s
+ 2048  cutlass_tf32(fused)        tf32 ok    median    0.0907 ms   189439.3 GFLOP/s
+ 4096  hammer_t128x128            fp32 ok    median    5.4742 ms    25106.8 GFLOP/s
+ 4096  hammer_t64x64              fp32 ok    median    8.1293 ms    16906.7 GFLOP/s
+ 4096  hammer_t128x64             fp32 ok    median    7.9388 ms    17312.3 GFLOP/s
+ 4096  hammer_v2_t128x128         fp32 ok    median    3.1641 ms    43437.0 GFLOP/s
+ 4096  cublas_sgemm+epilogue      fp32 ok    median    2.6947 ms    51003.1 GFLOP/s
+ 4096  cublas_tf32+epilogue       tf32 ok    median    0.3969 ms   346284.5 GFLOP/s
+ 4096  cublaslt_fp32(fused)       fp32 ok    median    2.6369 ms    52122.1 GFLOP/s
+ 4096  cublaslt_tf32(fused)       tf32 ok    median    0.3481 ms   394794.3 GFLOP/s
+ 4096  cutlass_simt_fp32(fused)   fp32 ok    median    3.3852 ms    40599.8 GFLOP/s
+ 4096  cutlass_tf32(fused)        tf32 ok    median    0.6514 ms   210992.7 GFLOP/s
+
+30 systems timed, 0 failed; wrote /workspace/hammer/run1/results_gemm.json

@@ -105,7 +105,8 @@ A TF32 `mma.sync` kernel was designed and rejected for this iteration. CUTLASS's
 - **One workload gains from rematerialization.** The held-out graphs show the rule is general; no benchmark in this part exercises it on more than `diamond`.
 - **GPU testing has finite scope.** The three H100 runs and memory checks below establish these cases, not arbitrary graphs or devices. No hardware-counter profile was obtained.
 - **The reduction order differs only by atomics**, which is not a determinism guarantee. A deterministic two-stage reduction is future work.
-- **Not attempted:** reverse-order second passes to reuse L2 (a gain of a few percent on the two-pass plans, needing a matching hand-CUDA baseline to be fair), a persistent `diamond` that retains every input on chip across the global reduction (the input at `n = 2^26` exceeds on-chip capacity; a single-launch implementation could still make two global-memory passes), autotuning of the new GEMM, and a tensor-core backend.
+- **Designed but not yet run:** the reverse-order second pass (Section 41.9) and the no-counter SGEMM attribution (Section 41.10) were written after the H100 results above and have no GPU timings yet.
+- **Not attempted:** a persistent `diamond` that retains every input on chip across the global reduction (the input at `n = 2^26` exceeds on-chip capacity; a single-launch implementation could still make two global-memory passes), autotuning of the new GEMM, and a tensor-core backend.
 
 ## 41.7 What to Run, and Where the Results Go
 
@@ -236,6 +237,383 @@ Post-hoc kernel (Chapter 41, written after the first H100 results; descriptive, 
 **Reading the result.** Rematerialization closes the measured diamond gap under C8, while the old v2 row stays visible as its ablation. The new GEMM exceeds the original template substantially and approaches the tested FP32 libraries more closely; it remains a prototype rather than a general library replacement. The grouped and launch-bound experiments show why plausible optimizations must be measured, including when the answer is to reject them.
 
 
+## 41.9 A Reverse-Order Output Pass (Post-Hoc 2, Registered Before Its Run)
+
+!!! info "Executed November 29, 2026 — C9 UNDECIDED; ablation gate failed"
+    Three sequential runs on a RunPod H100 80GB HBM3 tested the reverse-order variant. All three leave C9 UNDECIDED. CUDA 12.8 changed spill traffic in both SGEMM diagnostic copies, so their timings were skipped. The predictions below are retained as pre-run predictions, not successful results. See the [execution record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc2).
+
+After rematerialization, diamond is two passes over the same array. The first pass (the sum) reads `a` from its first element to its last; the second (the output) reads `a` again from its first element and writes `y`. At the sizes that decide the claims the array is far larger than the L2 cache. Starting the second pass at the end might reuse input cache lines left by the first pass. This is a hypothesis: GPU blocks run concurrently, their completion order is unspecified, and cache replacement and output stores can change what remains resident. A forward grid-stride traversal does not guarantee that the final contiguous slice of `a` remains cached. The change is one line in a grid-stride loop: visit `i = n - 1 - j` instead of `j`.
+
+Three things keep this honest.
+
+1. **It changes nothing but the order.** Every output element is computed from the same inputs by the same arithmetic. The generator proves statically that the reverse plan differs from the remat plan in exactly two loop headers (the vector path and the scalar path), and on the CPU shim its output is bitwise identical to the forward remat plan, at the aligned and the ragged probe sizes. A correctness test alone could not tell that a reversal had been applied at all, so the static check is the part that notices a silent no-op. Four new mutations (an index that is off by one on each path of each twin, one of which re-reads the first wave) are caught: two by wrong output, two by an out-of-bounds write that aborts the test.
+2. **Hand CUDA gets the same change.** `hk_diamond_out_4_rev` and `hk_diamond_out_1_rev` are the hand-written twins, registered as `hand_fused_rev`. If the trick helps both by the same amount, the gain belongs to the trick and not to the compiler, and that is what the control row in the collector shows. Neither new variant is ever ranked as an external competitor in C1 through C7.
+3. **The claim names the mechanism, not only the outcome.** A cache effect saves a fixed number of bytes, because the cache has a fixed size, so the absolute saving in time should not grow with `n`. A saving that scaled with `n` would be something else.
+
+**Claim C9 (post-hoc 2).** At every decisive size (`n >= 2^26`): (a) `fused_v2_remat_rev` is at least 1.5% faster than `fused_v2_remat` with non-overlapping p10-p90 ranges, **and** (b) the absolute saving `t(remat) - t(remat_rev)` at `2^26` is between 0.67 and 1.5 times the saving at `2^24`. The ratio against `hand_fused_rev` and the comparison with the original `hand_fused` are printed for information; the second is not like for like (hand CUDA is also the best of three launch shapes) and decides nothing.
+
+**Prediction, as ratios of `remat_rev` to `remat`, registered now.** At `2^26`, between 0.96 and 0.995. At `2^24`, between 0.87 and 0.96, because the same saved bytes are a larger share of a smaller run. At `2^22` the whole array fits in L2 after the first pass in either order, so about 1.00. The largest relative gain should appear where the array only just exceeds L2. The hand-CUDA control should move by a similar ratio. The run-to-run spread at `2^26` was under one percent in the earlier runs, so a gain below about one and a half percent will come out UNDECIDED rather than PASS; that outcome is accepted in advance and is a legitimate result. If C9 fails or is undecided, that is reported, and the pass stays as an optional variant.
+
+What C9 cannot show even if it passes: that the cache was the cause (no counter was available, so "consistent with an L2 effect" is the strongest wording), or that Hammer beats hand CUDA (the comparison that matters is between the two reverse-order twins).
+
+The size sweep belongs in its own file, not in the collector's inputs: diamond only, `2^22` through `2^27`, so that the pattern with `n` is visible, and so that the extra sizes cannot add a decisive row to C1 through C6.
+
+### H100 result: the predicted gain was not established
+
+The first of three runs is displayed below because it is first, not fastest. Each run recorded 144 CUDA rows (140 correct and the four frozen v1 reduction failures), 140 correct Python rows and 30 correct GEMM rows. C8 still passes in all three runs. C9 remains UNDECIDED: the decisive reverse-order gain is only about 0.35–0.61%, below the pre-run 1.5% minimum. The hand-CUDA reverse control is slightly slower at that size in these three runs, so the result does not establish a shared cache benefit or a win over hand CUDA.
+
+The supplied prose already accepted gains below about 1.5% as UNDECIDED. Before GPU execution, the collector was made to enforce that floor in both required checks; it is not a threshold chosen from these results. There was no separate public preregistration commit before execution.
+
+<!-- results:summary:begin -->
+<!-- results-source:validation/part8/results/h100-posthoc2/run1/tables_summary.md -->
+### C9 (post-hoc 2, registered after the post-hoc H100 run): a reverse-order output pass
+
+Diamond only. The only change is the order in which the output kernels visit elements; every element is computed from the same inputs by the same arithmetic. The hand-CUDA twin gets the same change, so the like-for-like rows compare the same trick. C1-C8 above are unchanged. A saving that is consistent with an L2 effect is an inference from timings, not a measurement of the cache.
+
+| n | decisive | comparison | remat_rev ms | comparison ms | ratio | role | verdict |
+|---:|:-:|---|---:|---:|---:|---|---|
+| 16777216 | no | remat_rev vs remat (does the order help Hammer?) | 0.0730 | 0.0735 | 0.99x | decides (a) | UNDECIDED (positive gain below the registered 1.5% floor) |
+| 16777216 | no | remat_rev vs hand_fused_rev (same trick in hand CUDA) | 0.0730 | 0.0706 | 1.03x | information | information only |
+| 16777216 | no | remat_rev vs the ORIGINAL hand_fused (not like for like) | 0.0730 | 0.0722 | 1.01x | information | information only |
+| 67108864 | yes | remat_rev vs remat (does the order help Hammer?) | 0.2798 | 0.2815 | 0.99x | decides (a) | UNDECIDED (positive gain below the registered 1.5% floor) |
+| 67108864 | yes | remat_rev vs hand_fused_rev (same trick in hand CUDA) | 0.2798 | 0.2762 | 1.01x | information | information only |
+| 67108864 | yes | remat_rev vs the ORIGINAL hand_fused (not like for like) | 0.2798 | 0.2747 | 1.02x | information | information only |
+
+| quantity | n = 2^24 | n = 2^26 | 2^26 / 2^24 | verdict |
+|---|---:|---:|---:|---|
+| Hammer: t(remat) - t(remat_rev), ms | 0.0005 | 0.0017 | - | UNDECIDED (decisive gain below the registered 1.5% floor) |
+| control, hand CUDA: t(hand_fused) - t(hand_fused_rev), ms | 0.0016 | -0.0014 | - | no saving at one of the sizes |
+
+| claim | statement | overall (decisive rows only) |
+|---|---|---|
+| C9 (post-hoc 2) | a reverse-order output pass makes diamond remat faster, by a saving that does not grow with n | UNDECIDED (2 of 2 required checks undecided) |
+<!-- results:summary:end -->
+
+The separate single size sweep is exploratory. It includes a slowdown at the smallest size, a local improvement at `2^24`, and almost no improvement at the decisive size. Its `2^24` result differs from the three main runs, so it does not establish a repeatable cache mechanism. The sweep JSON never enters the collector. The forward plan remains the default; the reverse plan stays optional.
+
+## 41.10 Attributing the SGEMM Time Without Counters (Post-Hoc 2)
+
+The H100 host refused hardware counters, so the 15 or so percent that separates the new kernel from cuBLASLt has no measured explanation. Static facts exist (the production build reports 128 registers and a small stack frame under the launch bound, where the offline build had none), but a spill is not the same as a slowdown, and the one launch-bound experiment that removed register pressure made things worse. Without counters the honest tool is an ablation: time copies of the **real** kernel with one kind of work removed, and read the difference.
+
+`119_gemm_ablation.py` derives the copies from the generated header by exact text substitution (each pattern must match exactly once or the script stops), and `119_gemm_ablation.cu` times them interleaved with the full kernel, flushing L2 before each launch. Two ablations survived review:
+
+| copy | what changes | what must not change |
+|---|---|---|
+| `fma8` | one FFMA in eight is kept: `if (((i + j) & 7) == kk)` guards the multiply-add | every operand load, every accumulator, the barriers, the register count |
+| `gload_l1` | the global prefetch loads stay in the loop with the same registers but always re-read the first two K tiles, so they hit in the L1 and L2 caches | the instruction count and mix, the register count |
+
+Two obvious ablations were rejected after checking the compiled code. Guarding the multiply-add with `j == kk` also halves the shared-memory loads, so its timing would mix two effects. Deleting the global loads frees registers and changes the schedule, which makes the timing about something else. The script therefore ends with a **gate**: it compiles all copies, reads `-Xptxas -v` and `cuobjdump -sass`, and refuses to let a copy be interpreted unless its register count, stack frame, spill bytes and the tracked non-target instruction-class counts match the full kernel. These are necessary checks, not a proof that instruction scheduling, dependencies or cache behavior are unchanged. If the static gate passes, the full diagnostic copy is compared bit for bit with the production launch on a small problem, with a finite-output check. The failed gate in this execution prevented that device comparison as well as timing.
+
+**Interpretation limits.** The supplied proposal treated `t(full) - t(copy)` as exposed work. More cautiously, it is a conditional timing difference for that diagnostic copy. Even after the static gate passes, altered dependencies, instruction scheduling, clock behavior and cache contention can affect the result. It is neither an additive cost breakdown nor a rigorous upper bound on a future optimization. A faster `fma8` would support investigating arithmetic issue; an unchanged `gload_l1` would suggest that this cache-hit substitution did not improve the tested schedule. Neither alone proves a bottleneck. The copies compute wrong results by design, so nothing they print is a benchmark row or a claim. A reduced instruction mix also draws less power and can run at a higher clock, which flatters the copy, so the script can log the SM clock while it times.
+
+**Prediction.** The full kernel is expected to be limited by FFMA issue, not by global loads: `gload_l1` close to `full`, `fma8` clearly faster. A different outcome would redirect the next change away from the FFMA stream and toward the load pipeline, and would be reported as such.
+
+The two files below are the whole tool.
+
+<!-- listing:119_gemm_ablation.py:begin -->
+```python
+#!/usr/bin/env python3
+"""Chapter 41.10 (post-hoc 2): no-counter attribution for SGEMM v2 by timing ablated copies of the real generated kernel.
+
+Why: Nsight Compute counters were blocked on the benchmark host (ERR_NVGPUCTRPERM), so "where does the time go?" had no measured answer.
+What: derive two ablated copies of hammer_gemm_v2_t128x128_vec from the generated header by EXACT text substitution (each pattern must match
+exactly once, or the script stops), compile them with the full kernel into one diagnostic binary (119_gemm_ablation.cu), check with
+-Xptxas -v and cuobjdump -sass that tracked resources and non-target instruction-class counts match, then time them interleaved.
+This necessary gate does not prove identical scheduling, dependencies or cache behavior.
+
+  full         the production kernel, renamed
+  fma8         `acc[i][j] += af[i] * bf[j];` becomes `if (((i + j) & 7) == kk) acc[i][j] += ...;`: one FFMA in eight, but every
+               operand is still loaded and every accumulator still used (a guard like `j == kk` also removes shared-memory loads: rejected)
+  gload_l1     the global prefetch loads stay in the loop with the same registers and addresses arithmetic, but always re-read the first two
+               K tiles, so they hit in L1/L2 (deleting the loads would free registers and change the schedule: rejected)
+
+Interpretation: t(full) - t(variant) is a conditional difference for this diagnostic copy, not an additive cost breakdown or a rigorous
+upper bound on a future optimization. Scheduling, dependencies, clocks and caches can still change despite equal tracked counts.
+The variants compute wrong results; nothing here is a benchmark row or evidence of correctness.
+
+Usage:
+  python3 119_gemm_ablation.py --gen GENERATED_DIR --out WORKDIR [--arch sm_90] [--compile-only] [--sizes 2048,4096] [--reps 30] [--clock-log]
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+KERNEL_BEGIN = "// config v2_t128x128 (post-hoc)"
+KERNEL_END = "// Which kernel the last v2 launch used"
+KERNEL_NAME = "hammer_gemm_v2_t128x128_vec"
+
+VARIANTS = [   # (name, [(exact old text, new text), ...], instruction classes that MAY differ from the full kernel)
+    ("full", [], set()),
+    ("fma8", [("acc[i][j] += af[i] * bf[j];", "if (((i + j) & 7) == kk) acc[i][j] += af[i] * bf[j];")], {"FFMA"}),
+    ("gload_l1", [("    float acc[8][8];\n", "    const float* aPtr0 = aPtr; const float* bPtr0 = bPtr;\n    float acc[8][8];\n"),
+                  ("aPtr += BK; bPtr += static_cast<size_t>(BK) * N;", "aPtr = aPtr0 + (t & 1) * BK; bPtr = bPtr0 + static_cast<size_t>((t & 1) * BK) * N;")], set()),
+]
+CLASSES = ["FFMA", "LDS", "LDG", "STS", "BAR", "STL", "LDL"]
+
+
+def extract_kernel(text):
+    a, b = text.index(KERNEL_BEGIN), text.index(KERNEL_END)
+    k = text[a:b]
+    if k.count("__global__") != 1 or KERNEL_NAME not in k:
+        raise SystemExit("could not isolate exactly one v2 kernel in the generated header (the generator and this script are out of step)")
+    return k
+
+
+def build_header(kernel):
+    out = ["// GENERATED by 119_gemm_ablation.py -- ablated copies of %s (DIAGNOSTIC ONLY: wrong results by design)\n#pragma once\n" % KERNEL_NAME]
+    out.append("struct AblVariant { const char* name; void (*launch)(const float*, const float*, const float*, float*, int, int, int, cudaStream_t); };\n")
+    for name, subs, _ in VARIANTS:
+        k = kernel
+        for old, new in subs:
+            if k.count(old) != 1:
+                raise SystemExit("ablation %s: pattern %r matched %d times (need exactly 1): the generator changed" % (name, old, k.count(old)))
+            k = k.replace(old, new)
+        k = k.replace(KERNEL_NAME, "abl_" + name)
+        out.append(k)
+        out.append("static void abl_launch_%s(const float* A, const float* B, const float* bias, float* C, int M, int N, int K, cudaStream_t st) {\n"
+                   "    const long long blocks = static_cast<long long>((M + 127) / 128) * ((N + 127) / 128);\n"
+                   "    abl_%s<<<static_cast<unsigned>(blocks), 256, 0, st>>>(A, B, bias, C, M, N, K);\n}\n" % (name, name))
+    out.append("static const AblVariant abl_variants[] = {%s};" % ", ".join('{"%s", abl_launch_%s}' % (n, n) for n, _, _ in VARIANTS))
+    out.append("static const int abl_num_variants = %d;\n" % len(VARIANTS))
+    return "\n".join(out)
+
+
+def sass_counts(binary, cuobjdump):
+    dump = subprocess.run([cuobjdump, "-sass", str(binary)], capture_output=True, text=True, check=True)
+    txt = dump.stdout
+    per, cur = {}, None
+    for line in txt.splitlines():
+        m = re.match(r"\s*Function : (\S+)", line)
+        if m:
+            cur = m.group(1); per[cur] = Counter(); continue
+        if cur is None:
+            continue
+        m = re.match(r"\s*/\*[0-9a-f]+\*/\s+(?:@!?U?P\w+\s+)?([A-Z][A-Z0-9_]*)([.A-Z0-9_]*)", line)
+        if m:
+            per[cur][m.group(1)] += 1
+            if m.group(1) == "LDS" and ".128" in m.group(2): per[cur]["LDS.128"] += 1
+    return per
+
+
+def ptxas_resources(log):
+    res, cur = {}, None
+    for line in log.splitlines():
+        m = re.search(r"Compiling entry function '([^']+)'", line)
+        if m: cur = m.group(1); continue
+        m = re.search(r"Used (\d+) registers", line)
+        if m and cur: res.setdefault(cur, {}).update(regs=int(m.group(1)))
+        m = re.search(r"(\d+) bytes stack frame, (\d+) bytes spill stores, (\d+) bytes spill loads", line)
+        if m and cur: res.setdefault(cur, {}).update(stack=int(m.group(1)), spill_st=int(m.group(2)), spill_ld=int(m.group(3)))
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--gen", required=True, help="directory with hammer_gemm_generated.cuh")
+    ap.add_argument("--code", default=str(Path(__file__).resolve().parent))
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--arch", default="sm_90")
+    ap.add_argument("--nvcc", default="nvcc")
+    ap.add_argument("--cuobjdump", default="cuobjdump")
+    ap.add_argument("--compile-only", action="store_true", help="build and print the instruction/register gate, run nothing (no GPU needed)")
+    ap.add_argument("--sizes", default="2048,4096")
+    ap.add_argument("--reps", default="30")
+    ap.add_argument("--clock-log", action="store_true", help="log SM clock and power with nvidia-smi while the timing runs")
+    a = ap.parse_args()
+    out, code, gen = Path(a.out), Path(a.code), Path(a.gen)
+    out.mkdir(parents=True, exist_ok=True)
+    kernel = extract_kernel((gen / "hammer_gemm_generated.cuh").read_text())
+    (out / "hammer_gemm_ablation_kernels.cuh").write_text(build_header(kernel))
+    exe = out / "gemm_ablation"
+    cmd = [a.nvcc, "-std=c++17", "-O3", "-arch=" + a.arch, "-Xptxas", "-v", "-I" + str(code), "-I" + str(gen), "-I" + str(out), str(code / "119_gemm_ablation.cu"), "-o", str(exe)]
+    c = subprocess.run(cmd, capture_output=True, text=True)
+    (out / "ablation-compile.log").write_text(c.stdout + c.stderr)
+    if c.returncode:
+        print(c.stderr[-1500:]); return 2
+    res = ptxas_resources(c.stderr)
+    counts = sass_counts(exe, a.cuobjdump)
+    def find(d, name):
+        for k, v in d.items():
+            if "abl_" + name in k and "launch" not in k: return v
+        return None
+    table, ok = {}, True
+    for name, _, may_differ in VARIANTS:
+        r, s = find(res, name), find(counts, name)
+        if r is None or s is None:
+            print("no ptxas/SASS data for abl_%s (names changed?)" % name); return 2
+        table[name] = (r, s)
+    fr, fs = table["full"]
+    print("Instruction and resource gate (tracked non-target counts and resources must match before interpreting timings):\n")
+    print("%-10s %5s %6s %6s | %s" % ("variant", "regs", "stack", "spill", "  ".join("%-7s" % x for x in CLASSES + ["LDS.128"])))
+    for name, _, may_differ in VARIANTS:
+        r, s = table[name]
+        print("%-10s %5d %6d %6d | %s" % (name, r["regs"], r.get("stack", 0), r.get("spill_st", 0) + r.get("spill_ld", 0), "  ".join("%-7d" % s[x] for x in CLASSES + ["LDS.128"])))
+        if name == "full":
+            continue
+        bad = [x for x in CLASSES + ["LDS.128"] if s[x] != fs[x] and x not in may_differ]
+        if any(key not in r or key not in fr or r[key] != fr[key] for key in ("regs", "stack", "spill_st", "spill_ld")): bad.append("registers/stack/spill bytes")
+        if not any(s[x] != fs[x] for x in may_differ) and may_differ: bad.append("the intended class did not change")
+        if bad:
+            ok = False
+            print("  GATE FAILED for %s: %s differ from the full kernel; its timing must not be interpreted" % (name, ", ".join(bad)))
+    print("\ngate: %s" % ("PASS" if ok else "FAIL"))
+    (out / "ablation-gate.json").write_text(json.dumps({"gate": ok, "arch": a.arch, "variants": {n: {"ptxas": table[n][0], "sass": {k: table[n][1][k] for k in CLASSES + ["LDS.128"]}} for n in table}}, indent=1))
+    if a.compile_only:
+        return 0 if ok else 1
+    if not ok:
+        print("Timing skipped: the compiled ablation gate failed. No causal timing claim is valid.")
+        return 1
+    log = None
+    if a.clock_log and shutil.which("nvidia-smi"):
+        log = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,clocks.sm,clocks.max.sm,power.draw,temperature.gpu", "--format=csv", "-lms", "200", "-f", str(out / "clocks.csv")])
+    r = subprocess.run([str(exe), "--sizes", a.sizes, "--reps", a.reps, "--json", str(out / "ablation_results.json")], capture_output=True, text=True)
+    if log: log.terminate()
+    (out / "ablation-run.log").write_text(r.stdout + r.stderr)
+    print(r.stdout + r.stderr)
+    return r.returncode if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+<!-- listing:119_gemm_ablation.py:end -->
+
+<!-- listing:119_gemm_ablation.cu:begin -->
+```cuda
+// Chapter 41.10 (post-hoc 2): a no-counter attribution of SGEMM v2's time. 119_gemm_ablation.cu
+//
+// Nsight Compute counters were not available on the benchmark host (ERR_NVGPUCTRPERM), so this program times ABLATED COPIES of the real
+// generated kernel instead. 119_gemm_ablation.py derives the copies from hammer_gemm_generated.cuh by exact text substitution (each must match
+// exactly once) and writes them to hammer_gemm_ablation_kernels.cuh. The copies compute WRONG RESULTS BY DESIGN. Nothing printed here is a
+// benchmark row, a claim, or evidence about correctness; it is a diagnostic about where the time of ONE kernel goes.
+//
+//   abl_full        the production kernel, renamed. Checked here, bit for bit, against the production launch on a small problem.
+//   abl_fma8        one FFMA in eight (the guard ((i + j) & 7) == kk keeps every operand load and every accumulator in use)
+//   abl_gload_l1    the global prefetch loads stay in the loop with the same registers, but always re-read the first two K tiles (L1/L2 hits)
+//
+// Timing: variants are interleaved (A B C A B C ...) so a clock or thermal drift hits all of them alike; L2 is flushed by reading a buffer twice its
+// size before every launch, as in 113_bench_gemm.cu.
+//
+// Build: nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated -Iablation 119_gemm_ablation.cu -o gemm_ablation     (the .py script does this)
+// Run:   ./gemm_ablation [--sizes 2048,4096] [--reps 30] [--warmup 3] [--json out.json]
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <cuda_runtime.h>
+#include "hammer_gemm_generated.cuh"            // the production kernels (used only to check abl_full against hammer_gemm_v2_t128x128_launch)
+#include "hammer_gemm_ablation_kernels.cuh"     // generated: abl_* kernels, abl_launch_*() wrappers and the abl_variants[] table
+
+#define CK(call) do { cudaError_t _e = (call); if (_e != cudaSuccess) { std::fprintf(stderr, "CUDA error %s at %s:%d: %s\n", #call, __FILE__, __LINE__, cudaGetErrorString(_e)); std::exit(3); } } while (0)
+
+__global__ void flush_read_kernel(const float4* p, long long n4, float* sink) {
+    float acc = 0.0f;
+    for (long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x; i < n4; i += static_cast<long long>(gridDim.x) * blockDim.x) { float4 v = p[i]; acc += v.x + v.y + v.z + v.w; }
+    if (acc == 123456.0f) *sink = acc;   // keeps the loads alive
+}
+__global__ void spin_kernel(unsigned long long ns) {
+    unsigned long long t0, t;
+    asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t0));
+    do { asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t)); } while (t - t0 < ns);
+}
+
+static void fill(std::vector<float>& v, unsigned seed) {
+    unsigned s = seed;
+    for (float& x : v) { s = s * 1664525u + 1013904223u; x = (static_cast<int>(s >> 9) % 2001 - 1000) / 1000.0f; }
+}
+
+int main(int argc, char** argv) {
+    std::vector<int> sizes = {2048, 4096};
+    int reps = 30, warm = 3; std::string jsonPath;
+    for (int i = 1; i < argc; ++i) {
+        std::string a = argv[i];
+        auto next = [&]() -> std::string { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", a.c_str()); std::exit(2); } return argv[++i]; };
+        if (a == "--sizes") { sizes.clear(); std::string v = next(), tok; size_t p = 0; while (p <= v.size()) { size_t q = v.find(',', p); if (q == std::string::npos) q = v.size(); sizes.push_back(std::stoi(v.substr(p, q - p))); p = q + 1; } }
+        else if (a == "--reps") reps = std::stoi(next());
+        else if (a == "--warmup") warm = std::stoi(next());
+        else if (a == "--json") jsonPath = next();
+        else { std::fprintf(stderr, "unknown argument %s\n", a.c_str()); return 2; }
+    }
+    if (reps < 1 || warm < 0 || sizes.empty()) { std::fprintf(stderr, "positive repetitions and sizes, nonnegative warmup required\n"); return 2; }
+    for (int sz : sizes) if (sz < 256 || sz % 128 != 0) { std::fprintf(stderr, "sizes must be multiples of 128 and at least 256 (the L1-reuse variant needs K >= 16)\n"); return 2; }
+    cudaDeviceProp prop; CK(cudaGetDeviceProperties(&prop, 0));
+    std::printf("device: %s  cc %d.%d  SMs %d\n", prop.name, prop.major, prop.minor, prop.multiProcessorCount);
+    std::printf("DIAGNOSTIC ONLY: ablated kernels compute wrong results by design; these timings are not benchmark rows.\n\n");
+
+    // 1. the renamed copy must be the production kernel: compare outputs bit for bit on a small problem
+    {
+        const int S = 512; const size_t e = static_cast<size_t>(S) * S;
+        std::vector<float> hA(e), hB(e), hbias(S); fill(hA, 1); fill(hB, 2); fill(hbias, 3);
+        float *dA, *dB, *dbias, *dC1, *dC2;
+        CK(cudaMalloc(&dA, e * 4)); CK(cudaMalloc(&dB, e * 4)); CK(cudaMalloc(&dbias, S * 4)); CK(cudaMalloc(&dC1, e * 4)); CK(cudaMalloc(&dC2, e * 4));
+        CK(cudaMemcpy(dA, hA.data(), e * 4, cudaMemcpyHostToDevice)); CK(cudaMemcpy(dB, hB.data(), e * 4, cudaMemcpyHostToDevice)); CK(cudaMemcpy(dbias, hbias.data(), S * 4, cudaMemcpyHostToDevice));
+        CK(cudaMemset(dC1, 0xFF, e * 4)); CK(cudaMemset(dC2, 0xFF, e * 4));
+        hammer_gemm_v2_t128x128_launch(dA, dB, dbias, dC1, S, S, S, nullptr);
+        abl_variants[0].launch(dA, dB, dbias, dC2, S, S, S, nullptr);
+        CK(cudaDeviceSynchronize());
+        std::vector<float> c1(e), c2(e);
+        CK(cudaMemcpy(c1.data(), dC1, e * 4, cudaMemcpyDeviceToHost)); CK(cudaMemcpy(c2.data(), dC2, e * 4, cudaMemcpyDeviceToHost));
+        const bool finite = std::all_of(c1.begin(), c1.end(), [](float v){ return std::isfinite(v); }) && std::all_of(c2.begin(), c2.end(), [](float v){ return std::isfinite(v); });
+        const bool same = finite && std::memcmp(c1.data(), c2.data(), e * 4) == 0 && hammer_gemm_v2_last_path == 1 && std::string(abl_variants[0].name) == "full";
+        std::printf("abl_full is bit-identical to the production hammer_gemm_v2_t128x128 launch (512^3, 128-bit path): %s\n\n", same ? "yes" : "NO");
+        cudaFree(dA); cudaFree(dB); cudaFree(dbias); cudaFree(dC1); cudaFree(dC2);
+        if (!same) return 1;
+    }
+
+    size_t flushBytes = std::max<size_t>(static_cast<size_t>(prop.l2CacheSize) * 2, 64u << 20);
+    float *flushBuf, *flushSink; CK(cudaMalloc(&flushBuf, flushBytes)); CK(cudaMalloc(&flushSink, 4)); CK(cudaMemset(flushBuf, 0, flushBytes));
+    const int flushGrid = prop.multiProcessorCount * 8;
+    cudaEvent_t e0, e1; CK(cudaEventCreate(&e0)); CK(cudaEventCreate(&e1));
+    std::ofstream js; if (!jsonPath.empty()) js.open(jsonPath);
+    if (js) js << "{\n  \"schema\": 1, \"diagnostic_only\": true, \"device\": \"" << prop.name << "\", \"reps\": " << reps << ",\n  \"results\": [\n";
+    bool firstRow = true;
+    for (int sz : sizes) {
+        const size_t e = static_cast<size_t>(sz) * sz;
+        std::vector<float> hA(e), hB(e), hbias(sz); fill(hA, 11); fill(hB, 12); fill(hbias, 13);
+        float *dA, *dB, *dbias, *dC;
+        CK(cudaMalloc(&dA, e * 4)); CK(cudaMalloc(&dB, e * 4)); CK(cudaMalloc(&dbias, sz * 4)); CK(cudaMalloc(&dC, e * 4));
+        CK(cudaMemcpy(dA, hA.data(), e * 4, cudaMemcpyHostToDevice)); CK(cudaMemcpy(dB, hB.data(), e * 4, cudaMemcpyHostToDevice)); CK(cudaMemcpy(dbias, hbias.data(), sz * 4, cudaMemcpyHostToDevice));
+        const int nv = abl_num_variants;
+        std::vector<std::vector<float>> ms(nv);
+        for (int r = -warm; r < reps; ++r) {
+            for (int v = 0; v < nv; ++v) {     // interleaved: every repetition times every variant once
+                flush_read_kernel<<<flushGrid, 256>>>(reinterpret_cast<const float4*>(flushBuf), static_cast<long long>(flushBytes / 16), flushSink);
+                spin_kernel<<<1, 1>>>(300000ull);
+                CK(cudaEventRecord(e0, nullptr));
+                abl_variants[v].launch(dA, dB, dbias, dC, sz, sz, sz, nullptr);
+                CK(cudaEventRecord(e1, nullptr)); CK(cudaEventSynchronize(e1));
+                CK(cudaGetLastError());
+                float t = 0; CK(cudaEventElapsedTime(&t, e0, e1));
+                if (r >= 0) ms[v].push_back(t);
+            }
+        }
+        std::printf("n = %d  (median of %d interleaved repetitions; wrong results by design except the first row)\n", sz, reps);
+        std::printf("%-14s %10s %14s\n", "variant", "median ms", "time vs full");
+        double full = 0;
+        for (int v = 0; v < nv; ++v) {
+            std::sort(ms[v].begin(), ms[v].end());
+            double med = ms[v][ms[v].size() / 2]; if (v == 0) full = med;
+            std::printf("%-14s %10.4f %13.3fx\n", abl_variants[v].name, med, med / full);
+            if (js) { js << (firstRow ? "" : ",\n") << "    {\"n\": " << sz << ", \"variant\": \"" << abl_variants[v].name << "\", \"median_ms\": " << med << ", \"p10_ms\": " << ms[v][ms[v].size() / 10] << ", \"p90_ms\": " << ms[v][(ms[v].size() * 9) / 10] << "}"; firstRow = false; }
+        }
+        std::printf("\n");
+        cudaFree(dA); cudaFree(dB); cudaFree(dbias); cudaFree(dC);
+    }
+    if (js) js << "\n  ]\n}\n";
+    return 0;
+}
+```
+<!-- listing:119_gemm_ablation.cu:end -->
+
 ## Exercises
 
 1. Apply the cost rule by hand to a cone with two full-size inputs that has three uses. Predict the decision, then add it to the held-out cases in `rematSelfChecks` (Chapter 36's listing of `110_hammer_bench_codegen.cc`) to confirm it.
@@ -243,3 +621,43 @@ Post-hoc kernel (Chapter 41, written after the first H100 results; descriptive, 
 3. The pass hands the original to the first use and clones to the rest. Remove that rule and describe the failure the generator's "no consumer" check reports.
 4. The vector GEMM kernel is selected for `K % 4 == 0 && N % 4 == 0`. Give a shape where the 128-bit path is selected although `M` is ragged, and a shape where the original kernel is used, and say what each guard in the new kernel protects.
 5. Design the mutation that would show the A tile's padding is necessary for speed but not for correctness, and explain why the shim cannot catch it.
+6. The reverse-order loop starts at the last element, so a thread whose `j` is at its largest visits element zero last. Explain why that does not change the result of the output pass but would change the result of the sum pass if it were also reversed, and what the collector would show.
+7. `fma8` keeps one FFMA in eight but leaves every operand load in place. Construct a kernel where the copy would change which instruction the compiler can delete, and say how the gate would catch it.
+
+
+## 41.11 What the Follow-Up Diagnostics Established
+
+**System and date.** November 29, 2026, US Eastern and UTC; one H100 80GB HBM3, 132 SMs, driver 595.112.07, CUDA compiler 12.8.93, PyTorch 2.8.0+cu128, Triton 3.4.0, cuTile 1.8.1 and CUTLASS v4.3.2. The [saved evidence](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc2) contains exact sources, generated headers, environment details, raw JSON, outputs and checksums. The pod was stopped after all 182 captured files were downloaded and checksum-verified.
+
+**Correctness before speed.** The fresh CPU shim passed 138 plan runs, and the mutation suite caught all 41 deliberate faults. On the GPU, an additional output-pass probe compared the forward and reverse twins with the same small scalar, keeping the elementwise term visible. It checked finite outputs against a float64 reference, bitwise equality within each twin pair and NaN guards around storage, including aligned/ragged sizes, three grid shapes and two consecutive executions. Its captured output was:
+
+```text
+========= COMPUTE-SANITIZER
+Reverse-output probe: 96 comparisons, 0 failures; finite outputs, float64 reference, bitwise twins, NaN guards.
+========= ERROR SUMMARY: 0 errors
+```
+
+A separate memcheck run of the diamond harness also reported zero errors. Instrumented timings are excluded from benchmark comparisons.
+
+**The CUDA 12.8 ablation gate failed.** The original offline CUDA 12.0 gate remains archived. The actual H100 toolchain produced the following resource and instruction report (display trims trailing line whitespace; the raw log is unchanged):
+
+```text
+Instruction and resource gate (tracked non-target counts and resources must match before interpreting timings):
+
+variant     regs  stack  spill | FFMA     LDS      LDG      STS      BAR      STL      LDL      LDS.128
+full         128     24     48 | 512      32       20       10       2        5        5        32
+fma8         128      8     16 | 64       32       20       10       2        2        2        32
+  GATE FAILED for fma8: STL, LDL, registers/stack/spill bytes differ from the full kernel; its timing must not be interpreted
+gload_l1     128      0      0 | 512      32       20       10       2        0        0        32
+  GATE FAILED for gload_l1: STL, LDL, registers/stack/spill bytes differ from the full kernel; its timing must not be interpreted
+
+gate: FAIL
+```
+
+Both modified copies keep 128 registers but change stack size, spill bytes and local-memory instructions. Their timings were therefore skipped. The expected FFMA diagnosis remains unconfirmed; no causal attribution or proposed speedup follows from this failed gate. The gate now preserves all parsed stack/spill fields, fails on a failed SASS dump and stops before timing when resources do not match. Regression tests exercise these failure paths.
+
+**Where the spill sits.** The production SASS has a backward K-loop branch from `0x30d0` to `0x0a80`. Reloads at `0x2f60`, `0x2f70` and `0x2f80` are inside its conditional prefetch path; two further reloads are after the loop, and the spill stores precede it. The spill is therefore not entirely outside the loop. Static location does not measure the number of executed loads, cache hits or stall cost, and does not prove that spills explain the remaining library gap.
+
+**Which library kernels actually ran.** A separate Nsight Systems CUDA trace used the same cuBLASLt FP32 call and heuristic selection, with all other systems filtered out in an archived diagnostic copy. At size 2048 it selected `cutlass_80_simt_sgemm_256x128_8x4_nn_align1`, launched with grid `(128,1,1)`, block `(256,1,1)` and 202 registers per thread. This is an internal cuBLASLt kernel whose name includes CUTLASS; it is distinct from the harness's external CUTLASS comparison row. At 4096 it selected `sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize256x128x8_stage3_warpsize4x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas`, with grid `(16,32,1)`, block `(256,1,1)` and 254 registers per thread. The call uses `CUBLAS_COMPUTE_32F`, not the separately benchmarked TF32 compute type. A filtered library SASS dump was also captured for the latter kernel. Trace timings are diagnostic, not replacements for unprofiled benchmark timings. The raw Nsight report and SQLite export captured a RunPod credential in process metadata and are retained privately; the safe CSV export, library SASS, source and benchmark logs are published unchanged.
+
+**Drift and limits.** Thirty unchanged decisive-size CUDA rows matched the previous execution. Their median time ratio to the previous first final run is about 1.002–1.003 across the new runs; individual ratios span roughly 0.998–1.023. This supports overall repeatability, not a sub-percent speedup claim. Periodic telemetry begins partway through run 1 and continues through the timing diagnostics; it is not per-kernel clock attribution. No hardware-counter measurements were collected in this follow-up. The size sweep and failed ablations remain separate from the claim datasets, and all original logs remain preserved.

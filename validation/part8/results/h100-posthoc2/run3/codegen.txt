@@ -1,0 +1,63 @@
+=== Chapter 36: generating Part 8 benchmark plans ===
+
+rematerialization held-out checks: all passed
+  ok   k=2, F=2: t=a*c+a feeds sum and y: cones=1 (expected 1), worst difference 0.000000
+  ok   k=3, F=2: three uses of a two-input cone must be refused: cones=0 (expected 0), worst difference 0.000000
+  ok   self-use: y = t*t: cones=1 (expected 1), worst difference 0.000000
+  ok   clone-name collision: a live original already owns t_r1: cones=1 (expected 1), worst difference 0.000000
+  ok   the cone IS the output: nothing to clone: cones=0 (expected 0), worst difference 0.000000
+  ok   cone feeding two Sums: cones=1 (expected 1), worst difference 0.000000
+  ok   nested: a shared cone inside a second reduction: cones=1 (expected 1), worst difference 0.000000
+
+[diamond] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=10 fused nodes=5 worst relative difference=0.000000)
+[diamond] rematerialization: 1 cone(s), 5 clone(s)
+  candidate t5: uses=2 cone ops=5 full-size inputs F=1 remat traffic 2 vs materialize 4 -> REMAT
+[diamond] reverse-order plan differs from the remat plan only in its 2 loop headers: yes
+[chain8] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=11 fused nodes=4 worst relative difference=0.000000)
+[chain8] rematerialization: 0 cone(s), 0 clone(s)
+[chain8] rematerialization is a no-op here; plan identical to fused_v2: yes
+[sumchain] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=3 worst relative difference=0.000000)
+[sumchain] rematerialization: 0 cone(s), 0 clone(s)
+[sumchain] rematerialization is a no-op here; plan identical to fused_v2: yes
+[meancenter] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=5 worst relative difference=0.000000)
+[meancenter] rematerialization: 0 cone(s), 0 clone(s)
+[meancenter] rematerialization is a no-op here; plan identical to fused_v2: yes
+
+plan                                kernels  N-fixed floats/elem
+diamond_unfused_v2                        8        0       15.0
+diamond_fused_v2                          3        0        5.0
+diamond_fused_v2_remat                    2        0        3.0
+diamond_fused_v2_remat_rev                2        0        3.0
+diamond_fused_v1_n256                     3      256        5.0
+diamond_fused_v1_n259                     3      259        5.0
+diamond_fused_v1_n65536                   3    65536        5.0
+diamond_fused_v1_n1048576                 3  1048576        5.0
+diamond_fused_v1_n16777216                3 16777216        5.0
+diamond_fused_v1_n67108864                3 67108864        5.0
+chain8_unfused_v2                         8        0       19.0
+chain8_fused_v2                           1        0        3.0
+chain8_fused_v1_n256                      1      256        3.0
+chain8_fused_v1_n259                      1      259        3.0
+chain8_fused_v1_n65536                    1    65536        3.0
+chain8_fused_v1_n1048576                  1  1048576        3.0
+chain8_fused_v1_n16777216                 1 16777216        3.0
+chain8_fused_v1_n67108864                 1 67108864        3.0
+sumchain_unfused_v2                       5        0       12.0
+sumchain_fused_v2                         1        0        2.0
+sumchain_fused_v1_n256                    1      256        2.0
+sumchain_fused_v1_n259                    1      259        2.0
+sumchain_fused_v1_n65536                  1    65536        2.0
+sumchain_fused_v1_n1048576                1  1048576        2.0
+sumchain_fused_v1_n16777216               1 16777216        2.0
+sumchain_fused_v1_n67108864               1 67108864        2.0
+meancenter_unfused_v2                     4        0        3.0
+meancenter_fused_v2                       2        0        3.0
+meancenter_fused_v1_n256                  2      256        3.0
+meancenter_fused_v1_n259                  2      259        3.0
+meancenter_fused_v1_n65536                2    65536        3.0
+meancenter_fused_v1_n1048576              2  1048576        3.0
+meancenter_fused_v1_n16777216             2 16777216        3.0
+meancenter_fused_v1_n67108864             2 67108864        3.0
+
+wrote 34 plans to generated/
+generation complete

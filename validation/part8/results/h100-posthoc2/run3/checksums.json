@@ -1,0 +1,5 @@
+{
+  "results_cuda.json": "dc71716ea2d8852261064c2f049783c0442df0236e8b6fade11e68b64a5a1aaf",
+  "results_python.json": "32f312343f070ce0fb77c1bc01d1830a7bdad72baa2fec7cabeaaec2068389dd",
+  "results_gemm.json": "519e003833577481853f850aebebb48652d41c5996cb38e65065e3aac05904aa"
+}

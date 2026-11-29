@@ -1,0 +1,3 @@
+========= COMPUTE-SANITIZER
+Reverse-output probe: 96 comparisons, 0 failures; finite outputs, float64 reference, bitwise twins, NaN guards.
+========= ERROR SUMMARY: 0 errors

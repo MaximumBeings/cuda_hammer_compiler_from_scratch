@@ -1,0 +1,10 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132
+ 2048  cublaslt_fp32(fused)       fp32 ok    median    0.3472 ms    49476.6 GFLOP/s
+ 4096  cublaslt_fp32(fused)       fp32 ok    median    2.6595 ms    51678.1 GFLOP/s
+
+2 systems timed, 0 failed; wrote /workspace/hammer/diagnostics/cublaslt-profile.json
+Collecting data...
+Generating '/tmp/nsys-report-c589.qdstrm'
+[1/1] [0%                          ] cublaslt.nsys-rep[1/1] [0%                          ] cublaslt.nsys-rep[1/1] [===========51%              ] cublaslt.nsys-rep[1/1] [===========52%              ] cublaslt.nsys-rep[1/1] [========================100%] cublaslt.nsys-rep[1/1] [========================100%] cublaslt.nsys-rep
+Generated:
+	/workspace/hammer/diagnostics/cublaslt.nsys-rep

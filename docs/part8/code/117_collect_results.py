@@ -26,15 +26,17 @@ DISPLAY = {
     "unfused_v2": "CUDA Hammer, no fusion, v2 backend",
     "fused_v1": "CUDA Hammer, fusion + Chapter 18 backend",
     "fused_v2_remat": "CUDA Hammer, rematerialization + fusion + v2 backend (post-hoc)",
+    "fused_v2_remat_rev": "CUDA Hammer, rematerialization, output pass in reverse order (post-hoc 2)",
     "hand_unfused": "hand CUDA, one kernel per op",
     "hand_fused": "hand CUDA, best fused",
+    "hand_fused_rev": "hand CUDA, best fused, output pass in reverse order (post-hoc 2)",
     "torch_eager": "PyTorch eager",
     "torch_compile": "torch.compile",
     "triton": "Triton (best of its configs)",
     "cutile": "cuTile",
 }
 HAMMER = "fused_v2"
-HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1", "fused_v2_remat")   # Hammer's own rows: ablations, not competitors
+HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1", "fused_v2_remat", "fused_v2_remat_rev", "hand_fused_rev")   # Hammer's own rows and post-hoc variants: ablations, never competitors in C1-C7
 DECISIVE_N = 1 << 26                  # claims C1-C6 are decided here; 2^24 <= n < 2^26 is informational
 PARITY = 1.10
 WORKLOADS = ["chain8", "sumchain", "meancenter", "diamond"]
@@ -235,6 +237,88 @@ def posthoc_table(rows, best, sizes, out):
     out.append("")
 
 
+def posthoc2_table(rows, best, sizes, out):
+    """C9 (POST-HOC 2, registered after the post-hoc H100 run and before this one): walking the output pass of a two-pass plan
+    in reverse order lets its first loads hit in L2 (the last slice of the input is what the first pass read last).
+    C9 holds iff, at every decisive size (n >= 2^26),
+      (a) diamond remat_rev is faster than diamond remat with non-overlapping p10-p90 ranges, AND
+      (b) the saving is the signature of a cache effect: the ABSOLUTE saving dt = t(remat) - t(remat_rev) at 2^26 stays within
+          [0.67, 1.5]x of the saving at 2^24 (an L2 hit saves a fixed number of bytes, because L2 has a fixed size, so the
+          saving in milliseconds should not grow with n; a saving that scales with n would point at something else).
+    The hand-CUDA twin gets the same change and its saving is reported as the control; the ratio against hand_fused_rev is shown
+    for information, and so is the comparison with the ORIGINAL hand_fused (not like for like)."""
+    fail_note = {(r["workload"], r["n"], r["system"]): (r["note"] or "did not run") for r in rows if not r["correct"]}
+    out.append("### C9 (post-hoc 2, registered after the post-hoc H100 run): a reverse-order output pass\n")
+    out.append("Diamond only. The only change is the order in which the output kernels visit elements; every element is computed from the same inputs by the same arithmetic. The hand-CUDA twin gets the same change, so the like-for-like rows compare the same trick. C1-C8 above are unchanged. A saving that is consistent with an L2 effect is an inference from timings, not a measurement of the cache.\n")
+    out.append("| n | decisive | comparison | remat_rev ms | comparison ms | ratio | role | verdict |")
+    out.append("|---:|:-:|---|---:|---:|---:|---|---|")
+    verdicts = []
+    spec = [("fused_v2_remat", "remat_rev vs remat (does the order help Hammer?)", "decides (a)"),
+            ("hand_fused_rev", "remat_rev vs hand_fused_rev (same trick in hand CUDA)", "information"),
+            ("hand_fused", "remat_rev vs the ORIGINAL hand_fused (not like for like)", "information")]
+    for n in [x for x in sizes if x >= (1 << 24)]:
+        h = best.get(("diamond", n, "fused_v2_remat_rev"))
+        decisive = n >= DECISIVE_N
+        for other, label, role in spec:
+            o = best.get(("diamond", n, other))
+            if h is None:
+                failure = fail_note.get(("diamond", n, "fused_v2_remat_rev"))
+                v = ("FAIL (reverse-order output incorrect: %s)" % failure) if failure is not None else "UNDECIDED (no measured remat_rev row: not run)"
+                ratio = None
+            elif o is None:
+                v = "UNDECIDED (no correct %s row: %s)" % (DISPLAY.get(other, other), fail_note.get(("diamond", n, other), "not run"))
+                ratio = None
+            else:
+                ratio = h["median_ms"] / o["median_ms"]
+                if other == "fused_v2_remat":
+                    separated = (h["p90"] is not None and o["p10"] is not None and h["p90"] < o["p10"])
+                    v = "PASS" if (ratio < 1.0 and separated) else ("UNDECIDED (faster, ranges overlap)" if ratio < 1.0 else "FAIL")
+                    if 0.985 < ratio < 1.0:
+                        v = "UNDECIDED (positive gain below the registered 1.5% floor)"
+                else:
+                    v = "information only"
+            if decisive and role.startswith("decides"):
+                verdicts.append("UNDECIDED" if v.startswith("UNDECIDED") else v.split(" ")[0])
+            out.append("| %d | %s | %s | %s | %s | %s | %s | %s |" % (
+                n, "yes" if decisive else "no", label, fmt(h["median_ms"], 4) if h else "-", fmt(o["median_ms"], 4) if o else "-",
+                ("%.2fx" % ratio) if ratio is not None else "-", role, v))
+    # (b) the constant-saving test, and the hand-CUDA control, from absolute savings in ms
+    out.append("\n| quantity | n = 2^24 | n = 2^26 | 2^26 / 2^24 | verdict |\n|---|---:|---:|---:|---|")
+    def saving(system_fwd, system_rev, n):
+        f, r = best.get(("diamond", n, system_fwd)), best.get(("diamond", n, system_rev))
+        return None if (f is None or r is None) else f["median_ms"] - r["median_ms"]
+    n_lo, n_hi = 1 << 24, DECISIVE_N
+    sv = {}
+    for label, fwd, rev in (("Hammer: t(remat) - t(remat_rev), ms", "fused_v2_remat", "fused_v2_remat_rev"),
+                            ("control, hand CUDA: t(hand_fused) - t(hand_fused_rev), ms", "hand_fused", "hand_fused_rev")):
+        lo, hi = saving(fwd, rev, n_lo), saving(fwd, rev, n_hi)
+        sv[fwd] = (lo, hi)
+        if lo is None or hi is None:
+            ratio_s, v = "-", "UNDECIDED (a row is missing)"
+        elif 0 < hi < 0.015 * best[("diamond", n_hi, fwd)]["median_ms"]:
+            ratio_s, v = "-", "UNDECIDED (decisive gain below the registered 1.5% floor)"
+        elif lo <= 0 or hi <= 0:
+            ratio_s, v = "-", "no saving at one of the sizes"
+        else:
+            r = hi / lo
+            ratio_s = "%.2fx" % r
+            v = "constant saving (within 0.67-1.5x)" if 0.67 <= r <= 1.5 else "saving changes with n"
+        out.append("| %s | %s | %s | %s | %s |" % (label, fmt(lo, 4), fmt(hi, 4), ratio_s, v))
+        if fwd == "fused_v2_remat":
+            verdicts.append("UNDECIDED" if v.startswith("UNDECIDED") else ("PASS" if v.startswith("constant") else "FAIL"))
+    if not any(n >= DECISIVE_N for n in sizes) or not verdicts:
+        overall = "UNDECIDED (no decisive-size rows)"
+    elif "FAIL" in verdicts:
+        overall = "FAIL (%d of %d required checks failed)" % (verdicts.count("FAIL"), len(verdicts))
+    elif "UNDECIDED" in verdicts:
+        overall = "UNDECIDED (%d of %d required checks undecided)" % (verdicts.count("UNDECIDED"), len(verdicts))
+    else:
+        overall = "PASS (%d of %d required checks)" % (len(verdicts), len(verdicts))
+    out.append("\n| claim | statement | overall (decisive rows only) |\n|---|---|---|")
+    out.append("| C9 (post-hoc 2) | a reverse-order output pass makes diamond remat faster, by a saving that does not grow with n | %s |" % overall)
+    out.append("")
+
+
 def cuda_tables(cuda, py, out):
     rows = normalize(cuda, py)
     best = best_of_family(rows)
@@ -288,6 +372,8 @@ def cuda_tables(cuda, py, out):
     # An incorrect remat plan still has to decide C8 as FAIL; filtering through best would hide it entirely.
     if any(r["system"] == "fused_v2_remat" for r in rows):
         posthoc_table(rows, best, sizes, out)
+    if any(r["system"] == "fused_v2_remat_rev" for r in rows):
+        posthoc2_table(rows, best, sizes, out)
     fails = [r for r in rows if not r["correct"]]
     out.append("### Systems that failed correctness or did not run\n")
     if not fails:
@@ -420,6 +506,38 @@ def self_test():
         missing_text = "\n".join(out_missing)
         assert "| C8 (post-hoc) |" in missing_text
         assert "UNDECIDED (1 of 4 required rows undecided)" in missing_text.split("| C8 (post-hoc) |")[-1], missing_text
+
+    # ---- C9 (post-hoc 2): synthetic rows at two sizes ----
+    def c9rows(n, fwd, rev, hfwd, hrev, spread=0.003):
+        def r(plan, mode, ms):
+            return {"plan": plan, "workload": "diamond", "mode": mode, "n": n, "kernels": 2, "correct": True, "median_ms": ms,
+                    "p10_ms": ms * (1 - spread), "p90_ms": ms * (1 + spread), "useful_gbps": 100.0}
+        return [r("diamond_fused_v2_remat", "fused_v2_remat", fwd), r("diamond_fused_v2_remat_rev", "fused_v2_remat_rev", rev),
+                r("diamond_hand_fused_w1", "hand_fused", hfwd), r("diamond_hand_fused_rev_w1", "hand_fused_rev", hrev)]
+    def c9text(res):
+        c = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {}, "results": res}
+        o = []
+        cuda_tables(c, None, o)
+        return "\n".join(o)
+    # constant absolute saving (0.01 ms at both sizes): PASS
+    ok9 = c9text(c9rows(1 << 24, 0.0700, 0.0600, 0.0690, 0.0590) + c9rows(1 << 26, 0.2800, 0.2700, 0.2750, 0.2650))
+    assert "| C9 (post-hoc 2) |" in ok9 and "PASS (2 of 2 required checks)" in ok9.split("| C9 (post-hoc 2) |")[-1], ok9
+    # a saving that grows 4x with n is not the signature of a cache effect: FAIL (b), even though (a) passes
+    bad9 = c9text(c9rows(1 << 24, 0.0700, 0.0690, 0.0690, 0.0680) + c9rows(1 << 26, 0.2800, 0.2600, 0.2750, 0.2650))
+    assert "FAIL (1 of 2 required checks failed)" in bad9.split("| C9 (post-hoc 2) |")[-1], bad9
+    # no saving at all, or inside the noise, must never pass
+    none9 = c9text(c9rows(1 << 24, 0.0700, 0.0700, 0.0690, 0.0690) + c9rows(1 << 26, 0.2800, 0.2800, 0.2750, 0.2750))
+    assert "PASS" not in none9.split("| C9 (post-hoc 2) |")[-1], none9
+    noisy9 = c9text(c9rows(1 << 24, 0.0700, 0.0690, 0.0690, 0.0680, spread=0.05) + c9rows(1 << 26, 0.2800, 0.2790, 0.2750, 0.2740, spread=0.05))
+    assert "PASS" not in noisy9.split("| C9 (post-hoc 2) |")[-1] and "UNDECIDED" in noisy9.split("| C9 (post-hoc 2) |")[-1], noisy9
+    tiny9 = c9text(c9rows(1 << 24, 0.0700, 0.0672, 0.0690, 0.0662, spread=0.0001) + c9rows(1 << 26, 0.2800, 0.2772, 0.2750, 0.2722, spread=0.0001))
+    assert "UNDECIDED" in tiny9.split("| C9 (post-hoc 2) |")[-1], tiny9
+    # a missing hand twin must not decide anything about Hammer's own claim, and a missing 2^24 row leaves (b) undecided
+    nolo9 = c9text(c9rows(1 << 26, 0.2800, 0.2700, 0.2750, 0.2650))
+    assert "UNDECIDED" in nolo9.split("| C9 (post-hoc 2) |")[-1], nolo9
+    # a reverse-order variant is never ranked as an external competitor
+    assert "fastest external system (CUDA Hammer, rematerialization, output pass in reverse" not in ok9
+    assert "fastest external system (hand CUDA, best fused, output pass in reverse" not in ok9
 
     assert "FAIL (Hammer output incorrect: synthetic hammer wrong)" in text, "a wrong Hammer row must FAIL the claim"
     assert "UNDECIDED (faster, but the p10-p90 ranges overlap" in text, "a faster claim inside the noise must not pass"

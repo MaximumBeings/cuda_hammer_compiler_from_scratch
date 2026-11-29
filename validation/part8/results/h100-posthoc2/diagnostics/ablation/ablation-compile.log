@@ -1,0 +1,46 @@
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z11spin_kernely' for 'sm_90'
+ptxas info    : Function properties for _Z11spin_kernely
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 8 registers, used 0 barriers
+ptxas info    : Compile time = 2.190 ms
+ptxas info    : Compiling entry function '_Z17flush_read_kernelPK6float4xPf' for 'sm_90'
+ptxas info    : Function properties for _Z17flush_read_kernelPK6float4xPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.758 ms
+ptxas info    : Compiling entry function '_Z12abl_gload_l1PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z12abl_gload_l1PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 16640 bytes smem
+ptxas info    : Compile time = 53.372 ms
+ptxas info    : Compiling entry function '_Z8abl_fma8PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z8abl_fma8PKfS0_S0_Pfiii
+    8 bytes stack frame, 8 bytes spill stores, 8 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 8 bytes cumulative stack size, 16640 bytes smem
+ptxas info    : Compile time = 28.354 ms
+ptxas info    : Compiling entry function '_Z8abl_fullPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z8abl_fullPKfS0_S0_Pfiii
+    24 bytes stack frame, 24 bytes spill stores, 24 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 24 bytes cumulative stack size, 16640 bytes smem
+ptxas info    : Compile time = 54.720 ms
+ptxas info    : Compiling entry function '_Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii
+    24 bytes stack frame, 24 bytes spill stores, 24 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 24 bytes cumulative stack size, 16640 bytes smem
+ptxas info    : Compile time = 55.324 ms
+ptxas info    : Compiling entry function '_Z19hammer_gemm_t128x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z19hammer_gemm_t128x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, used 1 barriers, 6144 bytes smem
+ptxas info    : Compile time = 51.238 ms
+ptxas info    : Compiling entry function '_Z18hammer_gemm_t64x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z18hammer_gemm_t64x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 4096 bytes smem
+ptxas info    : Compile time = 33.017 ms
+ptxas info    : Compiling entry function '_Z20hammer_gemm_t128x128PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z20hammer_gemm_t128x128PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 127 registers, used 1 barriers, 8192 bytes smem
+ptxas info    : Compile time = 46.076 ms

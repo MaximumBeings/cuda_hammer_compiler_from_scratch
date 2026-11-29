@@ -170,6 +170,8 @@
     "docs/part8/code/116_bench_python.py",
     "docs/part8/code/117_collect_results.py",
     "docs/part8/code/118_mutation_suite.py",
+    "docs/part8/code/119_gemm_ablation.cu",
+    "docs/part8/code/119_gemm_ablation.py",
     "docs/part8/code/bench_common.hpp",
     "docs/part8/code/bench_runtime.hpp",
     "docs/part8/code/cuda_shim.hpp",

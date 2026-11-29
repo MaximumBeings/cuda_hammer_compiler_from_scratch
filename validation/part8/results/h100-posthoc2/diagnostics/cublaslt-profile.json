@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "gemm",
+  "device": {"name": "NVIDIA H100 80GB HBM3", "cc": "9.0", "sms": 132, "runtime": 12080, "driver": 13020},
+  "settings": {"reps": 2, "warmup": 1, "l2_flush": true},
+  "results": [
+    {"system": "cublaslt_fp32(fused)", "family": "cublaslt", "precision": "fp32", "m": 2048, "n": 2048, "k": 2048, "correct": true, "worst_rel_error": 9.08207e-06, "tolerance": 0.0001, "median_ms": 0.347232, "min_ms": 0.34704, "p10_ms": 0.34704, "p90_ms": 0.347232, "reps": 2, "gflops": 49476.6},
+    {"system": "cublaslt_fp32(fused)", "family": "cublaslt", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 2.65952, "min_ms": 2.65699, "p10_ms": 2.65699, "p90_ms": 2.65952, "reps": 2, "gflops": 51678.1}
+  ]
+}

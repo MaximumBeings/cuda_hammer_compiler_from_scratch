@@ -1,0 +1,38 @@
+Generating SQLite file /workspace/hammer/diagnostics/cublaslt.sqlite from /workspace/hammer/diagnostics/cublaslt.nsys-rep
+Processing [/workspace/hammer/diagnostics/cublaslt.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+79.5,10624774,4,2656193.5,2655273.5,2653001,2661226,3524.3,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize256x128x8_stage3_warpsize4x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+10.3,1373189,4,343297.3,343153.0,342817,344066,549.2,void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(T1::Params)
+9.0,1203556,4,300889.0,300881.0,300865,300929,30.6,spin_kernel(unsigned long long)
+1.3,167297,4,41824.3,41760.5,41536,42240,324.3,"flush_read_kernel(const float4 *, long long, float *)"
+
+Processing [/workspace/hammer/diagnostics/cublaslt.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/cuda_gpu_trace.py]... 
+Start (ns),Duration (ns),CorrId,GrdX,GrdY,GrdZ,BlkX,BlkY,BlkZ,Reg/Trd,StcSMem (MB),DymSMem (MB),Bytes (MB),Throughput (MB/s),SrcMemKd,DstMemKd,Device,Ctx,GreenCtx,Strm,Name
+683155222,32864,1276,,,,,,,,,,104.858,3190607.053,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+718542707,1457125,1283,,,,,,,,,,16.777,11509.170,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+720088665,1113988,1284,,,,,,,,,,16.777,15049.163,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+721212541,1120,1285,,,,,,,,,,0.008,7314.285,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+727328242,6176,1286,,,,,,,,,,16.777,2716516.483,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+778440839,344066,1378,128,1,1,256,1,1,202,0.000,0.049,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(T1::Params)
+786552868,1168196,1381,,,,,,,,,,16.777,14361.297,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+788679308,343297,1389,128,1,1,256,1,1,202,0.000,0.049,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(T1::Params)
+789324206,42240,1391,1056,1,1,256,1,1,32,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,"flush_read_kernel(const float4 *, long long, float *)"
+789372718,300865,1392,1,1,1,1,1,1,16,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,spin_kernel(unsigned long long)
+789677935,342817,1401,128,1,1,256,1,1,202,0.000,0.049,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(T1::Params)
+790039408,41600,1405,1056,1,1,256,1,1,32,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,"flush_read_kernel(const float4 *, long long, float *)"
+790083281,300897,1406,1,1,1,1,1,1,16,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,spin_kernel(unsigned long long)
+790388242,343009,1415,128,1,1,256,1,1,202,0.000,0.049,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,void cutlass::Kernel2<cutlass_80_simt_sgemm_256x128_8x4_nn_align1>(T1::Params)
+931907751,6394582,1428,,,,,,,,,,67.109,10468.983,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+938411774,5398483,1429,,,,,,,,,,67.109,12415.140,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+943824337,1760,1430,,,,,,,,,,0.016,9309.078,Pageable,Device,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Host-to-Device]
+960409100,20352,1431,,,,,,,,,,67.109,3297394.033,Device,,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memset]
+990784535,2661226,1474,16,32,1,256,1,1,254,0.000,0.068,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize256x128x8_stage3_warpsize4x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+1024159885,4554640,1478,,,,,,,,,,67.109,14696.841,Device,Pageable,NVIDIA H100 80GB HBM3 (0),1,,7,[CUDA memcpy Device-to-Host]
+1031765384,2655434,1481,16,32,1,256,1,1,254,0.000,0.068,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize256x128x8_stage3_warpsize4x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+1034436018,41536,1484,1056,1,1,256,1,1,32,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,"flush_read_kernel(const float4 *, long long, float *)"
+1034478834,300865,1485,1,1,1,1,1,1,16,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,spin_kernel(unsigned long long)
+1034784083,2655113,1489,16,32,1,256,1,1,254,0.000,0.068,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize256x128x8_stage3_warpsize4x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+1037458268,41921,1494,1056,1,1,256,1,1,32,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,"flush_read_kernel(const float4 *, long long, float *)"
+1037501277,300929,1495,1,1,1,1,1,1,16,0.000,0.000,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,spin_kernel(unsigned long long)
+1037806206,2653001,1499,16,32,1,256,1,1,254,0.000,0.068,,,,,NVIDIA H100 80GB HBM3 (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize256x128x8_stage3_warpsize4x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+
