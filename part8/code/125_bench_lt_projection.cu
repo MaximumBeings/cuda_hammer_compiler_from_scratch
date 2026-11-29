@@ -456,7 +456,7 @@ int main(int argc, char** argv) {
     }
 
     // ================= capture and stream safety (A7); runs BEFORE any timing, so a failure here also stops the run =================
-    if (want("capture")) {
+    if (want("capture") || want("latency") || want("host") || want("incumbent")) {
         const Reg& r = regs[1]; hlt::GemmDesc g = descFor(r.M); const size_t ye = static_cast<size_t>(r.M) * N;
         cudaStream_t s1, s2; CK(cudaStreamCreate(&s1)); CK(cudaStreamCreate(&s2));
         // EVERY (key, stream) used inside a capture or concurrently is warmed eagerly first: the dispatcher refuses to create anything under capture
