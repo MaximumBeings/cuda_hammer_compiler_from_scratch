@@ -1,0 +1,54 @@
+From https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch
+   6646e71..b4200c0  main       -> origin/main
+Updating 6646e71..b4200c0
+Fast-forward
+ .../42-one-projection-two-regimes-one-dtype-the-bf16-stage-0-plan.md    | 2 +-
+ docs/part8/code/125_bench_lt_projection.cu                              | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+docs/part8/code/125_bench_lt_projection.cu(289): warning #177-D: variable "hfast" was declared but never referenced
+      auto hfast = [&](const hlt::GemmDesc& g, const void* x, const void* w, void* y, cudaStream_t st) { return disp.gemm(g, x, w, y, st); };
+           ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z17k_f32_to_bf16_rnePKfPtx' for 'sm_90'
+ptxas info    : Function properties for _Z17k_f32_to_bf16_rnePKfPtx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 13.040 ms
+ptxas info    : Compiling entry function '_Z23k_transpose_bf16_to_f32PKtPfii' for 'sm_90'
+ptxas info    : Function properties for _Z23k_transpose_bf16_to_f32PKtPfii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 20.710 ms
+ptxas info    : Compiling entry function '_Z13k_bf16_to_f32PKtPfx' for 'sm_90'
+ptxas info    : Function properties for _Z13k_bf16_to_f32PKtPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.030 ms
+ptxas info    : Compiling entry function '_Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, used 1 barriers, 12544 bytes smem
+ptxas info    : Compile time = 26.199 ms
+ptxas info    : Compiling entry function '_Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii
+    24 bytes stack frame, 24 bytes spill stores, 24 bytes spill loads
+ptxas info    : Used 128 registers, used 1 barriers, 24 bytes cumulative stack size, 16640 bytes smem
+ptxas info    : Compile time = 55.326 ms
+ptxas info    : Compiling entry function '_Z19hammer_gemm_t128x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z19hammer_gemm_t128x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, used 1 barriers, 6144 bytes smem
+ptxas info    : Compile time = 49.609 ms
+ptxas info    : Compiling entry function '_Z18hammer_gemm_t64x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z18hammer_gemm_t64x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, used 1 barriers, 4096 bytes smem
+ptxas info    : Compile time = 31.974 ms
+ptxas info    : Compiling entry function '_Z20hammer_gemm_t128x128PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z20hammer_gemm_t128x128PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 127 registers, used 1 barriers, 8192 bytes smem
+ptxas info    : Compile time = 46.197 ms

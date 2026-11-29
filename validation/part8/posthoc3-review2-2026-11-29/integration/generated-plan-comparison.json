@@ -1,0 +1,146 @@
+{
+  "reference": "validation/part8/results/h100-posthoc3/gen",
+  "shared_files": 28,
+  "files": [
+    {
+      "file": "hammer_chain8_fused_v1_n256.cuh",
+      "sha256": "41ac5d01afe20229f9d5f876755e0333b7ce3b8d12f0f8589bb04f007275e416",
+      "identical": true
+    },
+    {
+      "file": "hammer_chain8_fused_v1_n259.cuh",
+      "sha256": "4719680e24bcf7026ddb8fd67ba9c97545a027b69c28558ecd3daa97dd210bad",
+      "identical": true
+    },
+    {
+      "file": "hammer_chain8_fused_v1_n4096.cuh",
+      "sha256": "cb72e60d1b94aca643e4bfc42ea28b49bcdd01f5f1f4b2319008d80445c9e816",
+      "identical": true
+    },
+    {
+      "file": "hammer_chain8_fused_v1_n4099.cuh",
+      "sha256": "885e815437313db9b4a06b202af187fed5d2621970183cb59d4968a8b0f4189c",
+      "identical": true
+    },
+    {
+      "file": "hammer_chain8_fused_v2.cuh",
+      "sha256": "f976eab00debc2c62e2c52700625e419b33cd9a89395d18fa84ac30c02b416aa",
+      "identical": true
+    },
+    {
+      "file": "hammer_chain8_unfused_v2.cuh",
+      "sha256": "3326e51857e286a750e31227048f7a570503f5f3e7767b0dc1b3f7a9df8b0c53",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v1_n256.cuh",
+      "sha256": "f62f5322778a1d7b68a33e6d1ef533ffbd005a8db33839e808a7fc164d7f2886",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v1_n259.cuh",
+      "sha256": "ee93cad0a98423236025838dd8fdf371e25a173d561b0cc4e23cbc260d73b0ff",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v1_n4096.cuh",
+      "sha256": "d6445617dd41142ad23d2360237f0d71cc8bf519f99fcc32b84522fca315e952",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v1_n4099.cuh",
+      "sha256": "63b8b7973180fd84e2579bd5e7de22d5aa0fc56ea4e5bd8be80d317314bc533e",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v2.cuh",
+      "sha256": "c67eba748ad23555fd5c68e8484762a7e67a3477ee4063ad22d06088a28c8dbd",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v2_remat.cuh",
+      "sha256": "b85b4bb1f556e8320b773bb79fe69363d2e490764a21cc4d51c03e53f76248f6",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_fused_v2_remat_rev.cuh",
+      "sha256": "f51df6e5499e8e670ba907eec395b6dc0ac46ce199dc5b83b61faf656804a22c",
+      "identical": true
+    },
+    {
+      "file": "hammer_diamond_unfused_v2.cuh",
+      "sha256": "5b656bf1fd04946af1057779c57611d15e685dd0218baf51a9d93ae080c2811d",
+      "identical": true
+    },
+    {
+      "file": "hammer_gemm_generated.cuh",
+      "sha256": "2ca98ce2e8f733438b6b2ec0e576ae528ae87e57c4bb4e6e4f840e48cd5eb93d",
+      "identical": true
+    },
+    {
+      "file": "hammer_meancenter_fused_v1_n256.cuh",
+      "sha256": "e2374236c69ace3af2e1fc584c62f1876e465268fb0f3fd4c5c5b3ab4e7411be",
+      "identical": true
+    },
+    {
+      "file": "hammer_meancenter_fused_v1_n259.cuh",
+      "sha256": "cab12fc6b5c63697e5558943808f527e7072e662f03e1378b105c62e57af240b",
+      "identical": true
+    },
+    {
+      "file": "hammer_meancenter_fused_v1_n4096.cuh",
+      "sha256": "7c180ccde25abddcebc719cdc89c943cb93416b8eb89a9d1cfd428073fdaadb0",
+      "identical": true
+    },
+    {
+      "file": "hammer_meancenter_fused_v1_n4099.cuh",
+      "sha256": "6b1a2e31ec9636bd3ba2533c86371dfbaed96ccd90adb8e834001b6991afa2c9",
+      "identical": true
+    },
+    {
+      "file": "hammer_meancenter_fused_v2.cuh",
+      "sha256": "f44aba987c706ecb2727ce8d33b18825a62ab7f01e3690a7c257200582bfd014",
+      "identical": true
+    },
+    {
+      "file": "hammer_meancenter_unfused_v2.cuh",
+      "sha256": "9b5c45149a01925bc03edbb3dc6c1c1c93c58cdc33a98e1915e8127a1a87232b",
+      "identical": true
+    },
+    {
+      "file": "hammer_registry.cuh",
+      "sha256": "69f996c5a9f0d15fb3595b3fe2540843ffd8bc369a611a5ed97f24dbf1526c81",
+      "identical": true
+    },
+    {
+      "file": "hammer_sumchain_fused_v1_n256.cuh",
+      "sha256": "60832fc6b9f679b941d1433092a71323f93650f481f8793113b693da7c79bc2e",
+      "identical": true
+    },
+    {
+      "file": "hammer_sumchain_fused_v1_n259.cuh",
+      "sha256": "e28c53f55e8c105ae23b52947562e5b6758ed6256ee5fcadcecad624a826a70e",
+      "identical": true
+    },
+    {
+      "file": "hammer_sumchain_fused_v1_n4096.cuh",
+      "sha256": "ea45d19b91e73a75d1aa142ff9c9329281a647c839e11ce3d950855b04ff3496",
+      "identical": true
+    },
+    {
+      "file": "hammer_sumchain_fused_v1_n4099.cuh",
+      "sha256": "040b1bc099a51f517ff0c7b68208792ad04eaa627b1efae7a22044934dc8bdc8",
+      "identical": true
+    },
+    {
+      "file": "hammer_sumchain_fused_v2.cuh",
+      "sha256": "0ce3c256137b048898e49825d7db436ae7c6045b9b1c65860f4321e7aed55ae3",
+      "identical": true
+    },
+    {
+      "file": "hammer_sumchain_unfused_v2.cuh",
+      "sha256": "1b824102aeb7630dce85e933c84eacf1f417b6a2b57edd206dd6f58316e7355d",
+      "identical": true
+    }
+  ]
+}

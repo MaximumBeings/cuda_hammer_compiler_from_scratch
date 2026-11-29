@@ -18,3 +18,6 @@ _verify_*_bin
 # Publish derived profiler exports; retain raw process-metadata containers privately.
 /validation/part8/results/h100-posthoc3/**/*.nsys-rep
 /validation/part8/results/h100-posthoc3/**/*.sqlite
+# Every later validation batch also excludes raw profiler process metadata.
+/validation/part8/results/**/*.nsys-rep
+/validation/part8/results/**/*.sqlite

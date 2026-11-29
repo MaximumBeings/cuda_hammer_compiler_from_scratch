@@ -1,0 +1,67 @@
+========= COMPUTE-SANITIZER
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=3 N=40 K=24: 692740.258 us (plan/workspace/submission; excludes completion)
+fixture layout trap 3x40x24                aligned     OK          PASS
+first dispatch M=3 N=40 K=24: 574.993 us (plan/workspace/submission; excludes completion)
+fixture layout trap 3x40x24                misaligned  OK          PASS
+first dispatch M=7 N=72 K=136: 623.286 us (plan/workspace/submission; excludes completion)
+fixture layout trap 7x72x136               aligned     OK          PASS
+first dispatch M=7 N=72 K=136: 29937.436 us (plan/workspace/submission; excludes completion)
+fixture layout trap 7x72x136               misaligned  OK          PASS
+first dispatch M=4 N=8 K=16: 5580.180 us (plan/workspace/submission; excludes completion)
+fixture rounding ties and range 4x8x16     aligned     OK          PASS
+first dispatch M=4 N=8 K=16: 437.439 us (plan/workspace/submission; excludes completion)
+fixture rounding ties and range 4x8x16     misaligned  OK          PASS
+first dispatch M=1 N=8 K=16: 605.762 us (plan/workspace/submission; excludes completion)
+fixture overflow edge 1x8x16               aligned     OK          PASS
+first dispatch M=1 N=8 K=16: 425.300 us (plan/workspace/submission; excludes completion)
+fixture overflow edge 1x8x16               misaligned  OK          PASS
+first dispatch M=2 N=8 K=4096: 3420.021 us (plan/workspace/submission; excludes completion)
+fixture cancellation K=4096                aligned     OK          PASS
+first dispatch M=2 N=8 K=4096: 503.641 us (plan/workspace/submission; excludes completion)
+fixture cancellation K=4096                misaligned  OK          PASS
+fixture all ones K=4096                    aligned     OK          PASS
+fixture all ones K=4096                    misaligned  OK          PASS
+first dispatch M=1 N=72 K=264: 3127.719 us (plan/workspace/submission; excludes completion)
+fixture ragged M 1x72x264                  aligned     OK          PASS
+first dispatch M=1 N=72 K=264: 397.430 us (plan/workspace/submission; excludes completion)
+fixture ragged M 1x72x264                  misaligned  OK          PASS
+first dispatch M=2 N=72 K=264: 564.836 us (plan/workspace/submission; excludes completion)
+fixture ragged M 2x72x264                  aligned     OK          PASS
+first dispatch M=2 N=72 K=264: 381.768 us (plan/workspace/submission; excludes completion)
+fixture ragged M 2x72x264                  misaligned  OK          PASS
+first dispatch M=7 N=72 K=264: 578.231 us (plan/workspace/submission; excludes completion)
+fixture ragged M 7x72x264                  aligned     OK          PASS
+first dispatch M=7 N=72 K=264: 482.570 us (plan/workspace/submission; excludes completion)
+fixture ragged M 7x72x264                  misaligned  OK          PASS
+first dispatch M=17 N=72 K=264: 3175.441 us (plan/workspace/submission; excludes completion)
+fixture ragged M 17x72x264                 aligned     OK          PASS
+first dispatch M=17 N=72 K=264: 514.831 us (plan/workspace/submission; excludes completion)
+fixture ragged M 17x72x264                 misaligned  OK          PASS
+first dispatch M=65 N=72 K=264: 683.402 us (plan/workspace/submission; excludes completion)
+fixture ragged M 65x72x264                 aligned     OK          PASS
+first dispatch M=65 N=72 K=264: 501.323 us (plan/workspace/submission; excludes completion)
+fixture ragged M 65x72x264                 misaligned  OK          PASS
+first dispatch M=17 N=136 K=520: 3157.873 us (plan/workspace/submission; excludes completion)
+fixture ragged 17x136x520                  aligned     OK          PASS
+first dispatch M=17 N=136 K=520: 518.799 us (plan/workspace/submission; excludes completion)
+fixture ragged 17x136x520                  misaligned  OK          PASS
+first dispatch M=6 N=4 K=16: 404.659 us (plan/workspace/submission; excludes completion)
+fixture specials 6x4x16                    aligned     OK          PASS
+first dispatch M=6 N=4 K=16: 356.023 us (plan/workspace/submission; excludes completion)
+fixture specials 6x4x16                    misaligned  OK          PASS
+first dispatch M=2048 N=14336 K=4096: 3642.506 us (plan/workspace/submission; excludes completion)
+shape P1 (M=2048): exact PASS (29184 checked, 445 ties, 225 separate half-away from nearest-even)  tolerance PASS 
+first dispatch M=1 N=14336 K=4096: 1110.870 us (plan/workspace/submission; excludes completion)
+shape D1 (M=1): exact PASS (29184 checked, 449 ties, 222 separate half-away from nearest-even)  tolerance PASS 
+first dispatch M=16 N=14336 K=4096: 7681.839 us (plan/workspace/submission; excludes completion)
+shape D2 (M=16): exact PASS (29184 checked, 450 ties, 235 separate half-away from nearest-even)  tolerance PASS 
+rounding hypothesis (nearest-even store, FP32 partial sums): TESTED_PASS
+identity P1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+capture: warm ok, captured calls ok, graph bitwise equal, nothing created yes, two streams bitwise equal (workspace 0 bytes, stream test NOT EXERCISED)
+
+wrote evidence/results_lt_memcheck.json (no failures)
+========= ERROR SUMMARY: 0 errors

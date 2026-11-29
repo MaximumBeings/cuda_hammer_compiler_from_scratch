@@ -1,0 +1,7 @@
+{
+  "timing_protocol_compliant": false,
+  "reason": "Timing process reran identity but not the full A7 capture/replay phase required by the chapter.",
+  "frozen_evaluator_output_preserved": true,
+  "timing_verdicts_are_conditional_only": true,
+  "follow_up": "Separate capture-guard rerun under unchanged numerical and timing criteria."
+}

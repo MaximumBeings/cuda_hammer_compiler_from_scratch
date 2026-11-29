@@ -17,7 +17,7 @@ This chapter plans that experiment, builds everything that can be built and test
     The H100 execution record is now available, including the original failed harness attempt, its correction, correctness and identity checks, caller-visible timing, failed host-method controls, shape-aware tile comparisons and explicit remaining gaps. See the [verified execution report](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3). The original run used the original criteria. The revised null-control equivalence margin and numerical rulings below apply only to a fresh run; the original A5 verdict remains UNDECIDED. No GPU performance values are embedded here: a dedicated scoped projection collector is still required. The frozen-core fusion defect remains; a structural guard now rejects self-use before entering that unsafe path. Rematerialization GPU timing arms remain unimplemented.
     <!-- RESULTS-PENDING: projection display collector -->
 
-The [revised-protocol record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/posthoc3-review2-2026-11-29) distinguishes supplied CPU evidence, integration checks and the [completed revised H100 experiment](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-review2). The revised exact registered-shape checks, identity checks and memory checker passed. A5 passes under the revised method; A4 and A6 remain UNDECIDED because of clock drift or insufficient clock samples. Workspace-race safety remains unexercised with the selected zero-workspace algorithm. The original H100 run passed its original checks; it did not test the stronger registered-shape rounding checks added here. Its two-stream algorithm used zero workspace, so that run did not exercise workspace-race safety.
+The [revised-protocol record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/posthoc3-review2-2026-11-29) distinguishes supplied CPU evidence, integration checks and the [completed guard-corrected H100 experiment](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-capturefix). The revised exact registered-shape checks, identity checks and memory checker passed. A5 passes under the revised method; A4 and A6 remain UNDECIDED because of clock drift or insufficient clock samples. Workspace-race safety remains unexercised with the selected zero-workspace algorithm. The original H100 run passed its original checks; it did not test the stronger registered-shape rounding checks added here. Its two-stream algorithm used zero workspace, so that run did not exercise workspace-race safety.
 
 ## 42.1 The Bounded Scope
 
@@ -73,6 +73,8 @@ Stage 0 adds no IR. It is a runtime dispatch layer that a later lowering pass co
 - The **whole** mutation suite, rerun at the end on the final code: **83 mutations, 83 caught, 0 missed** (the earlier 41 plus 42 new: 29 dispatcher, mapping, checker and failure-handling, 8 rematerialization rule, traffic counter and self-use guard, 5 for the new tile) [measured: `mutation-test.txt`]. The suite now also runs the **unmutated** generator under its own settings first (it must exit 0 with every held-out check passed), and a generator mutation counts as caught only if the generator's own checks print a `FAIL` line, so a crash or a hang no longer counts. On a two-core machine it takes about an hour, because each mutation recompiles and runs a thread-accurate shim.
 - No mutation can reach `121_lt_gemm_cublaslt.cuh` or `125_bench_lt_projection.cu`: they do not run on a CPU. Their only CPU-side evidence is that they compile for `sm_90`, and CPU reading of the operand mapping does not prove GPU behavior. The later H100 execution record supplies that separate device evidence.
 - `nvcc` 12.0 compiles `121_lt_gemm_cublaslt.cuh` and `125_bench_lt_projection.cu` for `sm_90` against the real `cublasLt.h` (`nvcc-compile.txt`). No GPU was used, so nothing about library behaviour is claimed.
+
+The merged integration checker passes **84 CPU checks** and the final integration suite catches **86 of 86 mutations**, with one crash/timeout-only catch disclosed. Those integration logs are separate from the supplied 76-check and 83-mutation CPU evidence above.
 
 *Not established by the CPU stage:* library algorithm choice, supported alignments, store behavior, timing or overhead. The subsequent execution report records what the GPU checks established and which acceptance criteria remain unresolved. Timed phases require an explicit permitted `--cpu`; failed affinity setup is an error.
 
@@ -161,6 +163,17 @@ The pass clones a shared elementwise cone iff `k * F < F + 1 + k` (`k` uses, `F`
 ## 42.9 What This Chapter Does Not Claim
 
 The CPU stage alone claims no speed-up, overhead figure or library behavior. It claims that a dispatcher, a BF16 checker that rejects eight classes of wrong implementation (and six more at the registered K through the exact check), a shape-aware tile and a profitability boundary test exist, that their CPU tests pass, that their mutations are caught, and that the GPU criteria **and the program that evaluates them** are written down before they can be tuned to a result. The later H100 execution record tests `121_lt_gemm_cublaslt.cuh` and `125_bench_lt_projection.cu`; it distinguishes passing correctness checks, failed or incomplete methods, and unexercised paths. These observations are not a universal guarantee for other algorithms or devices. The listings below are the exact sources.
+
+### Execution snapshot — November 29, 2026
+
+The final guard-corrected run used one H100 SXM with 132 SMs, Ubuntu 24.04.3, driver 595.112.07 and CUDA Toolkit 12.8.93. Correctness and full capture checks ran in both the validation and timing processes; memory checking reported zero errors. A5 passes under the revised method; clock drift and insufficient samples leave A4/A6 UNDECIDED. This representative output is preserved in the [dated execution record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-capturefix):
+
+```text
+identity P1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+capture: warm ok, captured calls ok, graph bitwise equal, nothing created yes, two streams bitwise equal (workspace 0 bytes, stream test NOT EXERCISED)
+```
 
 ## 42.10 Listings
 
@@ -379,7 +392,7 @@ private:
 // the direct baseline in 125_bench_lt_projection.cu, so a difference between the two arms cannot come from a different algorithm choice.
 //
 // Contract with the dispatcher (see 120_lt_gemm_core.hpp):  Plan, Stream, create, run, alloc_workspace, free_workspace.
-// The earlier backend has an archived H100 record. This revised tri-state backend requires a fresh GPU run.
+// The supplied CPU stage only compiled this backend; subsequent H100 tests are in validation/part8/results/.
 #pragma once
 #include <cublasLt.h>
 #include <cuda_runtime.h>

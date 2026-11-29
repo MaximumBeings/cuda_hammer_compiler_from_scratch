@@ -1,0 +1,12 @@
+baseline: 138 plan runs, 0 failed
+baseline: 84 Chapter 42 CPU checks, 0 failed
+baseline: the unmutated generator exits 0 with all held-out checks passed (the generator mutations are measured against this)
+
+CAUGHT    preflight: a null zero-byte workspace is incorrectly rejected
+          1 substitution(s); 1 of 84 plan runs failed: a null zero-byte workspace is valid and reaches the backend
+CAUGHT    preflight: invalid descriptors and operands are accepted
+          1 substitution(s); 3 of 84 plan runs failed: invalid leading dimension returns ERROR before plan creation, empty dimensions return ERROR before plan creation, null operands return ERROR before plan creation
+CAUGHT    preflight: backend ERROR is counted as an honest refusal
+          1 substitution(s); 1 of 84 plan runs failed: an ERROR with untouched output is not an honest unsupported result
+
+3 mutations, 3 caught, 0 missed, 0 of the caught only by a crash or timeout

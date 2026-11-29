@@ -1,0 +1,8 @@
+{
+  "pod_id": "ha0zg73xynv57o",
+  "created_at_utc": "2026-11-29T09:18:53.956Z",
+  "observed_status_after_stop": "EXITED",
+  "uptime_seconds_reported_after_stop": 367,
+  "safe_archive_verified_before_stop": true,
+  "compute_billing_ended_by_stop": true
+}

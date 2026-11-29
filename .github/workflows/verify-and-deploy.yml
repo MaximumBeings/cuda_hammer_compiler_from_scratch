@@ -31,11 +31,20 @@ jobs:
           python tests/test_part8_evidence.py
           python tests/test_ablation_gate.py
           python tools/verify_projection_execution.py
+          python tools/verify_projection_review2.py
+          python tests/test_projection_review2.py
           python tests/test_projection_evidence.py
           python tools/verify_book.py --site site
           python tools/verify_site_links.py --site site
           python tests/validation_coverage.py
           python tests/publication_regressions.py
+      - name: Validate revised projection and guarded generator with sanitizers
+        run: |
+          mkdir -p "$RUNNER_TEMP/projection"
+          c++ -std=c++17 -O1 -pthread -D_GLIBCXX_ASSERTIONS -fsanitize=address,undefined -fno-sanitize-recover=all docs/part8/code/124_lt_self_test.cc -o "$RUNNER_TEMP/projection/self-test"
+          "$RUNNER_TEMP/projection/self-test"
+          c++ -std=c++17 -O1 -pthread -D_GLIBCXX_ASSERTIONS -fsanitize=address,undefined -fno-sanitize-recover=all docs/part8/code/110_hammer_bench_codegen.cc -o "$RUNNER_TEMP/projection/codegen"
+          "$RUNNER_TEMP/projection/codegen" --out "$RUNNER_TEMP/projection/generated" --v1-sizes 256,259,4096,4099
       - name: Run all host drivers with sanitizers
         run: python tools/validate_host.py --jobs 3 --sanitize --log-dir validation/ci-host
       - name: Exercise deliberate compiler and numerical failures
@@ -85,6 +94,8 @@ jobs:
           python tests/test_part8_evidence.py
           python tests/test_ablation_gate.py
           python tools/verify_projection_execution.py
+          python tools/verify_projection_review2.py
+          python tests/test_projection_review2.py
           python tests/test_projection_evidence.py
           python tools/verify_book.py --site site
           python tools/verify_site_links.py --site site

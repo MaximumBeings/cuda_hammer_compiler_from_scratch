@@ -1,0 +1,11 @@
+{
+  "pod_id": "3msoaa2n6zkxc6",
+  "created_at_utc": "2026-11-29T09:00:31.49Z",
+  "gpu_count": 1,
+  "gpu_type": "NVIDIA H100 80GB HBM3",
+  "price_per_hour_at_creation_usd": 4.39,
+  "observed_status_after_stop": "EXITED",
+  "uptime_seconds_reported_after_stop": 530,
+  "safe_archive_verified_before_stop": true,
+  "compute_billing_ended_by_stop": true
+}

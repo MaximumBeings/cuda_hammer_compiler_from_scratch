@@ -1,0 +1,12 @@
+=== Chapter 39: GEMM + fused epilogue ===
+epilogue fusion: graph nodes 4 -> 3; fused node 'y' has 2 steps
+  const float ep0 = accv + bias[gc];
+  const float ep1 = fmaxf(0.0f, ep0);
+  C[...] = ep1
+
+wrote ../gen/hammer_gemm_generated.cuh (5 configurations)
+docs/part8/code/125_bench_lt_projection.cu(399): error: identifier "identityRanges" is undefined
+              identityRanges.begin(std::string("identity/") + r.name + "/hammer");
+              ^
+
+1 error detected in the compilation of "docs/part8/code/125_bench_lt_projection.cu".

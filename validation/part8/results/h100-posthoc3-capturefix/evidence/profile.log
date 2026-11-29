@@ -1,0 +1,15 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 2507.363 us (plan/workspace/submission; excludes completion)
+identity P1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=1 N=14336 K=4096: 2092.396 us (plan/workspace/submission; excludes completion)
+identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=16 N=14336 K=4096: 1854.891 us (plan/workspace/submission; excludes completion)
+identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+
+wrote evidence/results_lt_profile.json (no failures)
+Collecting data...
+Generating '/tmp/nsys-report-e87f.qdstrm'
+[1/1] [0%                          ] identity.nsys-rep[1/1] [0%                          ] identity.nsys-rep[1/1] [===========50%              ] identity.nsys-rep[1/1] [========================100%] identity.nsys-rep[1/1] [========================100%] identity.nsys-rep
+Generated:
+	/workspace/capturefix/private-profile/identity.nsys-rep

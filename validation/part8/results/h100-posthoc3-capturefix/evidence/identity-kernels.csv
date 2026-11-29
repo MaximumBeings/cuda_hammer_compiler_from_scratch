@@ -1,0 +1,7 @@
+text,start,end,value,gridX,gridY,gridZ,blockX,blockY,blockZ,registersPerThread,dynamicSharedMemory
+identity/P1/hammer,4394568760,4394871704,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT,2,66,1,384,1,1,168,213188
+identity/P1/direct,4394875992,4395173111,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT,2,66,1,384,1,1,168,213188
+identity/D1/hammer,4484355725,4484400717,nvjet_tst_64x8_64x16_2x1_v_bz_TNT,2,66,1,384,1,1,168,164308
+identity/D1/direct,4484401741,4484442733,nvjet_tst_64x8_64x16_2x1_v_bz_TNT,2,66,1,384,1,1,168,164308
+identity/D2/hammer,4486449291,4486491179,nvjet_tst_64x16_64x16_2x1_v_bz_TNT,2,66,1,384,1,1,168,180692
+identity/D2/direct,4486492267,4486534699,nvjet_tst_64x16_64x16_2x1_v_bz_TNT,2,66,1,384,1,1,168,180692

@@ -1,0 +1,8 @@
+{
+  "rows": 6,
+  "same_kernel_names_geometry": {
+    "P1": true,
+    "D1": true,
+    "D2": true
+  }
+}

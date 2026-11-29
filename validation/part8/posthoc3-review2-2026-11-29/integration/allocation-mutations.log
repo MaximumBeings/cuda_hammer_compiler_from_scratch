@@ -1,0 +1,8 @@
+baseline: 138 plan runs, 0 failed
+baseline: 84 Chapter 42 CPU checks, 0 failed
+baseline: the unmutated generator exits 0 with all held-out checks passed (the generator mutations are measured against this)
+
+CAUGHT    lt: a failed workspace allocation is cached as a null workspace
+          1 substitution(s); 4 of 84 plan runs failed: workspace allocation failure returns ERROR without launching, failed workspace allocations are not cached or counted as successful, a null zero-byte workspace is valid and reaches the backend, a failed workspace allocation returns ERROR and is NOT cached: the nex
+
+1 mutations, 1 caught, 0 missed, 0 of the caught only by a crash or timeout
