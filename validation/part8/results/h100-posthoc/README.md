@@ -39,3 +39,15 @@ The new SGEMM reaches about 42 TFLOP/s at 2048 and 43 TFLOP/s at 4096, approxima
 The original offline compiler reported zero spills for its build. The actual production H100 binary reports128 registers and a24-byte stack for v2 (`metadata/gemm-production-resources.txt`); the fresh exploratory ptxas log reports spill loads/stores. These compilation contexts are retained rather than replacing the original log. No counter-based explanation is inferred from static resource data.
 
 The original proposal patch (SHA256 68a239d5114d700b9eef057507d436b6c0315da50bce4f9c6eaf696774d1be2f) is archived under `fresh-review/supplied-posthoc.patch`. Predictions and C8 thresholds were supplied before this GPU execution, after the original results; they remain explicitly post-hoc. No separate public preregistration commit preceded this run.
+
+## Additional diagnostic commands
+
+These were separate from the three final timing runs:
+
+```bash
+compute-sanitizer --tool memcheck --error-exitcode 99 /workspace/hammer/probes/gemm_device_probe
+compute-sanitizer --tool memcheck --error-exitcode 99 /workspace/hammer/probes/remat_second_graph_probe
+compute-sanitizer --tool memcheck --error-exitcode 99 build/bench_gemm --sizes 1000,1001,4100 --reps 1 --warmup 0 --json /workspace/hammer/checks/large_shapes.json
+ncu --set full --kernel-name regex:hammer_gemm_v2_t128x128_vec --launch-count 1 --target-processes all -o /workspace/hammer/checks/sgemm-v2 --force-overwrite /workspace/hammer/tuning/bench_gemm --sizes 4096 --reps 1 --warmup 0 --json /workspace/hammer/checks/ncu_results.json
+CUDA_VISIBLE_DEVICES=0 TORCH_LOGS=output_code python3 116_bench_python.py --workloads diamond,meancenter --sizes 65536 --reps 1 --warmup 0 --json /workspace/hammer/checks/inductor.json
+```
