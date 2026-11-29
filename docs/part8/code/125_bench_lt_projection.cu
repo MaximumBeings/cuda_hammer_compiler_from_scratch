@@ -213,7 +213,7 @@ static CI bootstrapMedian(const std::vector<double>& v, int resamples = 2000) {
     c.lo = pct(meds, 0.025); c.hi = pct(meds, 0.975);
     return c;
 }
-static std::string jnum(double v) { if (!std::isfinite(v)) return "null"; std::ostringstream o; o.precision(9); o << v; return o.str(); }
+static std::string jnum(double v) { if (!std::isfinite(v)) return "null"; std::ostringstream o; o.precision(17); o << v; return o.str(); }
 
 // ------------------------------------------------------------------------------------------------------------------------------
 // Data
