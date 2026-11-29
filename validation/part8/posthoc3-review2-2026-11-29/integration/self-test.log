@@ -1,0 +1,88 @@
+=== Chapter 42: BF16 reference, checker and dispatcher (CPU) ===
+
+rne(1 + 3*2^-8) = 0x3F82 (ties to even, up)                                            PASS
+truncate(1 + 3*2^-8) = 0x3F81                                                          PASS
+half-away(1 + 3*2^-8) = 0x3F82 (agrees with nearest-even here)                         PASS
+rne(1 + 2^-8) = 0x3F80 (ties to even, down)                                            PASS
+half-away(1 + 2^-8) = 0x3F81 (separates half-away from nearest-even)                   PASS
+truncate(1 + 2^-8) = 0x3F80 (agrees with nearest-even here)                            PASS
+double -> BF16 equals float -> BF16 on representable ties                              PASS
+255.5 * 2^120 rounds to +Inf, 255.25 * 2^120 stays the largest finite                  PASS
+NaN stays NaN, Inf stays Inf                                                           PASS
+FP16 rounding overflows at 2^17 and keeps 65504                                        PASS
+ulp(1) = 2^-7, ulp(2^-130) = 2^-133                                                    PASS
+row-major -> column-major mapping: transa=T, transb=N, m=N, n=M, k=K, lda=ldw, ldb=ldx, ldd=ldy, A=W, B=x, D=y PASS
+true_alignment: 256-byte base, 4096-element stride -> 256                              PASS
+true_alignment: base + 2 bytes -> 2                                                    PASS
+true_alignment: aligned base, stride of 7 elements (14 bytes) -> 2                     PASS
+true_alignment: aligned base, stride of 8 elements (16 bytes) -> 16                    PASS
+checker accepts the correct implementation on all 13 fixtures                          PASS
+checker REJECTS: truncation instead of round-to-nearest-even                           PASS  first caught by: rounding ties and range 4x8x16
+checker REJECTS: round-half-away instead of round-to-nearest-even                      PASS  first caught by: rounding ties and range 4x8x16
+checker REJECTS: FP16 rounding instead of BF16                                         PASS  first caught by: rounding ties and range 4x8x16
+checker REJECTS: W read as [K,N] instead of [N,K]                                      PASS  first caught by: layout trap 3x40x24
+checker REJECTS: the last K term is dropped                                            PASS  first caught by: layout trap 3x40x24
+checker REJECTS: wrong leading dimension for W                                         PASS  first caught by: layout trap 3x40x24
+checker REJECTS: row 0 is never written                                                PASS  first caught by: layout trap 3x40x24
+checker REJECTS: accumulation in BF16 instead of FP32                                  PASS  first caught by: rounding ties and range 4x8x16
+exact check at K=4096 accepts the correct implementation (and exercises ties and visible rounding) PASS  checked=512 inexact=508 ties=6 ties separating half-away=3
+exact check at K=4096 REJECTS: truncated store                                         PASS  bad=254 of 512
+exact check at K=4096 REJECTS: round-half-away store                                   PASS  bad=3 of 512
+exact check at K=4096 REJECTS: FP16 store                                              PASS  bad=33 of 512
+exact check at K=4096 REJECTS: split-K with BF16 partial sums                          PASS  bad=72 of 512
+exact check at K=4096 REJECTS: BF16 accumulation                                       PASS  bad=512 of 512
+exact check at K=4096 REJECTS: three quarters of K dropped                             PASS  bad=512 of 512
+RECORDED LIMIT: at K=4096 on random data the tolerance ACCEPTS truncated stores (the exact check above is the rounding evidence) PASS
+ruling: a subnormal-magnitude result returned as zero is accepted and COUNTED (4 columns flushed) PASS  flushed=4
+ruling does not widen: zero where the reference is infinite is rejected                PASS
+ruling: the sign of a zero result is not judged (-0 accepted for the all -0 row)       PASS
+ruling does not widen: an all-zero output where the reference is 4096 is rejected by the tolerance path PASS
+cancellation fixture (exact integers around 2^20) rejects an all-zero output (the random version accepted it) PASS
+dispatcher -> stub (column-major execution) matches the reference: layout trap 3x40x24 PASS
+dispatcher -> stub (column-major execution) matches the reference: layout trap 7x72x136 PASS
+dispatcher -> stub (column-major execution) matches the reference: rounding ties and range 4x8x16 PASS
+dispatcher -> stub (column-major execution) matches the reference: overflow edge 1x8x16 PASS
+dispatcher -> stub (column-major execution) matches the reference: cancellation K=4096 PASS
+dispatcher -> stub (column-major execution) matches the reference: all ones K=4096     PASS
+dispatcher -> stub (column-major execution) matches the reference: ragged M 1x72x264   PASS
+dispatcher -> stub (column-major execution) matches the reference: ragged M 2x72x264   PASS
+dispatcher -> stub (column-major execution) matches the reference: ragged M 7x72x264   PASS
+dispatcher -> stub (column-major execution) matches the reference: ragged M 17x72x264  PASS
+dispatcher -> stub (column-major execution) matches the reference: ragged M 65x72x264  PASS
+dispatcher -> stub (column-major execution) matches the reference: ragged 17x136x520   PASS
+dispatcher refuses a shape the library cannot serve, output untouched: specials 6x4x16 PASS
+small-alignment shape K=7, N=12 without a fallback: UNSUPPORTED, never garbage         PASS
+small-alignment shape with the fallback: result matches the reference, fallbacks counted PASS
+padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches the reference   PASS
+padded leading dimensions: the padding columns of y are never written                  PASS
+1000 identical calls create exactly one plan (999 hits)                                PASS  created=1
+a different leading dimension is a different key                                       PASS
+a 2-byte-aligned x pointer is a different key from a 256-byte-aligned one              PASS
+a 4-byte-aligned W pointer is a different key                                          PASS
+an 8-byte-aligned y pointer is a different key                                         PASS
+peek() never creates a plan, and returns the executing plan once it exists             PASS
+a different workspace allowance is a different key                                     PASS
+an unsupported key is cached too: ten calls ask the library once                       PASS
+same plan, two streams: two different workspaces                                       PASS
+same plan, same stream: the same workspace is reused                                   PASS
+the workspace allocated and the workspace passed to the library equal the allowance in the descriptor PASS
+destroying the dispatcher frees every workspace                                        PASS
+four threads, 2000 calls, one key: exactly one plan, two workspaces (one per stream)   PASS  created=1 workspaces=2
+four threads race on the first call of one key: exactly one plan is created            PASS  creates=1
+invalid leading dimension returns ERROR before plan creation                           PASS
+empty dimensions return ERROR before plan creation                                     PASS
+null operands return ERROR before plan creation                                        PASS
+an ERROR with untouched output is not an honest unsupported result                     PASS
+an unsupported result that wrote output is not an honest refusal                       PASS
+workspace allocation failure returns ERROR without launching                           PASS
+failed workspace allocations are not cached or counted as successful                   PASS
+a null zero-byte workspace is valid and reaches the backend                            PASS
+a failed workspace allocation returns ERROR and is NOT cached: the next call allocates and succeeds PASS
+an API error while building a plan returns ERROR and is NOT cached as unsupported: the retry builds the plan PASS
+under capture a call with no cached plan creates nothing and returns ERROR (a capture refusal) PASS
+under capture a cached plan but no workspace for THIS stream: refused, no allocation   PASS
+under capture a warmed (plan, stream) pair runs normally with nothing created          PASS
+tolerance at K=264 is not too loose: an element three BF16 steps off is rejected (this does NOT transfer to K=4096) PASS
+tolerance is not too tight: a different FP32 summation order (K reversed) is accepted  PASS
+
+84 runs, 0 failed

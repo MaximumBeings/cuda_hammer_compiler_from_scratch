@@ -3,10 +3,13 @@
 //   Build: g++ -std=c++17 -O2 -pthread -I. 124_lt_self_test.cc -o lt_self_test
 //   Run:   ./lt_self_test            (prints one line per check and a final "N runs, M failed")
 //
-// Four groups: (1) hand-computed BF16 facts; (2) the TESTS OF THE TESTER: the checker is run on a correct naive implementation, which
-// must pass every fixture, and on eight deliberately wrong ones, each of which must be rejected by at least one fixture; (3) the
-// dispatcher driven end to end through the stub, which executes the column-major call it is given; (4) the plan cache, the
-// per-stream workspace, the alignment key and thread safety.
+// Groups: (1) hand-computed BF16 facts; (2) the TESTS OF THE TESTER: the checker is run on a correct naive implementation, which
+// must pass every fixture, and on eight deliberately wrong ones, each of which must be rejected by at least one fixture; (2b) the same
+// at the REGISTERED K = 4096 with the exact small-integer check, including a BF16-partial split-K, plus a recorded limit of the
+// tolerance at that K; (3) the dispatcher driven end to end through the stub, which executes the column-major call it is given;
+// (4) the plan cache, the per-stream workspace, the alignment key and thread safety; (4b) failure handling: a failed allocation or an
+// API error is never cached, and nothing is created while a stream is being captured; (5) the tolerance at a small K.
+// Not covered here: the real backend (121) is compile-checked only. Its use of the operand roles is verified by the GPU correctness phase.
 #include <atomic>
 #include <cstdio>
 #include <thread>
@@ -112,6 +115,69 @@ int main() {
         for (size_t i = 0; i < fixtures.size() && caughtBy.empty(); ++i)
             if (!check(fixtures[i].M, fixtures[i].N, fixtures[i].K, naive(fixtures[i], bug), refs[i], fixtures[i].exact).ok) caughtBy = fixtures[i].name;
         report(std::string("checker REJECTS: ") + bugName(bug), !caughtBy.empty(), caughtBy.empty() ? "NOT CAUGHT" : "first caught by: " + caughtBy);
+    }
+
+
+    // ---------------- 2b. the registered K = 4096: exact small-integer data ----------------
+    {
+        const int M = 2, N = 256, K = 4096;
+        std::vector<uint16_t> X, Wt; fill_small_ints(X, static_cast<size_t>(M) * K, 11); fill_small_ints(Wt, static_cast<size_t>(N) * K, 12);
+        const auto pos = sampled_positions(M, N, 5, 0);
+        enum Kind { Rne, Trunc, Half, F16, SplitBf16, AccBf16, FirstQuarterOnly };
+        auto impl = [&](Kind kd) {
+            std::vector<uint16_t> out(static_cast<size_t>(M) * N);
+            for (int m = 0; m < M; ++m) for (int n = 0; n < N; ++n) {
+                float acc = 0.0f, part[4] = {0, 0, 0, 0};
+                for (int k = 0; k < K; ++k) {
+                    const float t = to_float(X[static_cast<size_t>(m) * K + k]) * to_float(Wt[static_cast<size_t>(n) * K + k]);
+                    acc += t; part[k / (K / 4)] += t;
+                    if (kd == AccBf16) acc = to_float(from_float_rne(acc));
+                }
+                uint16_t o;
+                switch (kd) {
+                    case Trunc: o = from_float_truncate(acc); break;
+                    case Half: o = from_float_half_away(acc); break;
+                    case F16: o = from_float_rne(round_to_fp16_value(acc)); break;
+                    case SplitBf16: { float t = 0.0f; for (int q = 0; q < 4; ++q) t += to_float(from_float_rne(part[q])); o = from_float_rne(t); break; }
+                    case FirstQuarterOnly: o = from_float_rne(part[0]); break;
+                    default: o = from_float_rne(acc);
+                }
+                out[static_cast<size_t>(m) * N + n] = o;
+            }
+            return out;
+        };
+        const ExactResult good = exact_sampled_check(M, N, K, X, Wt, impl(Rne), pos);
+        report("exact check at K=4096 accepts the correct implementation (and exercises ties and visible rounding)", good.ok && good.ties > 0 && good.tiesSeparatingHalfAway > 0 && good.inexact > good.checked / 2,
+               "checked=" + std::to_string(good.checked) + " inexact=" + std::to_string(good.inexact) + " ties=" + std::to_string(good.ties) + " ties separating half-away=" + std::to_string(good.tiesSeparatingHalfAway));
+        const std::pair<Kind, const char*> wrong[] = {{Trunc, "truncated store"}, {Half, "round-half-away store"}, {F16, "FP16 store"}, {SplitBf16, "split-K with BF16 partial sums"},
+                                                      {AccBf16, "BF16 accumulation"}, {FirstQuarterOnly, "three quarters of K dropped"}};
+        for (const auto& w : wrong) {
+            const ExactResult r = exact_sampled_check(M, N, K, X, Wt, impl(w.first), pos);
+            report(std::string("exact check at K=4096 REJECTS: ") + w.second, !r.ok, "bad=" + std::to_string(r.bad) + " of " + std::to_string(r.checked));
+        }
+        // the recorded limit: the random-data tolerance at K = 4096 is wide enough to accept truncation, so it cannot be the rounding evidence
+        Fixture rf = random_fixture(4, 64, 4096, 21, "limit");
+        Reference rr = reference(rf.M, rf.N, rf.K, rf.x, rf.w);
+        std::vector<uint16_t> tr(static_cast<size_t>(rf.M) * rf.N);
+        for (int m = 0; m < rf.M; ++m) for (int n = 0; n < rf.N; ++n) { float acc = 0.0f; for (int k = 0; k < rf.K; ++k) acc += to_float(rf.x[static_cast<size_t>(m) * rf.K + k]) * to_float(rf.w[static_cast<size_t>(n) * rf.K + k]); tr[static_cast<size_t>(m) * rf.N + n] = from_float_truncate(acc); }
+        report("RECORDED LIMIT: at K=4096 on random data the tolerance ACCEPTS truncated stores (the exact check above is the rounding evidence)", check(rf.M, rf.N, rf.K, tr, rr, false).ok);
+        // rulings: flush to zero of a subnormal-magnitude result is accepted and counted; zero for a normal result is rejected; the sign of zero is not judged
+        const Fixture sp = specials(); const Reference sr = reference(sp.M, sp.N, sp.K, sp.x, sp.w);
+        std::vector<uint16_t> so = naive(sp, Bug::None);
+        std::vector<uint16_t> flushed = so; for (int n = 0; n < sp.N; ++n) flushed[static_cast<size_t>(4) * sp.N + n] = 0;
+        const CheckResult cf = check(sp.M, sp.N, sp.K, flushed, sr, false);
+        report("ruling: a subnormal-magnitude result returned as zero is accepted and COUNTED (4 columns flushed)", cf.ok && cf.flushed == sp.N, "flushed=" + std::to_string(cf.flushed));
+        std::vector<uint16_t> zeroed = so; zeroed[static_cast<size_t>(1) * sp.N + 0] = 0;   // row 1 column 0 is +Inf in the reference
+        report("ruling does not widen: zero where the reference is infinite is rejected", !check(sp.M, sp.N, sp.K, zeroed, sr, false).ok);
+        std::vector<uint16_t> negz = so; for (int n = 0; n < sp.N; ++n) negz[static_cast<size_t>(3) * sp.N + n] = 0x8000u;
+        report("ruling: the sign of a zero result is not judged (-0 accepted for the all -0 row)", check(sp.M, sp.N, sp.K, negz, sr, false).ok);
+        const Fixture ones = all_ones(4096); const Reference orf = reference(ones.M, ones.N, ones.K, ones.x, ones.w);
+        std::vector<uint16_t> zeros(static_cast<size_t>(ones.M) * ones.N, 0);
+        report("ruling does not widen: an all-zero output where the reference is 4096 is rejected by the tolerance path", !check(ones.M, ones.N, ones.K, zeros, orf, false).ok);
+        // the cancellation fixture can fail now
+        const Fixture cf4 = cancellation(4096); const Reference cr = reference(cf4.M, cf4.N, cf4.K, cf4.x, cf4.w);
+        std::vector<uint16_t> allzero(static_cast<size_t>(cf4.M) * cf4.N, 0);
+        report("cancellation fixture (exact integers around 2^20) rejects an all-zero output (the random version accepted it)", !check(cf4.M, cf4.N, cf4.K, allzero, cr, cf4.exact).ok);
     }
 
     // ---------------- 3. the dispatcher, end to end through the stub ----------------
@@ -269,16 +335,53 @@ int main() {
         const auto status = disp.gemm(d, X, W, Y, 0);
         report("workspace allocation failure returns ERROR without launching", status == hlt::Status::ERROR && be.calls.empty());
         report("failed workspace allocations are not cached or counted as successful", disp.stats().workspaces_created == 0);
+        d.workspace_bytes = 0;
+        report("a null zero-byte workspace is valid and reaches the backend", disp.gemm(d, X, W, Y, 0) == hlt::Status::OK && be.calls.size() == 1);
     }
 
-    // ---------------- 5. the tolerance is neither too loose nor too tight ----------------
+
+    // ---------------- 4b. failures are not cached; nothing is created during capture ----------------
+    {
+        alignas(256) static uint16_t X[64 * 64], W[64 * 64], Y[64 * 64];
+        hlt::GemmDesc d = hlt::GemmDesc::packed(32, 64, 64);
+        {
+            hlt::StubBackend be; be.execute = false; hlt::Dispatcher<hlt::StubBackend> disp(be);
+            be.failAllocs = 1;
+            hlt::Status s1 = disp.gemm(d, X, W, Y, 0);
+            hlt::Status s2 = disp.gemm(d, X, W, Y, 0);
+            report("a failed workspace allocation returns ERROR and is NOT cached: the next call allocates and succeeds",
+                   s1 == hlt::Status::ERROR && s2 == hlt::Status::OK && disp.stats().alloc_failures == 1 && disp.stats().workspaces_created == 1 && be.calls.size() == 1 && be.calls[0].ws != nullptr);
+        }
+        {
+            hlt::StubBackend be; be.execute = false; hlt::Dispatcher<hlt::StubBackend> disp(be);
+            be.failCreates = 1;
+            hlt::Status s1 = disp.gemm(d, X, W, Y, 0);
+            hlt::Status s2 = disp.gemm(d, X, W, Y, 0);
+            report("an API error while building a plan returns ERROR and is NOT cached as unsupported: the retry builds the plan",
+                   s1 == hlt::Status::ERROR && s2 == hlt::Status::OK && disp.stats().errors == 1 && disp.stats().unsupported == 0);
+        }
+        {
+            hlt::StubBackend be; be.execute = false; hlt::Dispatcher<hlt::StubBackend> disp(be);
+            be.capturingStreams.push_back(7);
+            hlt::Status s1 = disp.gemm(d, X, W, Y, 7);
+            report("under capture a call with no cached plan creates nothing and returns ERROR (a capture refusal)", s1 == hlt::Status::ERROR && be.creates.load() == 0 && disp.stats().capture_refusals == 1 && be.workspaceAllocs.empty());
+            disp.gemm(d, X, W, Y, 3);                                  // warm the key on another stream: plan exists, no workspace for stream 7 yet
+            hlt::Status s2 = disp.gemm(d, X, W, Y, 7);
+            report("under capture a cached plan but no workspace for THIS stream: refused, no allocation", s2 == hlt::Status::ERROR && disp.stats().workspaces_created == 1 && disp.stats().capture_refusals == 2);
+            be.capturingStreams.clear(); disp.gemm(d, X, W, Y, 7); be.capturingStreams.push_back(7);
+            hlt::Status s3 = disp.gemm(d, X, W, Y, 7);
+            report("under capture a warmed (plan, stream) pair runs normally with nothing created", s3 == hlt::Status::OK && disp.stats().plans_created == 1 && disp.stats().workspaces_created == 2);
+        }
+    }
+
+    // ---------------- 5. the tolerance at a small K ----------------
     {
         Fixture f = random_fixture(9, 72, 264, 5, "tolerance");
         Reference r = reference(f.M, f.N, f.K, f.x, f.w);
         std::vector<uint16_t> good = naive(f, Bug::None);
         size_t big = 0; for (size_t i = 0; i < good.size(); ++i) if (std::fabs(static_cast<double>(r.y[i])) > std::fabs(static_cast<double>(r.y[big]))) big = i;
         std::vector<uint16_t> off = good; off[big] = static_cast<uint16_t>(off[big] + 3);        // three BF16 steps away: far beyond ulp + gamma_K * S here
-        report("tolerance is not too loose: an element three BF16 steps off is rejected", !check(f.M, f.N, f.K, off, r, false).ok);
+        report("tolerance at K=264 is not too loose: an element three BF16 steps off is rejected (this does NOT transfer to K=4096)", !check(f.M, f.N, f.K, off, r, false).ok);
         std::vector<uint16_t> rev(good.size());
         for (int m = 0; m < f.M; ++m) for (int n = 0; n < f.N; ++n) {
             float acc = 0.0f;

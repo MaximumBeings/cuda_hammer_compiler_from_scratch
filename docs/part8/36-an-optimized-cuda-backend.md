@@ -956,6 +956,19 @@ struct Plan {
 };
 
 
+// STRUCTURAL GUARD. hammer_core.hpp's boundedReductionFusionPass (Chapter 18, unedited) emits a single-step binary node with
+// out.addBinary(op, externalInputs[0], externalInputs[1]). When both operands of that node are the SAME value, the external inputs are
+// de-duplicated to ONE entry and externalInputs[1] is read out of bounds. Under -D_GLIBCXX_ASSERTIONS the generator aborts there, under
+// AddressSanitizer it reports a heap-buffer-overflow, and without either it happens to read a stale value (an earlier version of this file
+// asserted that stale value, which asserted undefined behaviour; it no longer does). The pattern is any binary node whose two operands are
+// the same node: y = t*t with t materialised, or y = a*a with a a plain input. The generator therefore REFUSES to run the fusion pass on a
+// graph that contains it. The rematerializing rewrite removes it from the cases below (the clones give the node distinct operands).
+static bool hasSelfUse(const Graph& g) {
+    for (const auto& n : g.nodes())
+        if (n->op != OpKind::Input && n->op != OpKind::Const && n->inputs.size() == 2 && n->inputs[0].nodeId == n->inputs[1].nodeId) return true;
+    return false;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Rematerialization (post-hoc, Part 8 Chapter 41). Chapter 16's pass materializes an elementwise result that has
 // two consumers (diamond's t5: one feeds the Sum, one feeds the output), because inlining it into both would
@@ -1097,6 +1110,7 @@ static Plan makePlan(const Workload& w, long long N, bool fuse, bool remat = fal
     }
     Plan p;
     if (!fuse) { p.graph = std::move(g); p.shapes = shapes; p.counts = counts; return p; }
+    if (hasSelfUse(g)) { std::fprintf(stderr, "generator: refusing to fuse a graph with a binary node whose two operands are the same value (see hasSelfUse)\n"); std::exit(2); }
     FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
     for (const auto& n : fr.graph.nodes()) {
         int oldId = fr.representativeOldId.at(n->id);
@@ -1144,6 +1158,7 @@ static bool fusionPreservesSemantics(const Workload& w, std::string& report) {
 // without it (materialise). planTraffic() is that count: every fused kernel reads each distinct full-size input once and writes its
 // output once if it is full-size; scalars (reduction results) are free.
 static long long planTraffic(const Graph& g, const std::map<int, long long>& counts, long long N) {
+    if (hasSelfUse(g)) return -1;      // the fusion pass cannot be run on this graph (see hasSelfUse)
     FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
     std::map<int, long long> c;
     for (const auto& n : fr.graph.nodes()) c[n->id] = counts.at(fr.representativeOldId.at(n->id));
@@ -1165,10 +1180,11 @@ struct RematCase {
     int expectK = -1, expectF = -1;
     int expectForcedCones = -1;            // cones taken when the profitability test is skipped (legality still applies)
     int trafficMaterialise = -1, trafficRecompute = -1;   // floats per element for the whole plan, without / with the rewrite
-    // The fused plan of the UNREWRITTEN graph (the "materialise" arm) must also compute the right answer. One case is a documented
-    // exception: hammer_core.hpp's fusion pass gives y = t*t (a materialised node used twice by one consumer) a wrong second operand.
-    // That file is not edited in this chapter; the case asserts the defect is still present, so a future fix shows up as a failure here.
-    bool knownKeepDefect = false;
+    // The fused plan of the UNREWRITTEN graph (the "materialise" arm) must also compute the right answer, EXCEPT for a graph that contains a
+    // binary node with the same value on both operands: hammer_core.hpp's fusion pass reads out of bounds there (see hasSelfUse), so the
+    // generator refuses to build that arm. The flag below says the case is such a graph; the case then asserts that the guard fires, that no
+    // fusion pass was run on the unrewritten graph, and that the rewritten graphs (which no longer contain the pattern) are still correct.
+    bool selfUseGuard = false;
     int expectClones = -1;                 // number of cloned nodes in the auto plan (a clone of a reduction would show up here)
 };
 static bool rematSelfChecks(std::string& report) {
@@ -1207,7 +1223,7 @@ static bool rematSelfChecks(std::string& report) {
             Value t = g.addUnary(OpKind::ReLU, v["a"], "t");
             Value existing = g.addUnary(OpKind::ReLU, v["a"], "t_r1");
             Value square = g.addBinary(OpKind::Mul, t, t, "square");
-            g.addBinary(OpKind::Add, square, existing, "y"); }},
+            g.addBinary(OpKind::Add, square, existing, "y"); }, {}, "", -1, -1, -1, -1, -1, true},
         {"the cone IS the output: nothing to clone, even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
             g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }, {}, "", -1, -1, 0},
         {"a shared REDUCTION is never cloned, even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
@@ -1269,6 +1285,7 @@ static bool rematSelfChecks(std::string& report) {
             std::map<int, long long> counts2;
             for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
             auto B = evaluateArrays(r, inputs, counts2);
+            if (hasSelfUse(r)) { o.worst = 1e9f; o.traffic = -1; return o; }   // the rewrite must remove the pattern; the fusion pass is never run on it
             FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
             std::map<int, long long> counts3;
             for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
@@ -1282,9 +1299,10 @@ static bool rematSelfChecks(std::string& report) {
             return o;
         };
         const Outcome au = trial(false), fo = trial(true);
+        const bool guardFires = hasSelfUse(g);
         const long long keepTraffic = planTraffic(g, counts, N);
         float keepWorst = 0.0f;
-        {
+        if (!guardFires) {
             FusionResult kf = boundedReductionFusionPass(g, counts, 1000000);
             std::map<int, long long> kc;
             for (const auto& n : kf.graph.nodes()) kc[n->id] = counts.at(kf.representativeOldId.at(n->id));
@@ -1295,10 +1313,9 @@ static bool rematSelfChecks(std::string& report) {
         }
         bool right = (au.rs.cones == rc.expectCones) && au.worst <= 1e-5f && fo.worst <= 1e-5f;
         std::string detail;
-        if (rc.knownKeepDefect) {
-            detail += " KNOWN DEFECT in hammer_core.hpp: the fused plan WITHOUT the rewrite differs from the graph by " + std::to_string(keepWorst) + ";";
-            if (keepWorst <= 1e-5f) { right = false; detail += " the defect is GONE, update this case;"; }
-        } else if (keepWorst > 1e-5f) { right = false; detail += " the unrewritten fused plan is WRONG (worst " + std::to_string(keepWorst) + ");"; }
+        if (guardFires != rc.selfUseGuard) { right = false; detail += std::string(" the self-use guard ") + (guardFires ? "FIRED but the case does not expect it;" : "did NOT fire but the case expects it;"); }
+        if (guardFires) detail += " self-use guard: the unrewritten graph has a binary node with the same operand twice, so its fusion pass was NOT run (out-of-bounds in hammer_core.hpp);";
+        else if (keepWorst > 1e-5f) { right = false; detail += " the unrewritten fused plan is WRONG (worst " + std::to_string(keepWorst) + ");"; }
         if (rc.expectForcedCones >= 0 && fo.rs.cones != rc.expectForcedCones) { right = false; detail += " forced cones=" + std::to_string(fo.rs.cones) + " (expected " + std::to_string(rc.expectForcedCones) + ");"; }
         for (const RematCandidate& cd : fo.rs.cands) if (cd.take && (cd.name == "y" || cd.name == "s")) { right = false; detail += " forced pass took " + cd.name + ";"; }
         if (rc.expectClones >= 0 && au.rs.clones != rc.expectClones) { right = false; detail += " clones=" + std::to_string(au.rs.clones) + " (expected " + std::to_string(rc.expectClones) + ");"; }
@@ -1311,7 +1328,7 @@ static bool rematSelfChecks(std::string& report) {
                 if (rc.expectK >= 0 && (cd->uses != rc.expectK || cd->F != rc.expectF)) { right = false; detail += " EXPECTED k=" + std::to_string(rc.expectK) + " F=" + std::to_string(rc.expectF) + ";"; }
             }
         }
-        if (rc.trafficMaterialise >= 0) {
+        if (rc.trafficMaterialise >= 0 && !guardFires) {
             detail += " plan traffic: materialise " + std::to_string(keepTraffic) + ", recompute " + std::to_string(fo.traffic) + ";";
             if (keepTraffic != rc.trafficMaterialise || fo.traffic != rc.trafficRecompute) { right = false; detail += " EXPECTED " + std::to_string(rc.trafficMaterialise) + " and " + std::to_string(rc.trafficRecompute) + ";"; }
         }
@@ -2022,7 +2039,7 @@ MUTATIONS = [
     ("gemm t64: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aLd && aRowOk && k0 \+ aK < K\) \?", "ra = (aLd && aRowOk) ?"),
     ("gemm t64: two rows of the 4-row register tile use the same A value", "hammer_gemm_generated.cuh", r"const float af\[4\] = \{a0\.x, a0\.y, a0\.z, a0\.w\};", "const float af[4] = {a0.x, a0.x, a0.z, a0.w};"),
     # ---- CPU regressions for the independent preflight corrections ----
-    ("preflight: a failed nonzero workspace allocation reaches the backend", "120_lt_gemm_core.hpp", r"if \(\!p && g\.workspace_bytes != 0\) return Status::ERROR;", ""),
+    ("preflight: a null zero-byte workspace is incorrectly rejected", "120_lt_gemm_core.hpp", r"!p && g\.workspace_bytes != 0", "!p"),
     ("preflight: invalid descriptors and operands are accepted", "120_lt_gemm_core.hpp", r"        if \(g\.M <= 0[^\n]+return Status::ERROR;\n", ""),
     ("preflight: backend ERROR is counted as an honest refusal", "120_lt_gemm_core.hpp", r"status == Status::UNSUPPORTED && output_untouched", "status != Status::OK && output_untouched"),
     # ---- Chapter 42: the BF16 projection's tester, mapping and dispatcher (CPU stub, 124_lt_self_test.cc) ----
@@ -2049,6 +2066,14 @@ MUTATIONS = [
     ("lt: the checker treats a NaN output as a pass", "122_bf16_reference.hpp", r"else if \(is_nan_bf16\(o\)\) \{ pass = false;", "else if (is_nan_bf16(o)) { pass = true;"),
     ("lt: the checker ignores the BF16 overflow-to-infinity rule", "122_bf16_reference.hpp", r"else if \(\(from_double_rne\(ref\) & 0x7FFFu\) == 0x7F80u\) \{", "else if (false) {"),
     ("lt: the reference rounds the exact sum half-away from zero", "122_bf16_reference.hpp", r"std::nearbyint\(a / q\) \* q;", "std::floor(a / q + 0.5) * q;"),
+    # ---- Chapter 42 review round: failure handling, capture refusal, the exact check, the flush ruling, the self-use guard ----
+    ("lt: a failed workspace allocation is cached as a null workspace", "120_lt_gemm_core.hpp", r"if \(!p && g\.workspace_bytes != 0\) \{ \+\+stats_\.alloc_failures; return Status::ERROR; \}", ""),
+    ("lt: an API error while building a plan is cached as unsupported", "120_lt_gemm_core.hpp", r"if \(!plan && why == Status::ERROR\) \{ \+\+stats_\.errors; return Status::ERROR; \}", ""),
+    ("lt: a plan may be created while the stream is being captured", "120_lt_gemm_core.hpp", r"if \(be_\.capturing\(st\)\) \{ \+\+stats_\.capture_refusals; return Status::ERROR; \}\n(\s+)Status why", r"\n\1Status why"),
+    ("lt: a workspace may be allocated while the stream is being captured", "120_lt_gemm_core.hpp", r"if \(be_\.capturing\(st\)\) \{ \+\+stats_\.capture_refusals; return Status::ERROR; \}\n(\s+)void\* p", r"\n\1void* p"),
+    ("lt: the exact check at the registered K never compares the output", "122_bf16_reference.hpp", r"if \(o != want\) \{ if \(r\.bad == 0\)", "if (false) { if (r.bad == 0)"),
+    ("lt: the flush-to-zero ruling accepts a zero for any non-zero reference", "122_bf16_reference.hpp", r"else if \(std::fabs\(ref\) < std::ldexp\(1\.0, -126\) && \(o & 0x7FFFu\) == 0 && ref != 0\.0\)", "else if ((o & 0x7FFFu) == 0 && ref != 0.0)"),
+    ("remat guard: the self-use guard never fires (the fusion pass would run on y = t*t)", "110_hammer_bench_codegen.cc", r"n->inputs\[0\]\.nodeId == n->inputs\[1\]\.nodeId\) return true;", "false) return true;"),
 ]
 
 
@@ -2105,9 +2130,13 @@ def one_gen(args, name, fname, pat, rep):
         try:
             r = run([str(exe), "--out", str(out), "--v1-sizes", "256,259"], td, timeout=300)
         except subprocess.TimeoutExpired:
-            return name, True, "%d substitution(s); the generator hung" % n
-        lines = [ln.strip()[:110] for ln in r.stdout.splitlines() if ln.strip().startswith("FAIL")]
-        return name, r.returncode != 0, "%d substitution(s); generator exit status %d; %s" % (n, r.returncode, "; ".join(lines[:3]) or "no FAIL line")
+            return name, False, "%d substitution(s); the generator HUNG: a hang is not an assertion, so it does not count as caught" % n
+        lines = [ln.strip()[:110] for ln in re.findall(r"^\s*FAIL.*$", r.stdout, re.M)]
+        # Caught means the generator's OWN held-out checks said FAIL (exit status 1 with a FAIL line). A crash (a signal) or a nonzero exit with no FAIL line
+        # is reported but does not count: it could come from anything, which is how the earlier undefined behaviour in the fusion pass would have hidden.
+        caught = r.returncode != 0 and bool(lines)
+        tag = "" if caught else (" [NOT COUNTED: no FAIL line; exit status %d]" % r.returncode if r.returncode != 0 else "")
+        return name, caught, "%d substitution(s); generator exit status %d; %s%s" % (n, r.returncode, "; ".join(lines[:3]) or "no FAIL line", tag)
 
 
 def one(args, name, fname, pat, rep):
@@ -2150,16 +2179,27 @@ def main():
     if base2 is None or base2[1] != 0:
         print("BASELINE FAILED for 124_lt_self_test.cc: %s" % (err2 or base2))
         return 2
-    print("baseline: %d Chapter 42 CPU checks, 0 failed\n" % base2[0])
+    print("baseline: %d Chapter 42 CPU checks, 0 failed" % base2[0])
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td); exe = td / "gen_base"; (td / "out").mkdir()
+        c = run(["g++", "-std=c++17", "-O1", "-I" + str(a.code), str(a.code / "110_hammer_bench_codegen.cc"), "-o", str(exe)], td)
+        rb = None if c.returncode else run([str(exe), "--out", str(td / "out"), "--v1-sizes", "256,259"], td, timeout=300)
+        if rb is None or rb.returncode != 0 or "held-out checks: all passed" not in rb.stdout or re.search(r"^\s*FAIL", rb.stdout, re.M):
+            print("BASELINE FAILED for the unmutated generator under the suite's own settings (-O1, --v1-sizes 256,259): %s" % ((c.stderr[-300:] if c.returncode else (rb.stdout[-300:] + rb.stderr[-200:]))))
+            return 2
+        print("baseline: the unmutated generator exits 0 with all held-out checks passed (the generator mutations are measured against this)\n")
     bad = 0
+    crash_only = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         muts = [m for m in MUTATIONS if a.only in m[0]]
         futs = [ex.submit(one, a, *m) for m in muts]
         for f in futs:
             name, caught, detail = f.result()
-            print("%-9s %s\n          %s" % ("CAUGHT" if caught else "MISSED", name, detail))
+            only_crash = caught and "CRASH@" in detail and "FAIL" not in detail.replace("failed", "")
+            crash_only += 1 if only_crash else 0
+            print("%-9s %s\n          %s%s" % ("CAUGHT" if caught else "MISSED", name, detail, "  [caught only by a crash or timeout, not by an assertion]" if only_crash else ""))
             bad += 0 if caught else 1
-    print("\n%d mutations, %d caught, %d missed" % (len(muts), len(muts) - bad, bad))
+    print("\n%d mutations, %d caught, %d missed, %d of the caught only by a crash or timeout" % (len(muts), len(muts) - bad, bad, crash_only))
     return 1 if bad else 0
 
 

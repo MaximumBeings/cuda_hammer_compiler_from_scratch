@@ -27,6 +27,7 @@ jobs:
         run: |
           python -m mkdocs build --strict
           python tools/verify_part8.py
+          python docs/part8/code/117_collect_results.py --self-test
           python tests/test_part8_evidence.py
           python tests/test_ablation_gate.py
           python tools/verify_projection_execution.py
@@ -80,6 +81,7 @@ jobs:
         run: |
           python -m mkdocs build --strict
           python tools/verify_part8.py
+          python docs/part8/code/117_collect_results.py --self-test
           python tests/test_part8_evidence.py
           python tests/test_ablation_gate.py
           python tools/verify_projection_execution.py

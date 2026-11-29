@@ -423,6 +423,217 @@ def gemm_tables(g, out):
         out.append("")
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# Chapter 42: the FROZEN evaluator for acceptance criteria A1 to A8 of the BF16 projection (125_bench_lt_projection.cu).
+# It is written, self-tested on synthetic rows and committed BEFORE any GPU run, so the verdicts cannot be shaped by the data. Every
+# threshold below is the registered one in Section 42.5 and 42.6 of the chapter. A verdict is PASS, FAIL, UNDECIDED (the method or the data
+# cannot support either), VOID (a criterion it depends on failed) or MANUAL (needs a human, for example the nsys kernel names).
+# ----------------------------------------------------------------------------------------------------------------------
+
+LT_PREFILL_RATIO_MAX = 1.05       # A4: ratio of medians in each batch
+LT_AUDIT_RATIO_MIN = 0.97         # A4: below this the result is held until an identity audit
+LT_HOST_LIMIT_US = 1.0            # A5: upper bound of the 95 percent interval
+LT_VOID_GROUP_FRACTION = 0.25     # A5: a batch with more void groups than this fraction of its groups is voided
+LT_CLOCK_DRIFT_MAX = 0.05         # A4, A5, A6: a batch whose SM clock varies by more than this fraction is voided
+
+
+def lt_parse_clocks(path):
+    """clocks.csv from `TZ=UTC nvidia-smi --query-gpu=timestamp,clocks.sm --format=csv,noheader,nounits -lms 100`; returns [(unix_us, mhz)]."""
+    import datetime
+    rows = []
+    with open(path) as fh:
+        for ln in fh:
+            parts = [x.strip() for x in ln.split(",")]
+            if len(parts) < 2:
+                continue
+            try:
+                t = datetime.datetime.strptime(parts[0], "%Y/%m/%d %H:%M:%S.%f").replace(tzinfo=datetime.timezone.utc)
+                rows.append((t.timestamp() * 1e6, float(parts[1])))
+            except ValueError:
+                continue
+    return rows
+
+
+def lt_batch_clock_ok(row, clocks):
+    """None when no clock log was supplied (the caller then says UNDECIDED), else True/False."""
+    if clocks is None:
+        return None
+    t0, t1 = row.get("unix_start_us"), row.get("unix_end_us")
+    if t0 is None or t1 is None:
+        return None
+    pts = [mhz for (t, mhz) in clocks if t0 <= t <= t1]
+    if len(pts) < 2:
+        return None
+    return (max(pts) - min(pts)) / max(pts) <= LT_CLOCK_DRIFT_MAX
+
+
+def lt_evaluate(a, b=None, clocks=None):
+    """a: results of the correctness/identity/capture process; b: results of the timing process (may be the same dict). Returns an ordered dict id -> (verdict, why)."""
+    v = {}
+    c = (a or {}).get("correctness")
+    if c is None:
+        v["A1"] = ("NOT_RUN", "no correctness section")
+    else:
+        why = []
+        bad = c["failed"] > 0 or c["fixtures_error"] > 0 or c["silent_wrong_outputs"] > 0 or c["aligned_served"] == 0 or len(c["registered"]) != 3 or not all(r["ok"] for r in c["registered"])
+        if bad:
+            v["A1"] = ("FAIL", "failed=%d errors=%d silent=%d aligned_served=%d registered_ok=%s" % (c["failed"], c["fixtures_error"], c["silent_wrong_outputs"], c["aligned_served"], [r["ok"] for r in c["registered"]]))
+        else:
+            rne = c.get("rne_hypothesis", "UNDECIDED")
+            v["A1"] = ("PASS", "all served fixtures and the three registered shapes pass; rounding hypothesis (nearest-even store, FP32 partial sums): %s; %d aligned fixtures refused" % (rne, c["aligned_refused"]))
+    # A2 and A3: identity must hold in EVERY process that timed anything
+    procs = [x for x in (a, b) if x is not None]
+    idrows, a3 = [], []
+    for x in procs:
+        idn = x.get("identity")
+        if idn is None:
+            v["A2"] = ("NOT_RUN", "a process has no identity section"); break
+        idrows += idn["rows"]; a3.append(idn["a3_plans_equal_keys"])
+        if sorted(r["shape"] for r in idn["rows"]) != ["D1", "D2", "P1"]:
+            v["A2"] = ("FAIL", "identity must contain exactly P1, D1 and D2 in each process"); break
+    else:
+        okrows = all(r["bitwise_equal"] and r["algo_equal"] and r["kernel_sequence_equal"] and r["captures_ok"] and r["kernels_hammer"] > 0 for r in idrows)
+        versions = {x["identity"]["cublaslt_version"] for x in procs}
+        if okrows and len(versions) == 1:
+            v["A2"] = ("PASS", "bitwise, whole-algorithm and kernel-sequence identity in %d process(es); nsys kernel names: MANUAL" % len(procs))
+        else:
+            v["A2"] = ("FAIL", "identity rows ok=%s, library versions=%s" % (okrows, sorted(versions)))
+        cap = (b or a or {}).get("capture")
+        created = 0 if cap is None else cap["plans_created_during_capture"] + cap["workspaces_created_during_capture"]
+        v["A3"] = ("PASS", "plans equal keys in every process; nothing created inside a capture") if all(a3) and created == 0 else ("FAIL", "a3=%s created_in_capture=%s" % (a3, created))
+    v.setdefault("A3", ("NOT_RUN", "no identity section"))
+    cap = (b or a or {}).get("capture") or (a or {}).get("capture")
+    if cap is None:
+        v["A7"] = ("NOT_RUN", "no capture section")
+    else:
+        keys = ["warm_calls_ok", "captured_calls_ok", "capture_ended_ok", "graph_replay_bitwise_equal_to_eager", "two_streams_bitwise_equal_to_serial"]
+        ok = all(cap[k] for k in keys) and cap["plans_created_during_capture"] == 0 and cap["workspaces_created_during_capture"] == 0 and cap["capture_refusals_during_capture"] == 0
+        if not ok:
+            v["A7"] = ("FAIL", {k: cap[k] for k in keys})
+        else:
+            v["A7"] = ("PASS", "graph replay equals eager, nothing created under capture" + ("" if cap["two_stream_workspace_exercised"] else "; two-stream workspace sharing NOT EXERCISED (the chosen algorithm needs no workspace)"))
+    v["A8"] = ("PASS", "no silent wrong outputs, no errors") if c is not None and c["silent_wrong_outputs"] == 0 and c["fixtures_error"] == 0 else (("FAIL", "silent wrong outputs or errors") if c is not None else ("NOT_RUN", "no correctness section"))
+    gate = [v.get(k, ("NOT_RUN", ""))[0] for k in ("A1", "A2", "A3", "A7")]
+    t = b if b is not None else a
+    if any(g != "PASS" for g in gate):
+        for k in ("A4", "A5", "A6"):
+            v[k] = ("VOID", "A1, A2, A3 and A7 must all pass before any timing counts (stop rule)")
+        return v
+    # A4
+    lat = [r for r in (t or {}).get("latency", []) if r["shape"] == "P1"]
+    if len(lat) < 3:
+        v["A4"] = ("NOT_RUN", "fewer than three P1 batches")
+    else:
+        cl = [lt_batch_clock_ok(r, clocks) for r in lat]
+        if any(x is None for x in cl):
+            v["A4"] = ("UNDECIDED", "no usable clock log for every batch (clocks.csv is required)")
+        elif not all(cl):
+            v["A4"] = ("UNDECIDED", "a batch's SM clock drifted by more than %.0f percent" % (100 * LT_CLOCK_DRIFT_MAX))
+        else:
+            ratios = [r["ratio"] for r in lat]
+            if any(x > LT_PREFILL_RATIO_MAX for x in ratios): v["A4"] = ("FAIL", "ratios %s" % ratios)
+            elif any(x < LT_AUDIT_RATIO_MIN for x in ratios): v["A4"] = ("AUDIT_REQUIRED", "ratio below %.2f: an identity audit must pass before this counts: %s" % (LT_AUDIT_RATIO_MIN, ratios))
+            else: v["A4"] = ("PASS", "ratios %s" % ratios)
+    # A5
+    host = [r for r in (t or {}).get("host", [])]
+    parts = {}
+    for sh in ("D1", "D2"):
+        rs = [r for r in host if r["shape"] == sh]
+        if len(rs) < 3: parts[sh] = ("NOT_RUN", "fewer than three batches"); continue
+        cl = [lt_batch_clock_ok(r, clocks) for r in rs]
+        if any(x is None for x in cl): parts[sh] = ("UNDECIDED", "no usable clock log for every batch"); continue
+        if not all(cl): parts[sh] = ("UNDECIDED", "a batch's SM clock drifted by more than %.0f percent" % (100 * LT_CLOCK_DRIFT_MAX)); continue
+        if not all(r["method_valid"] for r in rs): parts[sh] = ("UNDECIDED", "null or positive control failed in a batch: the method cannot support the claim"); continue
+        hv = [next(x for x in r["comparisons"] if x["label"] == "hammer_vs_direct") for r in rs]
+        used = [x["groups_used"] + x["groups_void"] for x in hv]
+        if any(x["groups_void"] > LT_VOID_GROUP_FRACTION * u for x, u in zip(hv, used)): parts[sh] = ("UNDECIDED", "more than a quarter of the groups were void in a batch"); continue
+        his = [x["ci95_hi_us"] for x in hv]; los = [x["ci95_lo_us"] for x in hv]
+        if all(h < LT_HOST_LIMIT_US for h in his): parts[sh] = ("PASS", "upper bounds %s" % his)
+        elif any(l >= LT_HOST_LIMIT_US for l in los): parts[sh] = ("FAIL", "lower bounds %s" % los)
+        else: parts[sh] = ("UNDECIDED", "an interval straddles one microsecond: upper bounds %s" % his)
+    order = ["FAIL", "UNDECIDED", "NOT_RUN", "PASS"]
+    worst = min(parts.values(), key=lambda p: order.index(p[0]))
+    v["A5"] = (worst[0], "; ".join("%s: %s (%s)" % (k, p[0], p[1]) for k, p in parts.items()))
+    # A6
+    inc = (t or {}).get("incumbent", {})
+    rows = inc.get("rows", []) if isinstance(inc, dict) else []
+    res6 = []
+    for sh in ("P1", "D1", "D2"):
+        rs = [r for r in rows if r["shape"] == sh]
+        if len(rs) < 3: res6.append((sh, "NOT_RUN")); continue
+        cl = [lt_batch_clock_ok(r, clocks) for r in rs]
+        if any(x is None for x in cl) or not all(cl): res6.append((sh, "UNDECIDED")); continue
+        res6.append((sh, "PASS" if all(r.get("incumbent_correct_vs_relu_reference", False) and r["hammer_p90_us"] < r["incumbent_p10_us"] for r in rs) else "FAIL"))
+    w6 = min(res6, key=lambda p: order.index(p[1]))
+    v["A6"] = (w6[1], ", ".join("%s %s" % p for p in res6) + "; the incumbent's error is in the JSON (relu reference; elements that carry information are counted)")
+    return v
+
+
+def lt_table(v):
+    out = ["| criterion | verdict | evidence |", "|---|---|---|"]
+    for k in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"):
+        verdict, why = v.get(k, ("NOT_RUN", ""))
+        out.append("| %s | %s | %s |" % (k, verdict, str(why).replace("|", "/")))
+    return out
+
+
+def lt_self_test():
+    """Synthetic rows (NOT results) for every branch of the evaluator."""
+    import copy
+    def idrow(sh): return {"shape": sh, "bitwise_equal": True, "algo_equal": True, "kernel_sequence_equal": True, "captures_ok": True, "kernels_hammer": 1, "kernels_direct": 1}
+    def cmp_(lo, hi, void=0): return [{"label": "hammer_vs_direct", "ci95_lo_us": lo, "ci95_hi_us": hi, "groups_used": 600 - void, "groups_void": void}]
+    def batch(sh, i, t0, ratio=1.0): return {"shape": sh, "batch": i, "ratio": ratio, "unix_start_us": t0, "unix_end_us": t0 + 5e4}
+    base = {
+        "correctness": {"failed": 0, "fixtures_error": 0, "silent_wrong_outputs": 0, "aligned_served": 12, "aligned_refused": 0, "rne_hypothesis": "TESTED_PASS", "registered": [{"ok": True}] * 3},
+        "identity": {"cublaslt_version": 120000, "a3_plans_equal_keys": True, "rows": [idrow("P1"), idrow("D1"), idrow("D2")]},
+        "capture": {"warm_calls_ok": True, "captured_calls_ok": True, "capture_ended_ok": True, "graph_replay_bitwise_equal_to_eager": True, "two_streams_bitwise_equal_to_serial": True,
+                    "plans_created_during_capture": 0, "workspaces_created_during_capture": 0, "capture_refusals_during_capture": 0, "two_stream_workspace_exercised": True},
+        "latency": [batch("P1", i, 1e6 * (i + 1)) for i in range(3)],
+        "host": [dict(batch(sh, i, 2e6 + 1e5 * i + (0 if sh == "D1" else 1e6)), method_valid=True, comparisons=cmp_(0.1, 0.6)) for sh in ("D1", "D2") for i in range(3)],
+        "incumbent": {"rows": [dict(batch(sh, i, 4e6 + 1e5 * i), hammer_p90_us=10.0, incumbent_p10_us=20.0, incumbent_correct_vs_relu_reference=True) for sh in ("P1", "D1", "D2") for i in range(3)]},
+    }
+    clocks = [(t * 1e4, 1980.0) for t in range(0, 600)]            # steady clock covering every synthetic batch (one sample per 10 ms)
+    def ev(mut=None, clk=clocks):
+        d = copy.deepcopy(base)
+        if mut: mut(d)
+        return lt_evaluate(d, None, clk)
+    n_checks = [0]
+    def expect(name, key, want, mut=None, clk=clocks):
+        n_checks[0] += 1
+        got = ev(mut, clk)[key][0]
+        assert got == want, "%s: %s expected %s, got %s (%s)" % (name, key, want, got, ev(mut, clk)[key][1])
+    expect("all good", "A1", "PASS"); expect("all good", "A2", "PASS"); expect("all good", "A3", "PASS"); expect("all good", "A4", "PASS")
+    expect("all good", "A5", "PASS"); expect("all good", "A6", "PASS"); expect("all good", "A7", "PASS"); expect("all good", "A8", "PASS")
+    expect("an errored fixture fails A1", "A1", "FAIL", lambda d: d["correctness"].update(fixtures_error=1))
+    expect("no aligned fixture served fails A1", "A1", "FAIL", lambda d: d["correctness"].update(aligned_served=0))
+    expect("a failed registered shape fails A1", "A1", "FAIL", lambda d: d["correctness"]["registered"].__setitem__(1, {"ok": False}))
+    expect("a silent wrong output fails A8", "A8", "FAIL", lambda d: d["correctness"].update(silent_wrong_outputs=1))
+    expect("different algorithm voids timing", "A2", "FAIL", lambda d: d["identity"]["rows"][1].update(algo_equal=False))
+    expect("an A2 failure voids A4", "A4", "VOID", lambda d: d["identity"]["rows"][1].update(algo_equal=False))
+    expect("an A7 failure voids A5", "A5", "VOID", lambda d: d["capture"].update(graph_replay_bitwise_equal_to_eager=False))
+    expect("an empty captured kernel sequence fails A2", "A2", "FAIL", lambda d: d["identity"]["rows"][0].update(kernels_hammer=0))
+    expect("a plan created under capture fails A3", "A3", "FAIL", lambda d: d["capture"].update(plans_created_during_capture=1))
+    expect("a workspace created under capture fails A7", "A7", "FAIL", lambda d: d["capture"].update(workspaces_created_during_capture=1))
+    expect("A4 ratio 1.06 in one batch fails", "A4", "FAIL", lambda d: d["latency"][1].update(ratio=1.06))
+    expect("A4 ratio exactly 1.05 passes", "A4", "PASS", lambda d: d["latency"][1].update(ratio=1.05))
+    expect("A4 ratio 0.95 requires an audit", "A4", "AUDIT_REQUIRED", lambda d: d["latency"][2].update(ratio=0.95))
+    expect("A4 without a clock log is undecided", "A4", "UNDECIDED", None, None)
+    expect("A4 with a drifting clock is undecided", "A4", "UNDECIDED", None, [(t * 1e4, 1980.0 if t % 2 else 1700.0) for t in range(600)])
+    expect("A5 upper bound 1.0 fails to pass (straddle)", "A5", "UNDECIDED", lambda d: d["host"][0].update(comparisons=cmp_(0.5, 1.0)))
+    expect("A5 interval straddling one microsecond is undecided", "A5", "UNDECIDED", lambda d: d["host"][0].update(comparisons=cmp_(0.5, 1.4)))
+    expect("A5 interval wholly above one microsecond fails", "A5", "FAIL", lambda d: d["host"][4].update(comparisons=cmp_(1.2, 1.9)))
+    expect("A5 with a failed control is undecided", "A5", "UNDECIDED", lambda d: d["host"][2].update(method_valid=False))
+    expect("A5 with a quarter of the groups void is undecided", "A5", "UNDECIDED", lambda d: d["host"][3].update(comparisons=cmp_(0.1, 0.6, void=200)))
+    expect("A6 overlapping p10 to p90 ranges fail", "A6", "FAIL", lambda d: d["incumbent"]["rows"][4].update(hammer_p90_us=25.0))
+    expect("missing registered correctness cannot pass", "A1", "FAIL", lambda d: d["correctness"].update(registered=[]))
+    expect("empty identity cannot pass", "A2", "FAIL", lambda d: d["identity"].update(rows=[]))
+    expect("duplicate identity shape cannot pass", "A2", "FAIL", lambda d: d["identity"]["rows"][1].update(shape="P1"))
+    expect("incorrect incumbent cannot establish replacement", "A6", "FAIL", lambda d: d["incumbent"]["rows"][0].update(incumbent_correct_vs_relu_reference=False))
+    got = ev(lambda d: d["capture"].update(two_stream_workspace_exercised=False))["A7"]
+    assert got[0] == "PASS" and "NOT EXERCISED" in got[1], got
+    print("lt evaluator self-test: %d verdict checks passed" % (n_checks[0] + 1))
+
+
 def self_test():
     """Synthetic rows only: proves the script runs, that failures and probe failures are excluded, and that the claims
     logic cannot turn a loss or a missing row into a pass. Prints a banner so the output can never pass for data."""
@@ -555,6 +766,7 @@ def self_test():
     assert "**M = N = K = 1024**" in gtext and "**M = 1024, N = 14336, K = 4096**" in gtext, gtext
     assert gtext.count("| hammer_v2_t64x128 (post-hoc) |") == 1 and gtext.count("| hammer_v2_t128x128 (post-hoc) |") == 1, "each shape's table lists only its own rows"
     print(text)
+    lt_self_test()
     print("\nself-test passed")
 
 
@@ -562,9 +774,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cuda"); ap.add_argument("--python"); ap.add_argument("--gemm"); ap.add_argument("--out")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--lt", help="results_lt.json of the correctness/identity/capture process (Chapter 42)")
+    ap.add_argument("--lt-timing", help="results_lt.json of the timing process, if it is a separate run")
+    ap.add_argument("--clocks", help="clocks.csv from nvidia-smi, run with TZ=UTC")
     a = ap.parse_args()
     if a.self_test:
         self_test()
+        return 0
+    if a.lt:
+        lt_a = json.load(open(a.lt)); lt_b = json.load(open(a.lt_timing)) if a.lt_timing else None
+        lines = lt_table(lt_evaluate(lt_a, lt_b, lt_parse_clocks(a.clocks) if a.clocks else None))
+        text = "\n".join(lines) + "\n"
+        if a.out:
+            open(a.out, "w").write(text); print("wrote", a.out)
+        else:
+            sys.stdout.write(text)
         return 0
     cuda, py, gemm = load(a.cuda), load(a.python), load(a.gemm)
     devs = {(d["device"]["name"], d["device"]["cc"]) for d in (cuda, py, gemm) if d}

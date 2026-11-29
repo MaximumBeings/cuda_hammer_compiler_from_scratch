@@ -1,0 +1,106 @@
+# nvcc release 12.0, V12.0.140; host g++ g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# every command below is compile-only (-c): nothing was run on a GPU
+
+## 121_lt_gemm_cublaslt.cuh via gate TU
+nvcc -std=c++17 -O3 -arch=sm_90 -I. -I<generated> -c lt_compile_gate.cu -Xptxas -v
+ptxas info    : 0 bytes gmem
+exit status: 0
+
+## 125_bench_lt_projection.cu
+nvcc -std=c++17 -O3 -arch=sm_90 -I. -I<generated> -c 125_bench_lt_projection.cu -Xptxas -v
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z17k_f32_to_bf16_rnePKfPtx' for 'sm_90'
+ptxas info    : Function properties for _Z17k_f32_to_bf16_rnePKfPtx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers
+ptxas info    : Compiling entry function '_Z23k_transpose_bf16_to_f32PKtPfii' for 'sm_90'
+ptxas info    : Function properties for _Z23k_transpose_bf16_to_f32PKtPfii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers
+ptxas info    : Compiling entry function '_Z13k_bf16_to_f32PKtPfx' for 'sm_90'
+ptxas info    : Function properties for _Z13k_bf16_to_f32PKtPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers
+ptxas info    : Compiling entry function '_Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, 12544 bytes smem
+ptxas info    : Compiling entry function '_Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, 16640 bytes smem
+ptxas info    : Compiling entry function '_Z19hammer_gemm_t128x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z19hammer_gemm_t128x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, 6144 bytes smem
+ptxas info    : Compiling entry function '_Z18hammer_gemm_t64x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z18hammer_gemm_t64x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, 4096 bytes smem
+ptxas info    : Compiling entry function '_Z20hammer_gemm_t128x128PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z20hammer_gemm_t128x128PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 122 registers, 8192 bytes smem
+exit status: 0
+
+## 113_bench_gemm.cu
+nvcc -std=c++17 -O3 -arch=sm_90 -I. -I<generated> -c 113_bench_gemm.cu -Xptxas -v
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z11spin_kernely' for 'sm_90'
+ptxas info    : Function properties for _Z11spin_kernely
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 8 registers
+ptxas info    : Compiling entry function '_Z17flush_read_kernelPK6float4xPf' for 'sm_90'
+ptxas info    : Function properties for _Z17flush_read_kernelPK6float4xPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers
+ptxas info    : Compiling entry function '_Z16bias_relu_kernelPfPKfi' for 'sm_90'
+ptxas info    : Function properties for _Z16bias_relu_kernelPfPKfi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 14 registers
+ptxas info    : Compiling entry function '_Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, 12544 bytes smem
+ptxas info    : Compiling entry function '_Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, 16640 bytes smem
+ptxas info    : Compiling entry function '_Z19hammer_gemm_t128x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z19hammer_gemm_t128x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, 6144 bytes smem
+ptxas info    : Compiling entry function '_Z18hammer_gemm_t64x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z18hammer_gemm_t64x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, 4096 bytes smem
+ptxas info    : Compiling entry function '_Z20hammer_gemm_t128x128PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z20hammer_gemm_t128x128PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 122 registers, 8192 bytes smem
+exit status: 0
+
+## gemm kernels via gate TU
+nvcc -std=c++17 -O3 -arch=sm_90 -I. -I<generated> -c gemm_gate.cu -Xptxas -v
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z26hammer_gemm_v2_t64x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 91 registers, 12544 bytes smem
+ptxas info    : Compiling entry function '_Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z27hammer_gemm_v2_t128x128_vecPKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, 16640 bytes smem
+ptxas info    : Compiling entry function '_Z19hammer_gemm_t128x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z19hammer_gemm_t128x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 88 registers, 6144 bytes smem
+ptxas info    : Compiling entry function '_Z18hammer_gemm_t64x64PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z18hammer_gemm_t64x64PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 64 registers, 4096 bytes smem
+ptxas info    : Compiling entry function '_Z20hammer_gemm_t128x128PKfS0_S0_Pfiii' for 'sm_90'
+ptxas info    : Function properties for _Z20hammer_gemm_t128x128PKfS0_S0_Pfiii
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 122 registers, 8192 bytes smem
+exit status: 0
