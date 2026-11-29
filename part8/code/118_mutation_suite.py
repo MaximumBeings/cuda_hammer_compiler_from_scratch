@@ -78,7 +78,7 @@ MUTATIONS = [
     ("gemm t64: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aLd && aRowOk && k0 \+ aK < K\) \?", "ra = (aLd && aRowOk) ?"),
     ("gemm t64: two rows of the 4-row register tile use the same A value", "hammer_gemm_generated.cuh", r"const float af\[4\] = \{a0\.x, a0\.y, a0\.z, a0\.w\};", "const float af[4] = {a0.x, a0.x, a0.z, a0.w};"),
     # ---- CPU regressions for the independent preflight corrections ----
-    ("preflight: a failed nonzero workspace allocation reaches the backend", "120_lt_gemm_core.hpp", r"if \(\!p && g\.workspace_bytes != 0\) return Status::ERROR;", ""),
+    ("preflight: a null zero-byte workspace is incorrectly rejected", "120_lt_gemm_core.hpp", r"!p && g\.workspace_bytes != 0", "!p"),
     ("preflight: invalid descriptors and operands are accepted", "120_lt_gemm_core.hpp", r"        if \(g\.M <= 0[^\n]+return Status::ERROR;\n", ""),
     ("preflight: backend ERROR is counted as an honest refusal", "120_lt_gemm_core.hpp", r"status == Status::UNSUPPORTED && output_untouched", "status != Status::OK && output_untouched"),
     # ---- Chapter 42: the BF16 projection's tester, mapping and dispatcher (CPU stub, 124_lt_self_test.cc) ----
@@ -105,6 +105,14 @@ MUTATIONS = [
     ("lt: the checker treats a NaN output as a pass", "122_bf16_reference.hpp", r"else if \(is_nan_bf16\(o\)\) \{ pass = false;", "else if (is_nan_bf16(o)) { pass = true;"),
     ("lt: the checker ignores the BF16 overflow-to-infinity rule", "122_bf16_reference.hpp", r"else if \(\(from_double_rne\(ref\) & 0x7FFFu\) == 0x7F80u\) \{", "else if (false) {"),
     ("lt: the reference rounds the exact sum half-away from zero", "122_bf16_reference.hpp", r"std::nearbyint\(a / q\) \* q;", "std::floor(a / q + 0.5) * q;"),
+    # ---- Chapter 42 review round: failure handling, capture refusal, the exact check, the flush ruling, the self-use guard ----
+    ("lt: a failed workspace allocation is cached as a null workspace", "120_lt_gemm_core.hpp", r"if \(!p && g\.workspace_bytes != 0\) \{ \+\+stats_\.alloc_failures; return Status::ERROR; \}", ""),
+    ("lt: an API error while building a plan is cached as unsupported", "120_lt_gemm_core.hpp", r"if \(!plan && why == Status::ERROR\) \{ \+\+stats_\.errors; return Status::ERROR; \}", ""),
+    ("lt: a plan may be created while the stream is being captured", "120_lt_gemm_core.hpp", r"if \(be_\.capturing\(st\)\) \{ \+\+stats_\.capture_refusals; return Status::ERROR; \}\n(\s+)Status why", r"\n\1Status why"),
+    ("lt: a workspace may be allocated while the stream is being captured", "120_lt_gemm_core.hpp", r"if \(be_\.capturing\(st\)\) \{ \+\+stats_\.capture_refusals; return Status::ERROR; \}\n(\s+)void\* p", r"\n\1void* p"),
+    ("lt: the exact check at the registered K never compares the output", "122_bf16_reference.hpp", r"if \(o != want\) \{ if \(r\.bad == 0\)", "if (false) { if (r.bad == 0)"),
+    ("lt: the flush-to-zero ruling accepts a zero for any non-zero reference", "122_bf16_reference.hpp", r"else if \(std::fabs\(ref\) < std::ldexp\(1\.0, -126\) && \(o & 0x7FFFu\) == 0 && ref != 0\.0\)", "else if ((o & 0x7FFFu) == 0 && ref != 0.0)"),
+    ("remat guard: the self-use guard never fires (the fusion pass would run on y = t*t)", "110_hammer_bench_codegen.cc", r"n->inputs\[0\]\.nodeId == n->inputs\[1\]\.nodeId\) return true;", "false) return true;"),
 ]
 
 
@@ -161,9 +169,13 @@ def one_gen(args, name, fname, pat, rep):
         try:
             r = run([str(exe), "--out", str(out), "--v1-sizes", "256,259"], td, timeout=300)
         except subprocess.TimeoutExpired:
-            return name, True, "%d substitution(s); the generator hung" % n
-        lines = [ln.strip()[:110] for ln in r.stdout.splitlines() if ln.strip().startswith("FAIL")]
-        return name, r.returncode != 0, "%d substitution(s); generator exit status %d; %s" % (n, r.returncode, "; ".join(lines[:3]) or "no FAIL line")
+            return name, False, "%d substitution(s); the generator HUNG: a hang is not an assertion, so it does not count as caught" % n
+        lines = [ln.strip()[:110] for ln in re.findall(r"^\s*FAIL.*$", r.stdout, re.M)]
+        # Caught means the generator's OWN held-out checks said FAIL (exit status 1 with a FAIL line). A crash (a signal) or a nonzero exit with no FAIL line
+        # is reported but does not count: it could come from anything, which is how the earlier undefined behaviour in the fusion pass would have hidden.
+        caught = r.returncode != 0 and bool(lines)
+        tag = "" if caught else (" [NOT COUNTED: no FAIL line; exit status %d]" % r.returncode if r.returncode != 0 else "")
+        return name, caught, "%d substitution(s); generator exit status %d; %s%s" % (n, r.returncode, "; ".join(lines[:3]) or "no FAIL line", tag)
 
 
 def one(args, name, fname, pat, rep):
@@ -206,16 +218,27 @@ def main():
     if base2 is None or base2[1] != 0:
         print("BASELINE FAILED for 124_lt_self_test.cc: %s" % (err2 or base2))
         return 2
-    print("baseline: %d Chapter 42 CPU checks, 0 failed\n" % base2[0])
+    print("baseline: %d Chapter 42 CPU checks, 0 failed" % base2[0])
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td); exe = td / "gen_base"; (td / "out").mkdir()
+        c = run(["g++", "-std=c++17", "-O1", "-I" + str(a.code), str(a.code / "110_hammer_bench_codegen.cc"), "-o", str(exe)], td)
+        rb = None if c.returncode else run([str(exe), "--out", str(td / "out"), "--v1-sizes", "256,259"], td, timeout=300)
+        if rb is None or rb.returncode != 0 or "held-out checks: all passed" not in rb.stdout or re.search(r"^\s*FAIL", rb.stdout, re.M):
+            print("BASELINE FAILED for the unmutated generator under the suite's own settings (-O1, --v1-sizes 256,259): %s" % ((c.stderr[-300:] if c.returncode else (rb.stdout[-300:] + rb.stderr[-200:]))))
+            return 2
+        print("baseline: the unmutated generator exits 0 with all held-out checks passed (the generator mutations are measured against this)\n")
     bad = 0
+    crash_only = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         muts = [m for m in MUTATIONS if a.only in m[0]]
         futs = [ex.submit(one, a, *m) for m in muts]
         for f in futs:
             name, caught, detail = f.result()
-            print("%-9s %s\n          %s" % ("CAUGHT" if caught else "MISSED", name, detail))
+            only_crash = caught and "CRASH@" in detail and "FAIL" not in detail.replace("failed", "")
+            crash_only += 1 if only_crash else 0
+            print("%-9s %s\n          %s%s" % ("CAUGHT" if caught else "MISSED", name, detail, "  [caught only by a crash or timeout, not by an assertion]" if only_crash else ""))
             bad += 0 if caught else 1
-    print("\n%d mutations, %d caught, %d missed" % (len(muts), len(muts) - bad, bad))
+    print("\n%d mutations, %d caught, %d missed, %d of the caught only by a crash or timeout" % (len(muts), len(muts) - bad, bad, crash_only))
     return 1 if bad else 0
 
 

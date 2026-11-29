@@ -5,7 +5,9 @@
 // Hammer stores tensors row-major; cuBLASLt is column-major. A row-major [N,K] weight IS a column-major [K,N] matrix with
 // ld = K, so with transa = T, transb = N the library call is
 //        D[N,M] (col-major, ld = ldy) = op(A)[N,K] * B[K,M],   A = W (ld = ldw),  B = x (ld = ldx),  C = D = y.
-// ltArgs() below is the ONLY place that mapping is written, and it is a pure function so a CPU test can check it.
+// ltArgs() below is the only place that mapping is WRITTEN, and it is a pure function so a CPU test can check it. The CPU stub
+// EXECUTES the roles it is handed, so the CPU tests prove the mapping against the stub. The real backend (121) reads the same roles to
+// pick its pointers and to build its layouts, but nothing on a CPU can prove that wiring: only the GPU correctness phase (A1) can.
 //
 // This header contains no CUDA and no cuBLASLt. A Backend supplies five operations (create a plan, run it, allocate and free a
 // workspace, and describe itself); 121_lt_gemm_cublaslt.cuh is the real one, 123_lt_stub.hpp is a CPU stand-in that records every
@@ -16,7 +18,13 @@
 //   * the key contains the TRUE alignment of every operand (largest power of two up to 256 dividing the address and the row stride),
 //     because the alignment changes which algorithms are valid;
 //   * the workspace belongs to the pair (plan, stream): two streams can never share a split-K workspace;
-//   * a shape the library cannot serve either returns UNSUPPORTED or takes the caller-supplied fallback; it is never silently skipped.
+//   * a shape the library cannot serve either returns UNSUPPORTED or takes the caller-supplied fallback; it is never silently skipped;
+//   * only a DEFINITIVE "no algorithm" answer is cached as unsupported. An API failure or a failed workspace allocation returns ERROR
+//     and is NOT cached, so a transient failure is retried instead of becoming a permanent answer;
+//   * during stream capture the dispatcher refuses to create a plan or a workspace (it returns ERROR and counts a capture refusal):
+//     creating either would call cudaMalloc or the heuristic inside a capture. The caller must warm every (key, stream) it will capture
+//     BEFORE any capture starts anywhere in the process, because in global capture mode an eager cudaMalloc on any thread is itself
+//     unsafe while another thread is capturing. The dispatcher cannot enforce that part; the harness reports it.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -84,13 +92,17 @@ inline Key make_key(const GemmDesc& g, const Alignments& al) {
 
 struct Stats {
     long long plans_created = 0, plan_hits = 0, workspaces_created = 0, unsupported = 0, fallbacks = 0;
+    long long errors = 0, alloc_failures = 0, capture_refusals = 0;
 };
 
 // Backend requirements:
 //   using Plan;  using Stream;                                    (Stream must be copyable and comparable with <)
-//   std::shared_ptr<Plan> create(const GemmDesc&, const Alignments&)     nullptr = the library has no algorithm for this key
+//   std::shared_ptr<Plan> create(const GemmDesc&, const Alignments&, Status& why)
+//        a plan, or nullptr with why = UNSUPPORTED (the library answered: no algorithm for this key; cached) or why = ERROR (an API
+//        call failed; not cached)
 //   Status run(Plan&, const LtArgs&, const void* x, const void* w, void* y, void* workspace, size_t workspace_bytes, Stream)
-//   void* alloc_workspace(size_t);  void free_workspace(void*);
+//   void* alloc_workspace(size_t);  void free_workspace(void*);          nullptr = allocation failed (not cached)
+//   bool capturing(Stream)                                               true if the stream is being captured (or the query failed)
 template <class Backend>
 class Dispatcher {
 public:
@@ -112,8 +124,11 @@ public:
             auto it = plans_.find(key);
             if (it != plans_.end()) { plan = it->second; ++stats_.plan_hits; }
             else {
-                plan = be_.create(g, al);
+                if (be_.capturing(st)) { ++stats_.capture_refusals; return Status::ERROR; }
+                Status why = Status::UNSUPPORTED;
+                plan = be_.create(g, al, why);
                 ++stats_.plans_created;
+                if (!plan && why == Status::ERROR) { ++stats_.errors; return Status::ERROR; }   // an API failure is not an answer: do not cache it
                 plans_.emplace(key, plan);        // a nullptr plan is cached too: "no algorithm" is an answer, not a reason to ask again
             }
             if (!plan) { unsupported = true; ++stats_.unsupported; }
@@ -121,8 +136,9 @@ public:
                 auto wk = std::make_pair(key, st);
                 auto wi = ws_.find(wk);
                 if (wi == ws_.end()) {
+                    if (be_.capturing(st)) { ++stats_.capture_refusals; return Status::ERROR; }
                     void* p = be_.alloc_workspace(g.workspace_bytes);
-                    if (!p && g.workspace_bytes != 0) return Status::ERROR;
+                    if (!p && g.workspace_bytes != 0) { ++stats_.alloc_failures; return Status::ERROR; }
                     wi = ws_.emplace(wk, std::make_pair(p, g.workspace_bytes)).first;
                     ++stats_.workspaces_created;
                 }
