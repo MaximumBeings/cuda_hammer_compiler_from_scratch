@@ -2,7 +2,7 @@
 
 Source for the [published book](https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/).
 
-Part 8 (Chapters 35–40) now includes three full H100 benchmark runs against hand CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS. Raw JSON, logs, system information and tested sources are under `validation/part8/results/h100-sxm/`. The tables preserve failures and are checked against their specific dataset by `python3 tools/verify_part8.py`.
+Part 8 (Chapters 35–41) includes the original three full H100 benchmark runs against hand CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS. Raw JSON, logs, system information and tested sources are under `validation/part8/results/h100-sxm/`. The tables preserve failures and are checked against their specific dataset by `python3 tools/verify_part8.py`. Chapter 41 is post-hoc: it adds a rematerialization pass for the one workload that lost (`diamond`) and a faster FP32 GEMM kernel, validated on a CPU shim, a mutation suite and `ptxas`, with a prediction registered before any GPU run; three fresh H100 runs now pass C8 and measure the GEMM improvement. The new dataset is `validation/part8/results/h100-posthoc/`; original results remain unchanged.
 
 ## Build and verify the documentation
 

@@ -1,0 +1,16 @@
+==PROF== Connected to process 873775 (/workspace/hammer/tuning/bench_gemm)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132
+ 4096  hammer_t128x128            fp32 ok    median    5.4863 ms    25051.3 GFLOP/s
+ 4096  hammer_t64x64              fp32 ok    median    8.1366 ms    16891.4 GFLOP/s
+ 4096  hammer_t128x64             fp32 ok    median    7.9219 ms    17349.2 GFLOP/s
+ 4096  hammer_v2_t128x128         fp32 ok    median    3.3219 ms    41373.3 GFLOP/s
+ 4096  hammer_v2_t128x128_g8      fp32 ok    median    3.1864 ms    43133.4 GFLOP/s
+ 4096  hammer_v2_t128x128_g4      fp32 ok    median    3.1674 ms    43392.3 GFLOP/s
+ 4096  cublas_sgemm+epilogue      fp32 ok    median    2.6974 ms    50952.8 GFLOP/s
+ 4096  cublas_tf32+epilogue       tf32 ok    median    0.3995 ms   344010.2 GFLOP/s
+ 4096  cublaslt_fp32(fused)       fp32 ok    median    2.6435 ms    51990.9 GFLOP/s
+ 4096  cublaslt_tf32(fused)       tf32 ok    median    0.3504 ms   392270.3 GFLOP/s
+
+10 systems timed, 0 failed; wrote /workspace/hammer/checks/ncu_results.json
+==PROF== Disconnected from process 873775

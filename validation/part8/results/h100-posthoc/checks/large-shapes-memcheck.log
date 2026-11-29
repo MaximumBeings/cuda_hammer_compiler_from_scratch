@@ -1,0 +1,36 @@
+========= COMPUTE-SANITIZER
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132
+ 1000  hammer_t128x128            fp32 ok    median    5.0699 ms      394.5 GFLOP/s
+ 1000  hammer_t64x64              fp32 ok    median    7.6223 ms      262.4 GFLOP/s
+ 1000  hammer_t128x64             fp32 ok    median    5.7233 ms      349.5 GFLOP/s
+ 1000  hammer_v2_t128x128         fp32 ok    median    3.3901 ms      590.0 GFLOP/s
+ 1000  cublas_sgemm+epilogue      fp32 ok    median    4.8305 ms      414.0 GFLOP/s
+ 1000  cublas_tf32+epilogue       tf32 ok    median    0.9626 ms     2077.7 GFLOP/s
+ 1000  cublaslt_fp32(fused)       fp32 ok    median    4.5656 ms      438.1 GFLOP/s
+ 1000  cublaslt_tf32(fused)       tf32 ok    median    0.6923 ms     2889.1 GFLOP/s
+ 1000  cutlass_simt_fp32(fused)   fp32 ok    median    4.9889 ms      400.9 GFLOP/s
+ 1000  cutlass_tf32(fused)        tf32 ok    median    2.6109 ms      766.0 GFLOP/s
+ 1001  hammer_t128x128            fp32 ok    median    5.0691 ms      395.7 GFLOP/s
+ 1001  hammer_t64x64              fp32 ok    median    7.6840 ms      261.1 GFLOP/s
+ 1001  hammer_t128x64             fp32 ok    median    5.7544 ms      348.6 GFLOP/s
+ 1001  hammer_v2_t128x128         fp32 ok    median    5.0689 ms      395.8 GFLOP/s
+ 1001  cublas_sgemm+epilogue      fp32 ok    median    4.8607 ms      412.7 GFLOP/s
+ 1001  cublas_tf32+epilogue       tf32 ok    median    2.9111 ms      689.1 GFLOP/s
+ 1001  cublaslt_fp32(fused)       fp32 ok    median    4.7125 ms      425.7 GFLOP/s
+ 1001  cublaslt_tf32(fused)       tf32 ok    median    2.8283 ms      709.3 GFLOP/s
+ 1001  cutlass_simt_fp32(fused)   fp32 ok    median    5.1475 ms      389.7 GFLOP/s
+ 1001  cutlass_tf32(fused)        tf32 FAIL  library or kernel reported failure to run
+ 4100  hammer_t128x128            fp32 ok    median  239.3794 ms      575.8 GFLOP/s
+ 4100  hammer_t64x64              fp32 ok    median  423.1226 ms      325.8 GFLOP/s
+ 4100  hammer_t128x64             fp32 ok    median  338.3795 ms      407.4 GFLOP/s
+ 4100  hammer_v2_t128x128         fp32 ok    median  179.7924 ms      766.7 GFLOP/s
+ 4100  cublas_sgemm+epilogue      fp32 ok    median  163.1719 ms      844.8 GFLOP/s
+ 4100  cublas_tf32+epilogue       tf32 ok    median   50.4466 ms     2732.4 GFLOP/s
+ 4100  cublaslt_fp32(fused)       fp32 ok    median  160.4487 ms      859.1 GFLOP/s
+ 4100  cublaslt_tf32(fused)       tf32 ok    median   46.4291 ms     2968.9 GFLOP/s
+ 4100  cutlass_simt_fp32(fused)   fp32 ok    median  237.1548 ms      581.2 GFLOP/s
+ 4100  cutlass_tf32(fused)        tf32 ok    median   66.2246 ms     2081.4 GFLOP/s
+
+29 systems timed, 1 failed; wrote /workspace/hammer/checks/large_shapes.json
+========= Target application returned an error
+========= ERROR SUMMARY: 0 errors

@@ -1,0 +1,20 @@
+========= COMPUTE-SANITIZER
+device: NVIDIA H100 80GB HBM3 SMs=132
+n=4096 grid=one-block plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4096 grid=one-block plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4096 grid=occupancy plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4096 grid=occupancy plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4099 grid=one-block plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4099 grid=one-block plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4099 grid=occupancy plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=4099 grid=occupancy plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65536 grid=one-block plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65536 grid=one-block plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65536 grid=occupancy plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65536 grid=occupancy plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65539 grid=one-block plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65539 grid=one-block plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65539 grid=occupancy plan=fused_v2 max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+n=65539 grid=occupancy plan=fused_v2_remat max_relative_error=0 guards=ok old_remat_bitwise=yes PASS
+16 held-out GPU plan runs, 0 failures
+========= ERROR SUMMARY: 0 errors

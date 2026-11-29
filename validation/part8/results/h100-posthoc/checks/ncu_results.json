@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "kind": "gemm",
+  "device": {"name": "NVIDIA H100 80GB HBM3", "cc": "9.0", "sms": 132, "runtime": 12080, "driver": 13020},
+  "settings": {"reps": 1, "warmup": 0, "l2_flush": true},
+  "results": [
+    {"system": "hammer_t128x128", "family": "hammer", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 5.4863, "min_ms": 5.4863, "p10_ms": 5.4863, "p90_ms": 5.4863, "reps": 1, "gflops": 25051.3},
+    {"system": "hammer_t64x64", "family": "hammer", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 8.13664, "min_ms": 8.13664, "p10_ms": 8.13664, "p90_ms": 8.13664, "reps": 1, "gflops": 16891.4},
+    {"system": "hammer_t128x64", "family": "hammer", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 7.92192, "min_ms": 7.92192, "p10_ms": 7.92192, "p90_ms": 7.92192, "reps": 1, "gflops": 17349.2},
+    {"system": "hammer_v2_t128x128", "family": "hammer", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 3.32192, "min_ms": 3.32192, "p10_ms": 3.32192, "p90_ms": 3.32192, "reps": 1, "gflops": 41373.3},
+    {"system": "hammer_v2_t128x128_g8", "family": "hammer", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 3.18637, "min_ms": 3.18637, "p10_ms": 3.18637, "p90_ms": 3.18637, "reps": 1, "gflops": 43133.4},
+    {"system": "hammer_v2_t128x128_g4", "family": "hammer", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 3.16736, "min_ms": 3.16736, "p10_ms": 3.16736, "p90_ms": 3.16736, "reps": 1, "gflops": 43392.3},
+    {"system": "cublas_sgemm+epilogue", "family": "cublas", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 2.69738, "min_ms": 2.69738, "p10_ms": 2.69738, "p90_ms": 2.69738, "reps": 1, "gflops": 50952.8},
+    {"system": "cublas_tf32+epilogue", "family": "cublas", "precision": "tf32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 0.0078083, "tolerance": 0.01, "median_ms": 0.39952, "min_ms": 0.39952, "p10_ms": 0.39952, "p90_ms": 0.39952, "reps": 1, "gflops": 344010},
+    {"system": "cublaslt_fp32(fused)", "family": "cublaslt", "precision": "fp32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 2.38602e-05, "tolerance": 0.0001, "median_ms": 2.64352, "min_ms": 2.64352, "p10_ms": 2.64352, "p90_ms": 2.64352, "reps": 1, "gflops": 51990.9},
+    {"system": "cublaslt_tf32(fused)", "family": "cublaslt", "precision": "tf32", "m": 4096, "n": 4096, "k": 4096, "correct": true, "worst_rel_error": 0.0078083, "tolerance": 0.01, "median_ms": 0.350368, "min_ms": 0.350368, "p10_ms": 0.350368, "p90_ms": 0.350368, "reps": 1, "gflops": 392270}
+  ]
+}

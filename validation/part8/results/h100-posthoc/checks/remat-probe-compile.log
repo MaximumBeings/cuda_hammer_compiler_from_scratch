@@ -1,0 +1,12 @@
+/workspace/hammer/probes/remat_second_graph_probe.cu:17:9: warning: #pragma once in main file
+   17 | #pragma once
+      |         ^~~~
+/workspace/hammer/probes/remat_second_graph_probe.cu:149:9: warning: #pragma once in main file
+  149 | #pragma once
+      |         ^~~~
+/workspace/hammer/probes/remat_second_graph_probe.cu:17:9: warning: #pragma once in main file
+   17 | #pragma once
+      |         ^~~~
+/workspace/hammer/probes/remat_second_graph_probe.cu:149:9: warning: #pragma once in main file
+  149 | #pragma once
+      |         ^~~~

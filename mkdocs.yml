@@ -116,6 +116,7 @@ nav:
       - "38. Against Triton, torch.compile and cuTile": part8/38-against-triton-torch-compile-and-cutile.md
       - "39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS": part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md
       - "40. Reading the Results, and the Limits of the Claim": part8/40-reading-the-results-and-the-limits-of-the-claim.md
+      - "41. Closing the Gaps: Rematerialization and a Faster SGEMM": part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md
   - "Appendices":
       - "A. Installation and Setup -- Building CUDA Hammer's Toolchain": appendix/a-installation-and-setup-building-cuda-hammers-toolchain.md
       - "B. Practice Quiz": appendix/b-practice-quiz.md

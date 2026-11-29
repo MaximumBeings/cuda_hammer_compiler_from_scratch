@@ -49,6 +49,7 @@
     "docs/part8/38-against-triton-torch-compile-and-cutile.md",
     "docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md",
     "docs/part8/40-reading-the-results-and-the-limits-of-the-claim.md",
+    "docs/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md",
     "docs/validation-status.md"
   ],
   "sources": [

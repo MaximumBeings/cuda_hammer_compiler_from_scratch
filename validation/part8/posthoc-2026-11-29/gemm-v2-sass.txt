@@ -1,0 +1,8 @@
+# ptxas and cuobjdump facts for hammer_gemm_v2_t128x128_vec, sm_90 (compile-time facts, not performance)
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 128 registers, 16640 bytes smem
+FFMA instructions (K-loop body, K tile = 8): 512
+LDS.128 instructions: 32
+BAR.SYNC instructions (prologue + loop): 2
+local-memory loads/stores (LDL/STL): 0
+FMNMX (the ReLU, epilogue): 64

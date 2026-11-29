@@ -14,6 +14,7 @@
 #include "hammer_registry.cuh"
 #include "hand_kernels.cuh"
 #include "bench_runtime.hpp"
+#include <cstring>
 
 int main() {
     // 256 and 259 are the small-n probe sizes (the GPU harness repeats them untimed): there the elementwise term of
@@ -38,6 +39,29 @@ int main() {
             std::printf("%-30s %7lld %-14s %-9d %.3e        %s\n", p->id, n, p->mode, p->kernels, r.worstRel, r.ok ? "PASS" : "FAIL");
             ++tested; if (!r.ok) ++failed;
             releaseInstance(inst);
+        }
+    }
+    // Rematerialization (Chapter 41) must change the schedule and nothing else: on the shim, where blocks run in a fixed order,
+    // a remat plan's output is bitwise identical to the same workload's fused_v2 output.
+    int bitwiseChecked = 0;
+    for (long long n : sizes) {
+        for (int i = 0; i < hammer_num_plans; ++i) {
+            const HammerPlan* rp = &hammer_plans[i];
+            if (std::string(rp->mode) != "fused_v2_remat") continue;
+            const HammerPlan* base = nullptr;
+            for (int j = 0; j < hammer_num_plans; ++j)
+                if (std::string(hammer_plans[j].workload) == rp->workload && std::string(hammer_plans[j].mode) == "fused_v2") base = &hammer_plans[j];
+            if (!base) { std::printf("%s has no fused_v2 twin\n", rp->id); ++failed; continue; }
+            HostInputs in = makeInputs(rp->workload, n);
+            PlanInstance ia, ib;
+            std::string ea = instantiate(*base, n, in, ia), eb = instantiate(*rp, n, in, ib);
+            if (!ea.empty() || !eb.empty()) { std::printf("bitwise setup failed\n"); ++failed; continue; }
+            runTwiceForCheck(*base, ia, n); runTwiceForCheck(*rp, ib, n);
+            std::vector<float> ya = readOutput(ia), yb = readOutput(ib);
+            const bool same = ya.size() == yb.size() && std::memcmp(ya.data(), yb.data(), ya.size() * sizeof(float)) == 0;
+            std::printf("%-30s %7lld bitwise identical to fused_v2: %s\n", rp->id, n, same ? "yes" : "NO");
+            ++bitwiseChecked; if (!same) ++failed;
+            releaseInstance(ia); releaseInstance(ib);
         }
     }
     std::printf("\n%d plan runs, %d failed\n", tested, failed);

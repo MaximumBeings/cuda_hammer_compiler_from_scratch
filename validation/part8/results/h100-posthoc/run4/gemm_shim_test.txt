@@ -1,0 +1,92 @@
+=== Chapter 39 and 41: GEMM CPU-shim correctness run ===
+
+M=100  N=70   K=50    t128x128     worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t64x64       worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t128x64      worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    v2_t128x128  worst-rel-error 7.426e-07  PASS [scalar fallback]
+M=129  N=65   K=33    t128x128     worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t64x64       worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t128x64      worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    v2_t128x128  worst-rel-error 6.097e-07  PASS [scalar fallback]
+M=64   N=64   K=64    t128x128     worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t64x64       worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t128x64      worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    v2_t128x128  worst-rel-error 7.802e-07  PASS [128-bit kernel]
+M=128  N=128  K=8     t128x128     worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t64x64       worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t128x64      worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     v2_t128x128  worst-rel-error 2.064e-07  PASS [128-bit kernel]
+M=256  N=384  K=64    t128x128     worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t64x64       worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t128x64      worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    v2_t128x128  worst-rel-error 1.181e-06  PASS [128-bit kernel]
+M=132  N=260  K=36    t128x128     worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t64x64       worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t128x64      worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    v2_t128x128  worst-rel-error 6.647e-07  PASS [128-bit kernel]
+M=100  N=72   K=52    t128x128     worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t64x64       worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t128x64      worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    v2_t128x128  worst-rel-error 9.207e-07  PASS [128-bit kernel]
+M=4    N=4    K=4     t128x128     worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t64x64       worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t128x64      worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     v2_t128x128  worst-rel-error 3.800e-08  PASS [128-bit kernel]
+M=129  N=132  K=12    t128x128     worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t64x64       worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t128x64      worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    v2_t128x128  worst-rel-error 2.714e-07  PASS [128-bit kernel]
+M=1    N=4    K=4     t128x128     worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t64x64       worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t128x64      worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     v2_t128x128  worst-rel-error 1.092e-08  PASS [128-bit kernel]
+M=300  N=132  K=100   t128x128     worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t64x64       worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t128x64      worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   v2_t128x128  worst-rel-error 2.756e-06  PASS [128-bit kernel]
+M=100  N=70   K=50    t128x128     worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t64x64       worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t128x64      worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    v2_t128x128  worst-rel-error 7.426e-07  PASS [scalar fallback]
+M=129  N=65   K=33    t128x128     worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t64x64       worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t128x64      worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    v2_t128x128  worst-rel-error 6.097e-07  PASS [scalar fallback]
+M=64   N=64   K=64    t128x128     worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t64x64       worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t128x64      worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    v2_t128x128  worst-rel-error 7.802e-07  PASS [scalar fallback]
+M=128  N=128  K=8     t128x128     worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t64x64       worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t128x64      worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     v2_t128x128  worst-rel-error 2.064e-07  PASS [scalar fallback]
+M=256  N=384  K=64    t128x128     worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t64x64       worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t128x64      worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    v2_t128x128  worst-rel-error 1.181e-06  PASS [scalar fallback]
+M=132  N=260  K=36    t128x128     worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t64x64       worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t128x64      worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    v2_t128x128  worst-rel-error 6.647e-07  PASS [scalar fallback]
+M=100  N=72   K=52    t128x128     worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t64x64       worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t128x64      worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    v2_t128x128  worst-rel-error 9.207e-07  PASS [scalar fallback]
+M=4    N=4    K=4     t128x128     worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t64x64       worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t128x64      worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     v2_t128x128  worst-rel-error 3.800e-08  PASS [scalar fallback]
+M=129  N=132  K=12    t128x128     worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t64x64       worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t128x64      worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    v2_t128x128  worst-rel-error 2.714e-07  PASS [scalar fallback]
+M=1    N=4    K=4     t128x128     worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t64x64       worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t128x64      worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     v2_t128x128  worst-rel-error 1.092e-08  PASS [scalar fallback]
+M=300  N=132  K=100   t128x128     worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t64x64       worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t128x64      worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   v2_t128x128  worst-rel-error 2.756e-06  PASS [scalar fallback]
+
+88 runs, 0 failed

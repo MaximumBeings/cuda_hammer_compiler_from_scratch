@@ -48,6 +48,17 @@ MUTATIONS = [
     ("hand: sumchain fused forgets to zero its accumulator", "hand_kernels.cuh", r"(inline void hand_run_sumchain_fused\(float\*\* d, long long n, cudaStream_t st\) \{\n)    cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);\n", r"\1"),
     ("chain8: one output element is NaN (scalar path)", "hammer_chain8_fused_v2.cuh", r"out\[i\] = step7;", "out[i] = (i == 5) ? NAN : step7;"),
     ("chain8: one output element is NaN (vector path)", "hammer_chain8_fused_v2.cuh", r"reinterpret_cast<float4\*>\(out\)\[i\] = make_float4\(step7_x,", "reinterpret_cast<float4*>(out)[i] = make_float4(i == 1 ? NAN : step7_x,"),
+    ("remat diamond: the recomputed chain in the output kernel loses an add (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step2_x = step1_x \+ sc2;", "const float step2_x = step1_x;"),
+    ("remat diamond: the output kernel re-reads the first wave on later iterations (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"(const float4 v1 = reinterpret_cast<const float4\*>\(ext1\))\[i\];", r"\1[i % stride];"),
+    ("remat diamond: the sum accumulator is never zeroed", "hammer_diamond_fused_v2_remat.cuh", r"cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);", ""),
+    ("remat diamond: the output drops the reduction result s (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step6_x = sc0 \+ step5_x;", "const float step6_x = step5_x;"),
+    ("remat diamond: the recomputed chain in the SUM kernel loses a multiply (scalar path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step3 = step2 \* sc1;", "const float step3 = step2;"),
+    ("gemm v2: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aRowOk && k0 \+ aK < K\) \?", "ra = (aRowOk) ?"),
+    ("gemm v2: the prefetch is stored into the buffer being read", "hammer_gemm_generated.cuh", r"const int nx = cur \^ 1;", "const int nx = cur;"),
+    ("gemm v2: the last K tile is skipped", "hammer_gemm_generated.cuh", r"const bool more = t \+ 1 < tiles;", "const bool more = t + 2 < tiles;"),
+    ("gemm v2: the second B sub-tile reads the first", "hammer_gemm_generated.cuh", r"Bs\[cur\]\[kk\]\[64 \+ tx \* 4\]", "Bs[cur][kk][tx * 4]"),
+    ("gemm v2: the column guard of the epilogue is off by one (writes past C)", "hammer_gemm_generated.cuh", r"if \(gc >= N\) continue;", "if (gc > N) continue;"),
+    ("gemm v2: the epilogue loses its ReLU on lane x", "hammer_gemm_generated.cuh", r"const float ep1_0 = fmaxf\(0\.0f, ep0_0\);", "const float ep1_0 = ep0_0;"),
 ]
 
 
@@ -55,19 +66,19 @@ def run(cmd, cwd, timeout=900):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
 
 
-def build_and_run(code, gen, work):
+def build_and_run(code, gen, work, test="112_shim_test.cc"):
     exe = Path(work) / "shim_test"
-    c = run(["g++", "-std=c++17", "-O1", "-pthread", "-I" + str(code), "-I" + str(gen), str(code / "112_shim_test.cc"), "-o", str(exe)], work)
+    c = run(["g++", "-std=c++17", "-O1", "-pthread", "-I" + str(code), "-I" + str(gen), str(code / test), "-o", str(exe)], work)
     if c.returncode:
         return None, "compile error: " + c.stderr[-400:]
     try:
         r = run([str(exe)], work, timeout=300)
     except subprocess.TimeoutExpired:
         return (0, 1, ["HUNG@timeout"]), ""   # a mutation that deadlocks a barrier or loops forever is caught by the time limit
-    m = re.search(r"(\d+) plan runs, (\d+) failed", r.stdout)
+    m = re.search(r"(\d+) (?:plan )?runs, (\d+) failed", r.stdout)
     if not m:
         return None, "no summary line: " + r.stdout[-200:]
-    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if ln.rstrip().endswith("FAIL")]
+    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if "FAIL" in ln.split("worst-rel-error")[-1][-60:] or ln.rstrip().endswith("FAIL")]
     return (int(m.group(1)), int(m.group(2)), failed), ""
 
 
@@ -83,7 +94,7 @@ def one(args, name, fname, pat, rep):
         if n == 0:
             return name, False, "the mutation did not apply (pattern not found): the suite is out of date"
         target.write_text(new)
-        res, err = build_and_run(code, gen, td)
+        res, err = build_and_run(code, gen, td, "115_gemm_shim_test.cc" if fname == "hammer_gemm_generated.cuh" else "112_shim_test.cc")
         if res is None:
             return name, False, err
         runs, failed, which = res

@@ -1,0 +1,812 @@
+n=2048      diamond     torch_eager                  ok   median 0.0228 ms
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] Output code: 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # AOT ID: ['3_inference']
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from ctypes import c_void_p, c_long, c_int
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import torch
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import math
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import random
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import os
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import tempfile
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from math import inf, nan
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from cmath import nanj
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.utils import maybe_profile
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch import device, empty_strided
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_heuristics import start_graph, end_graph
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] aten = torch.ops.aten
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] inductor_ops = torch.ops.inductor
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] _quantized = torch.ops._quantized
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_alignment = torch._C._dynamo.guards.assert_alignment
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_xpu = torch._C._dynamo.guards._empty_strided_xpu
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile = AsyncCompile()
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_p2p = torch._C._distributed_c10d._SymmetricMemory.empty_strided_p2p
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/zj/czjeyezkmvf4usygikis7kbp62oju62i5exr5bubd2h67k7dtg5x.py
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, s, y2, add_2], Original ATen: [aten.relu, aten.mul, aten.add, aten.sum]
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   add_2 => add_2
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   s => sum_1
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t1 => relu
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t2 => mul
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t3 => add
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t4 => mul_1
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t5 => add_1
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   y2 => mul_2
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%relu, %arg1_1), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul, %arg1_1), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_1 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%add, %arg1_1), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add_1 : [num_users=2] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul_1, %arg1_1), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %sum_1 : [num_users=1] = call_function[target=torch.ops.aten.sum.default](args = (%add_1,), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_2 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%add_1, %arg1_1), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add_2 : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%sum_1, %mul_2), kwargs = {})
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_red_fused_add_mul_relu_sum_0 = async_compile.triton('triton_red_fused_add_mul_relu_sum_0', '''
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.reduction(
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 1, 'r0_': 2048},
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     reduction_hint=ReductionHint.INNER,
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'in_ptr1': '*fp32', 'out_ptr1': '*fp32', 'xnumel': 'constexpr', 'r0_numel': 'i32', 'XBLOCK': 'constexpr', 'R0_BLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {'xnumel': 1}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (4,): [['tt.divisibility', 16]]}]},
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_red_fused_add_mul_relu_sum_0', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 4, 'num_reduction': 1, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'r0_': 24576}}
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_red_fused_add_mul_relu_sum_0(in_ptr0, in_ptr1, out_ptr1, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 1
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_numel = 2048
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rnumel = r0_numel
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     RBLOCK: tl.constexpr = R0_BLOCK
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = tl.full([XBLOCK, R0_BLOCK], True, tl.int1)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_base = tl.arange(0, R0_BLOCK)[None, :]
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rbase = r0_base
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp3 = tl.load(in_ptr1 + (0))
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp4 = tl.broadcast_to(tmp3, [XBLOCK, R0_BLOCK])
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     _tmp10 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     for r0_offset in range(0, r0_numel, R0_BLOCK):
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_index = r0_offset + r0_base
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_mask = r0_index < r0_numel
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         roffset = r0_offset
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         rindex = r0_index
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_0 = r0_index
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp0 = tl.load(in_ptr0 + (r0_0), r0_mask, eviction_policy='evict_last', other=0.0)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp1 = tl.full([1, 1], 0, tl.int32)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp2 = triton_helpers.maximum(tmp1, tmp0)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp5 = tmp2 * tmp4
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp6 = tmp5 + tmp4
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp7 = tmp6 * tmp4
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp8 = tmp7 + tmp4
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp9 = tl.broadcast_to(tmp8, [XBLOCK, R0_BLOCK])
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp11 = _tmp10 + tmp9
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         _tmp10 = tl.where(r0_mask, tmp11, _tmp10)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp10 = tl.sum(_tmp10, 1)[:, None]
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp15 = tl.load(in_ptr1 + (0))
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp16 = tl.broadcast_to(tmp15, [XBLOCK, R0_BLOCK])
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     for r0_offset in range(0, r0_numel, R0_BLOCK):
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_index = r0_offset + r0_base
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_mask = r0_index < r0_numel
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         roffset = r0_offset
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         rindex = r0_index
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_0 = r0_index
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp12 = tl.load(in_ptr0 + (r0_0), r0_mask, eviction_policy='evict_first', other=0.0)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp13 = tl.full([1, 1], 0, tl.int32)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp14 = triton_helpers.maximum(tmp13, tmp12)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp17 = tmp14 * tmp16
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp18 = tmp17 + tmp16
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp19 = tmp18 * tmp16
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp20 = tmp19 + tmp16
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp21 = tmp20 * tmp16
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp22 = tmp10 + tmp21
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tl.store(out_ptr1 + (tl.broadcast_to(r0_0, [XBLOCK, R0_BLOCK])), tmp22, r0_mask)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile.wait(globals())
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] del async_compile
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def call(args):
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1, arg1_1 = args
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     args.clear()
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg0_1, (2048, ), (1, ))
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg1_1, (1, ), (1, ))
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         torch.cuda.set_device(0)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf1 = empty_strided_cuda((2048, ), (1, ), torch.float32)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, s, y2, add_2], Original ATen: [aten.relu, aten.mul, aten.add, aten.sum]
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_red_fused_add_mul_relu_sum_0.run(arg0_1, arg1_1, buf1, 1, 2048, stream=stream0)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg0_1
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg1_1
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return (buf1, )
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._dynamo.testing import rand_strided
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.utils import print_performance
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1 = rand_strided((2048, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg1_1 = rand_strided((1, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     fn = lambda: call([arg0_1, arg1_1])
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] if __name__ == "__main__":
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:22.552000 873833 torch/_inductor/codecache.py:1237] [0/0] [__output_code] Output code written to: /tmp/torchinductor_root/hy/chynaroiqky4glyyefxhq2kqx7sdmfsgcenrrgw6qyft3mgl5mh3.py
+n=2048      diamond     torch_compile                ok   median 0.0052 ms
+n=2048      diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0096 ms
+n=2048      diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0094 ms
+n=2048      diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0099 ms
+n=2048      diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0101 ms
+n=2048      diamond     cutile[tile=2048]            ok   median 0.0108 ms
+n=2048      meancenter  torch_eager                  ok   median 0.0127 ms
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] Output code: 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # AOT ID: ['2_inference']
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from ctypes import c_void_p, c_long, c_int
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import torch
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import math
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import random
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import os
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import tempfile
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from math import inf, nan
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from cmath import nanj
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.utils import maybe_profile
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch import device, empty_strided
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_heuristics import start_graph, end_graph
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] aten = torch.ops.aten
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] inductor_ops = torch.ops.inductor
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] _quantized = torch.ops._quantized
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_alignment = torch._C._dynamo.guards.assert_alignment
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_xpu = torch._C._dynamo.guards._empty_strided_xpu
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile = AsyncCompile()
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_p2p = torch._C._distributed_c10d._SymmetricMemory.empty_strided_p2p
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/rq/crqnjjwilzh526dahnu52aipsobn6zlu376xetihfh5axzhf2xrv.py
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [s, m, nm, add], Original ATen: [aten.sum, aten.mul, aten.add]
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   add => add
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   m => mul
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   nm => mul_1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   s => sum_1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %sum_1 : [num_users=1] = call_function[target=torch.ops.aten.sum.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%sum_1, %arg1_1), kwargs = {})
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_1 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%mul, %arg2_1), kwargs = {})
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%arg0_1, %mul_1), kwargs = {})
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_red_fused_add_mul_sum_0 = async_compile.triton('triton_red_fused_add_mul_sum_0', '''
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.reduction(
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 1, 'r0_': 2048},
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     reduction_hint=ReductionHint.INNER,
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'in_ptr1': '*fp32', 'in_ptr2': '*fp32', 'out_ptr1': '*fp32', 'xnumel': 'constexpr', 'r0_numel': 'i32', 'XBLOCK': 'constexpr', 'R0_BLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {'xnumel': 1}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (3,): [['tt.divisibility', 16]], (5,): [['tt.divisibility', 16]]}]},
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_red_fused_add_mul_sum_0', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 4, 'num_reduction': 1, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'r0_': 24576}}
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_red_fused_add_mul_sum_0(in_ptr0, in_ptr1, in_ptr2, out_ptr1, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_numel = 2048
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rnumel = r0_numel
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     RBLOCK: tl.constexpr = R0_BLOCK
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = tl.full([XBLOCK, R0_BLOCK], True, tl.int1)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_base = tl.arange(0, R0_BLOCK)[None, :]
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rbase = r0_base
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     _tmp2 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     for r0_offset in range(0, r0_numel, R0_BLOCK):
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_index = r0_offset + r0_base
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_mask = r0_index < r0_numel
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         roffset = r0_offset
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         rindex = r0_index
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_0 = r0_index
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp0 = tl.load(in_ptr0 + (r0_0), r0_mask, eviction_policy='evict_last', other=0.0)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp1 = tl.broadcast_to(tmp0, [XBLOCK, R0_BLOCK])
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp3 = _tmp2 + tmp1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         _tmp2 = tl.where(r0_mask, tmp3, _tmp2)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp2 = tl.sum(_tmp2, 1)[:, None]
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp5 = tl.load(in_ptr1 + (0))
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp6 = tl.broadcast_to(tmp5, [XBLOCK, R0_BLOCK])
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp8 = tl.load(in_ptr2 + (0))
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp9 = tl.broadcast_to(tmp8, [XBLOCK, R0_BLOCK])
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     for r0_offset in range(0, r0_numel, R0_BLOCK):
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_index = r0_offset + r0_base
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_mask = r0_index < r0_numel
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         roffset = r0_offset
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         rindex = r0_index
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_0 = r0_index
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp4 = tl.load(in_ptr0 + (r0_0), r0_mask, eviction_policy='evict_first', other=0.0)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp7 = tmp2 * tmp6
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp10 = tmp7 * tmp9
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp11 = tmp4 + tmp10
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tl.store(out_ptr1 + (tl.broadcast_to(r0_0, [XBLOCK, R0_BLOCK])), tmp11, r0_mask)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile.wait(globals())
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] del async_compile
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def call(args):
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1, arg1_1, arg2_1 = args
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     args.clear()
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg0_1, (2048, ), (1, ))
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg1_1, (1, ), (1, ))
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg2_1, (1, ), (1, ))
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         torch.cuda.set_device(0)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf1 = empty_strided_cuda((2048, ), (1, ), torch.float32)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [s, m, nm, add], Original ATen: [aten.sum, aten.mul, aten.add]
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_red_fused_add_mul_sum_0.run(arg0_1, arg1_1, arg2_1, buf1, 1, 2048, stream=stream0)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg0_1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg1_1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg2_1
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return (buf1, )
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._dynamo.testing import rand_strided
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.utils import print_performance
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1 = rand_strided((2048, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg1_1 = rand_strided((1, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg2_1 = rand_strided((1, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     fn = lambda: call([arg0_1, arg1_1, arg2_1])
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] if __name__ == "__main__":
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1129 04:07:23.957000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:23.958000 873833 torch/_inductor/codecache.py:1237] [0/0] [__output_code] Output code written to: /tmp/torchinductor_root/qn/cqncftsip4asssavhsidrh3botv4ngqmw3qlggrqxuixx7gd2maz.py
+n=2048      meancenter  torch_compile                ok   median 0.0053 ms
+n=2048      meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0096 ms
+n=2048      meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0098 ms
+n=2048      meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0097 ms
+n=2048      meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0096 ms
+n=2048      meancenter  cutile[tile=2048]            ok   median 0.0112 ms
+n=65536     diamond     torch_eager                  ok   median 0.0313 ms
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] Output code: 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # AOT ID: ['7_inference']
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from ctypes import c_void_p, c_long, c_int
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import torch
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import math
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import random
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import os
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import tempfile
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from math import inf, nan
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from cmath import nanj
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.utils import maybe_profile
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch import device, empty_strided
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_heuristics import start_graph, end_graph
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] aten = torch.ops.aten
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] inductor_ops = torch.ops.inductor
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] _quantized = torch.ops._quantized
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_alignment = torch._C._dynamo.guards.assert_alignment
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_xpu = torch._C._dynamo.guards._empty_strided_xpu
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile = AsyncCompile()
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_p2p = torch._C._distributed_c10d._SymmetricMemory.empty_strided_p2p
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/gj/cgjakbptp46te5zfbbss7umyylco7rnbz6lzgszbh3xtpzzmqikr.py
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, s], Original ATen: [aten.relu, aten.mul, aten.add, aten.sum]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   s => sum_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t1 => relu
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t2 => mul
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t3 => add
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t4 => mul_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t5 => add_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%relu, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_1 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%add, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add_1 : [num_users=2] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul_1, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %sum_1 : [num_users=1] = call_function[target=torch.ops.aten.sum.default](args = (%add_1,), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_red_fused_add_mul_relu_sum_0 = async_compile.triton('triton_red_fused_add_mul_relu_sum_0', '''
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.reduction(
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 8, 'r0_': 8192},
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     reduction_hint=ReductionHint.INNER,
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'in_ptr1': '*fp32', 'out_ptr0': '*fp32', 'xnumel': 'i32', 'r0_numel': 'i32', 'XBLOCK': 'constexpr', 'R0_BLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (4,): [['tt.divisibility', 16]]}]},
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_red_fused_add_mul_relu_sum_0', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 2, 'num_reduction': 1, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'x': 64, 'r0_': 262144}}
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_red_fused_add_mul_relu_sum_0(in_ptr0, in_ptr1, out_ptr0, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 8
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_numel = 8192
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rnumel = r0_numel
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     RBLOCK: tl.constexpr = R0_BLOCK
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = xindex < xnumel
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_base = tl.arange(0, R0_BLOCK)[None, :]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rbase = r0_base
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     x0 = xindex
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp3 = tl.load(in_ptr1 + (0))
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp4 = tl.broadcast_to(tmp3, [XBLOCK, R0_BLOCK])
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     _tmp10 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     for r0_offset in range(0, r0_numel, R0_BLOCK):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_index = r0_offset + r0_base
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_mask = r0_index < r0_numel
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         roffset = r0_offset
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         rindex = r0_index
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_1 = r0_index
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp0 = tl.load(in_ptr0 + (r0_1 + 8192*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp1 = tl.full([1, 1], 0, tl.int32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp2 = triton_helpers.maximum(tmp1, tmp0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp5 = tmp2 * tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp6 = tmp5 + tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp7 = tmp6 * tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp8 = tmp7 + tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp9 = tl.broadcast_to(tmp8, [XBLOCK, R0_BLOCK])
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp11 = _tmp10 + tmp9
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         _tmp10 = tl.where(r0_mask & xmask, tmp11, _tmp10)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp10 = tl.sum(_tmp10, 1)[:, None]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tl.store(out_ptr0 + (x0), tmp10, xmask)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/vz/cvzyyhu3bbhpgobjv5s76ekamnakof5a2eo4kqqbnakbmog66rgh.py
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, s], Original ATen: [aten.relu, aten.mul, aten.add, aten.sum]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   s => sum_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t1 => relu
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t2 => mul
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t3 => add
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t4 => mul_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t5 => add_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%relu, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_1 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%add, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add_1 : [num_users=2] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul_1, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %sum_1 : [num_users=1] = call_function[target=torch.ops.aten.sum.default](args = (%add_1,), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_per_fused_add_mul_relu_sum_1 = async_compile.triton('triton_per_fused_add_mul_relu_sum_1', '''
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.persistent_reduction(
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 1, 'r0_': 8},
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     reduction_hint=ReductionHint.INNER,
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'out_ptr0': '*fp32', 'xnumel': 'constexpr', 'r0_numel': 'i32', 'XBLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {'xnumel': 1}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]]}]},
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_per_fused_add_mul_relu_sum_1', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 1, 'num_reduction': 1, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'r0_': 32}}
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_per_fused_add_mul_relu_sum_1(in_ptr0, out_ptr0, xnumel, r0_numel, XBLOCK : tl.constexpr):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_numel = 8
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     R0_BLOCK: tl.constexpr = 8
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rnumel = r0_numel
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     RBLOCK: tl.constexpr = R0_BLOCK
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = tl.full([XBLOCK, R0_BLOCK], True, tl.int1)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_index = tl.arange(0, R0_BLOCK)[None, :]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_offset = 0
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_mask = tl.full([XBLOCK, R0_BLOCK], True, tl.int1)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     roffset = r0_offset
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rindex = r0_index
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_0 = r0_index
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp0 = tl.load(in_ptr0 + (r0_0), None)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp1 = tl.broadcast_to(tmp0, [XBLOCK, R0_BLOCK])
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp3 = tl.sum(tmp1, 1)[:, None]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tl.store(out_ptr0 + (tl.full([XBLOCK, 1], 0, tl.int32)), tmp3, None)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/vc/cvcg63oanplfmyvhy73dgrjfhgisu4qeks5m7cdpwgkytqaiv3p4.py
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, y2, add_2], Original ATen: [aten.relu, aten.mul, aten.add]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   add_2 => add_2
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t1 => relu
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t2 => mul
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t3 => add
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t4 => mul_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   t5 => add_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   y2 => mul_2
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%relu, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_1 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%add, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add_1 : [num_users=2] = call_function[target=torch.ops.aten.add.Tensor](args = (%mul_1, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_2 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%add_1, %arg1_1), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add_2 : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%sum_1, %mul_2), kwargs = {})
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_poi_fused_add_mul_relu_2 = async_compile.triton('triton_poi_fused_add_mul_relu_2', '''
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.pointwise(
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 65536}, 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_out_ptr0': '*fp32', 'in_ptr0': '*fp32', 'in_ptr1': '*fp32', 'in_ptr2': '*fp32', 'xnumel': 'i32', 'XBLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (3,): [['tt.divisibility', 16]], (4,): [['tt.divisibility', 16]]}]},
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_poi_fused_add_mul_relu_2', 'mutated_arg_names': ['in_out_ptr0'], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 3, 'num_reduction': 0, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'x': 786432}},
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     min_elem_per_thread=0
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_poi_fused_add_mul_relu_2(in_out_ptr0, in_ptr0, in_ptr1, in_ptr2, xnumel, XBLOCK : tl.constexpr):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 65536
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = tl.full([XBLOCK], True, tl.int1)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     x0 = xindex
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp0 = tl.load(in_ptr0 + (x0), None)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp3 = tl.load(in_ptr1 + (0))
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp4 = tl.broadcast_to(tmp3, [XBLOCK])
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp9 = tl.load(in_ptr2 + (0))
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp10 = tl.broadcast_to(tmp9, [XBLOCK])
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp1 = tl.full([1], 0, tl.int32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp2 = triton_helpers.maximum(tmp1, tmp0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp5 = tmp2 * tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp6 = tmp5 + tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp7 = tmp6 * tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp8 = tmp7 + tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp11 = tmp8 * tmp4
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp12 = tmp10 + tmp11
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tl.store(in_out_ptr0 + (x0), tmp12, None)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile.wait(globals())
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] del async_compile
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def call(args):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1, arg1_1 = args
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     args.clear()
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg0_1, (65536, ), (1, ))
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg1_1, (1, ), (1, ))
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         torch.cuda.set_device(0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf1 = empty_strided_cuda((8, ), (1, ), torch.float32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, s], Original ATen: [aten.relu, aten.mul, aten.add, aten.sum]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_red_fused_add_mul_relu_sum_0.run(arg0_1, arg1_1, buf1, 8, 8192, stream=stream0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf2 = empty_strided_cuda((), (), torch.float32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, s], Original ATen: [aten.relu, aten.mul, aten.add, aten.sum]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_per_fused_add_mul_relu_sum_1.run(buf1, buf2, 1, 8, stream=stream0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del buf1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf0 = empty_strided_cuda((65536, ), (1, ), torch.float32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf3 = buf0; del buf0  # reuse
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [t1, t2, t3, t4, t5, y2, add_2], Original ATen: [aten.relu, aten.mul, aten.add]
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_poi_fused_add_mul_relu_2.run(buf3, arg0_1, arg1_1, buf2, 65536, stream=stream0)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg0_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg1_1
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del buf2
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return (buf3, )
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._dynamo.testing import rand_strided
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.utils import print_performance
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1 = rand_strided((65536, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg1_1 = rand_strided((1, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     fn = lambda: call([arg0_1, arg1_1])
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] if __name__ == "__main__":
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1129 04:07:25.064000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.065000 873833 torch/_inductor/codecache.py:1237] [0/0] [__output_code] Output code written to: /tmp/torchinductor_root/ii/ciiu3nses324vb5t4yhkhu6y5zfh2k3cwb2wdzffh243izjefpa4.py
+n=65536     diamond     torch_compile                ok   median 0.0099 ms
+n=65536     diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0112 ms
+n=65536     diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0110 ms
+n=65536     diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0117 ms
+n=65536     diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0116 ms
+n=65536     diamond     cutile[tile=2048]            ok   median 0.0123 ms
+n=65536     meancenter  torch_eager                  ok   median 0.0268 ms
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] Output code: 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # AOT ID: ['6_inference']
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from ctypes import c_void_p, c_long, c_int
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import torch
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import math
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import random
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import os
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import tempfile
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from math import inf, nan
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from cmath import nanj
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.hooks import run_intermediate_hooks
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.utils import maybe_profile
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.codegen.memory_planning import _align as align
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch import device, empty_strided
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.async_compile import AsyncCompile
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.select_algorithm import extern_kernels
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_heuristics import start_graph, end_graph
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._C import _cuda_getCurrentRawStream as get_raw_stream
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] aten = torch.ops.aten
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] inductor_ops = torch.ops.inductor
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] _quantized = torch.ops._quantized
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_size_stride = torch._C._dynamo.guards.assert_size_stride
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] assert_alignment = torch._C._dynamo.guards.assert_alignment
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cpu = torch._C._dynamo.guards._empty_strided_cpu
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_cuda = torch._C._dynamo.guards._empty_strided_cuda
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_xpu = torch._C._dynamo.guards._empty_strided_xpu
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] reinterpret_tensor = torch._C._dynamo.guards._reinterpret_tensor
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] alloc_from_pool = torch.ops.inductor._alloc_from_pool
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile = AsyncCompile()
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] empty_strided_p2p = torch._C._distributed_c10d._SymmetricMemory.empty_strided_p2p
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/2h/c2h47g6tlzxetaonmzdwtpgl234ejuk4hj3gutp5pc2pwdqzy6bf.py
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [s], Original ATen: [aten.sum]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   s => sum_1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %sum_1 : [num_users=1] = call_function[target=torch.ops.aten.sum.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_red_fused_sum_0 = async_compile.triton('triton_red_fused_sum_0', '''
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.reduction(
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 8, 'r0_': 8192},
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     reduction_hint=ReductionHint.INNER,
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'out_ptr0': '*fp32', 'xnumel': 'i32', 'r0_numel': 'i32', 'XBLOCK': 'constexpr', 'R0_BLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (3,): [['tt.divisibility', 16]]}]},
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_red_fused_sum_0', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 1, 'num_reduction': 1, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'x': 64, 'r0_': 262144}}
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_red_fused_sum_0(in_ptr0, out_ptr0, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 8
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_numel = 8192
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rnumel = r0_numel
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     RBLOCK: tl.constexpr = R0_BLOCK
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = xindex < xnumel
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_base = tl.arange(0, R0_BLOCK)[None, :]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rbase = r0_base
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     x0 = xindex
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     _tmp2 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     for r0_offset in range(0, r0_numel, R0_BLOCK):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_index = r0_offset + r0_base
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_mask = r0_index < r0_numel
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         roffset = r0_offset
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         rindex = r0_index
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         r0_1 = r0_index
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp0 = tl.load(in_ptr0 + (r0_1 + 8192*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp1 = tl.broadcast_to(tmp0, [XBLOCK, R0_BLOCK])
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         tmp3 = _tmp2 + tmp1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         _tmp2 = tl.where(r0_mask & xmask, tmp3, _tmp2)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp2 = tl.sum(_tmp2, 1)[:, None]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tl.store(out_ptr0 + (x0), tmp2, xmask)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/kp/ckp4z3qlefgsdu4brvbyuimsibsg54h55xi2jxb5irlt27alzcft.py
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [s], Original ATen: [aten.sum]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   s => sum_1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %sum_1 : [num_users=1] = call_function[target=torch.ops.aten.sum.default](args = (%arg0_1,), kwargs = {})
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_per_fused_sum_1 = async_compile.triton('triton_per_fused_sum_1', '''
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.persistent_reduction(
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 1, 'r0_': 8},
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     reduction_hint=ReductionHint.INNER,
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'out_ptr0': '*fp32', 'xnumel': 'constexpr', 'r0_numel': 'i32', 'XBLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {'xnumel': 1}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]]}]},
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_per_fused_sum_1', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 1, 'num_reduction': 1, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'r0_': 32}}
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_per_fused_sum_1(in_ptr0, out_ptr0, xnumel, r0_numel, XBLOCK : tl.constexpr):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_numel = 8
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     R0_BLOCK: tl.constexpr = 8
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rnumel = r0_numel
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     RBLOCK: tl.constexpr = R0_BLOCK
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = tl.full([XBLOCK, R0_BLOCK], True, tl.int1)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_index = tl.arange(0, R0_BLOCK)[None, :]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_offset = 0
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_mask = tl.full([XBLOCK, R0_BLOCK], True, tl.int1)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     roffset = r0_offset
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     rindex = r0_index
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     r0_0 = r0_index
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp0 = tl.load(in_ptr0 + (r0_0), None)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp1 = tl.broadcast_to(tmp0, [XBLOCK, R0_BLOCK])
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp3 = tl.sum(tmp1, 1)[:, None]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tl.store(out_ptr0 + (tl.full([XBLOCK, 1], 0, tl.int32)), tmp3, None)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # kernel path: /tmp/torchinductor_root/xl/cxltmbvm2hbl3mostzyw36rledpu5a66zuwmt2meug5s2lfu5tcp.py
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Topologically Sorted Source Nodes: [m, nm, add], Original ATen: [aten.mul, aten.add]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Source node to ATen node mapping:
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   add => add
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   m => mul
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   nm => mul_1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] # Graph fragment:
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%sum_1, %arg1_1), kwargs = {})
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %mul_1 : [num_users=1] = call_function[target=torch.ops.aten.mul.Tensor](args = (%mul, %arg2_1), kwargs = {})
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] #   %add : [num_users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%arg0_1, %mul_1), kwargs = {})
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_poi_fused_add_mul_2 = async_compile.triton('triton_poi_fused_add_mul_2', '''
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] import triton.language as tl
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime import triton_helpers, triton_heuristics
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.triton_helpers import libdevice, math as tl_math
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] from torch._inductor.runtime.hints import AutotuneHint, ReductionHint, TileHint, DeviceProperties
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] triton_helpers.set_driver_to_gpu()
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton_heuristics.pointwise(
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     size_hints={'x': 65536}, 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     filename=__file__,
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     triton_meta={'signature': {'in_ptr0': '*fp32', 'in_ptr1': '*fp32', 'in_ptr2': '*fp32', 'in_ptr3': '*fp32', 'out_ptr0': '*fp32', 'xnumel': 'i32', 'XBLOCK': 'constexpr'}, 'device': DeviceProperties(type='cuda', index=0, multi_processor_count=132, cc=90, major=9, regs_per_multiprocessor=65536, max_threads_per_multi_processor=2048, warp_size=32), 'constants': {}, 'configs': [{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (3,): [['tt.divisibility', 16]], (4,): [['tt.divisibility', 16]], (5,): [['tt.divisibility', 16]]}]},
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     inductor_meta={'grid_type': 'Grid1D', 'autotune_hints': set(), 'kernel_name': 'triton_poi_fused_add_mul_2', 'mutated_arg_names': [], 'optimize_mem': True, 'no_x_dim': False, 'num_load': 4, 'num_reduction': 0, 'backend_hash': '0E240AAAE3E9D1980383EC2FCF1E55EF51BD69D1F11DF86C6B99F17FF7E9B37A', 'are_deterministic_algorithms_enabled': False, 'assert_indirect_indexing': True, 'autotune_local_cache': True, 'autotune_pointwise': True, 'autotune_remote_cache': None, 'force_disable_caches': False, 'dynamic_scale_rblock': True, 'max_autotune': False, 'max_autotune_pointwise': False, 'min_split_scan_rblock': 256, 'spill_threshold': 16, 'store_cubin': False, 'tiling_scores': {'x': 786432}},
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     min_elem_per_thread=0
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] )
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] @triton.jit
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def triton_poi_fused_add_mul_2(in_ptr0, in_ptr1, in_ptr2, in_ptr3, out_ptr0, xnumel, XBLOCK : tl.constexpr):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xnumel = 65536
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xoffset = tl.program_id(0) * XBLOCK
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xindex = xoffset + tl.arange(0, XBLOCK)[:]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     xmask = tl.full([XBLOCK], True, tl.int1)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     x0 = xindex
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp0 = tl.load(in_ptr0 + (x0), None)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp1 = tl.load(in_ptr1 + (0))
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp2 = tl.broadcast_to(tmp1, [XBLOCK])
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp3 = tl.load(in_ptr2 + (0))
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp4 = tl.broadcast_to(tmp3, [XBLOCK])
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp6 = tl.load(in_ptr3 + (0))
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp7 = tl.broadcast_to(tmp6, [XBLOCK])
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp5 = tmp2 * tmp4
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp8 = tmp5 * tmp7
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tmp9 = tmp0 + tmp8
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     tl.store(out_ptr0 + (x0), tmp9, None)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] ''', device_str='cuda')
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] async_compile.wait(globals())
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] del async_compile
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def call(args):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1, arg1_1, arg2_1 = args
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     args.clear()
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg0_1, (65536, ), (1, ))
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg1_1, (1, ), (1, ))
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     assert_size_stride(arg2_1, (1, ), (1, ))
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     with torch.cuda._DeviceGuard(0):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         torch.cuda.set_device(0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf0 = empty_strided_cuda((8, ), (1, ), torch.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [s], Original ATen: [aten.sum]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_red_fused_sum_0.run(arg0_1, buf0, 8, 8192, stream=stream0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf1 = empty_strided_cuda((), (), torch.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [s], Original ATen: [aten.sum]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_per_fused_sum_1.run(buf0, buf1, 1, 8, stream=stream0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del buf0
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         buf2 = empty_strided_cuda((65536, ), (1, ), torch.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         # Topologically Sorted Source Nodes: [m, nm, add], Original ATen: [aten.mul, aten.add]
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         stream0 = get_raw_stream(0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         triton_poi_fused_add_mul_2.run(arg0_1, buf1, arg1_1, arg2_1, buf2, 65536, stream=stream0)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg0_1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg1_1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del arg2_1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]         del buf1
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return (buf2, )
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] def benchmark_compiled_module(times=10, repeat=10):
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._dynamo.testing import rand_strided
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.utils import print_performance
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg0_1 = rand_strided((65536, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg1_1 = rand_strided((1, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     arg2_1 = rand_strided((1, ), (1, ), device='cuda:0', dtype=torch.float32)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     fn = lambda: call([arg0_1, arg1_1, arg2_1])
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     return print_performance(fn, times=times, repeat=repeat)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] if __name__ == "__main__":
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     from torch._inductor.wrapper_benchmark import compiled_module_main
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code]     compiled_module_main('None', benchmark_compiled_module)
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1236] [0/0] [__output_code] 
+V1129 04:07:25.139000 873833 torch/_inductor/codecache.py:1237] [0/0] [__output_code] Output code written to: /tmp/torchinductor_root/t2/ct2kui6f6dzbmuaz55uvcnwi62rqhc27gyx7uovahjsvu74htpnn.py
+n=65536     meancenter  torch_compile                ok   median 0.0105 ms
+n=65536     meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0109 ms
+n=65536     meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0103 ms
+n=65536     meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0106 ms
+n=65536     meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0116 ms
+n=65536     meancenter  cutile[tile=2048]            ok   median 0.0119 ms
+wrote /workspace/hammer/checks/inductor.json (28 rows, 0 failed)

@@ -725,6 +725,7 @@ DISPLAY = {
     "fused_v2": "CUDA Hammer, fusion + v2 backend",
     "unfused_v2": "CUDA Hammer, no fusion, v2 backend",
     "fused_v1": "CUDA Hammer, fusion + Chapter 18 backend",
+    "fused_v2_remat": "CUDA Hammer, rematerialization + fusion + v2 backend (post-hoc)",
     "hand_unfused": "hand CUDA, one kernel per op",
     "hand_fused": "hand CUDA, best fused",
     "torch_eager": "PyTorch eager",
@@ -733,7 +734,7 @@ DISPLAY = {
     "cutile": "cuTile",
 }
 HAMMER = "fused_v2"
-HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1")   # Hammer's own rows: ablations, not competitors
+HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1", "fused_v2_remat")   # Hammer's own rows: ablations, not competitors
 DECISIVE_N = 1 << 26                  # claims C1-C6 are decided here; 2^24 <= n < 2^26 is informational
 PARITY = 1.10
 WORKLOADS = ["chain8", "sumchain", "meancenter", "diamond"]
@@ -882,6 +883,58 @@ def claims_table(rows, best, sizes, out):
         out.append("")
 
 
+POSTHOC_PARITY_AGAINST = ("hand_fused", "triton", "torch_compile")
+
+
+def posthoc_table(rows, best, sizes, out):
+    """C8 (POST-HOC): registered after the first H100 results showed diamond 1.74x behind. It is a hypothesis test of the
+    diagnosis (the loss is the materialized shared intermediate), not a re-run of C1-C7, which keep their original
+    definition and verdicts. Rematerialization changes only diamond (the plan is identical to fused_v2 elsewhere).
+    C8 holds iff, at every decisive size, diamond with rematerialization is (a) within PARITY of hand CUDA, Triton and
+    torch.compile and (b) faster than diamond without it with non-overlapping p10-p90 ranges."""
+    fail_note = {(r["workload"], r["n"], r["system"]): (r["note"] or "did not run") for r in rows if not r["correct"]}
+    out.append("### C8 (post-hoc, registered after the first H100 results): rematerialization closes the diamond gap\n")
+    out.append("Diamond only: the rematerialization pass changes no other workload (the generator proves each plan identical to `fused_v2`). C1-C7 above are unchanged and keep their verdicts. A pass here is evidence that the diagnosis was right, not a pre-registered win.\n")
+    out.append("| n | decisive | remat ms | comparison | comparison ms | ratio | verdict |")
+    out.append("|---:|:-:|---:|---|---:|---:|---|")
+    verdicts = []
+    for n in [x for x in sizes if x >= (1 << 24)]:
+        h = best.get(("diamond", n, "fused_v2_remat"))
+        decisive = n >= DECISIVE_N
+        for other in POSTHOC_PARITY_AGAINST + ("fused_v2",):
+            o = best.get(("diamond", n, other))
+            if h is None:
+                failure = fail_note.get(("diamond", n, "fused_v2_remat"))
+                v = ("FAIL (remat output incorrect: %s)" % failure) if failure is not None else "UNDECIDED (no measured remat row: not run)"
+                ratio = None
+            elif o is None:
+                v = "UNDECIDED (no correct %s row: %s)" % (DISPLAY.get(other, other), fail_note.get(("diamond", n, other), "not run"))
+                ratio = None
+            else:
+                ratio = h["median_ms"] / o["median_ms"]
+                if other == "fused_v2":
+                    separated = (h["p90"] is not None and o["p10"] is not None and h["p90"] < o["p10"])
+                    v = "PASS" if (ratio < 1.0 and separated) else ("UNDECIDED (faster, ranges overlap)" if ratio < 1.0 else "FAIL")
+                else:
+                    v = "PASS" if ratio <= PARITY else "FAIL"
+            if decisive:
+                verdicts.append("UNDECIDED" if v.startswith("UNDECIDED") else v.split(" ")[0])
+            out.append("| %d | %s | %s | %s | %s | %s | %s |" % (
+                n, "yes" if decisive else "no", fmt(h["median_ms"], 4) if h else "-", DISPLAY.get(other, other),
+                fmt(o["median_ms"], 4) if o else "-", ("%.2fx" % ratio) if ratio is not None else "-", v))
+    if not verdicts:
+        overall = "UNDECIDED (no decisive-size rows)"
+    elif "FAIL" in verdicts:
+        overall = "FAIL (%d of %d required rows failed)" % (verdicts.count("FAIL"), len(verdicts))
+    elif "UNDECIDED" in verdicts:
+        overall = "UNDECIDED (%d of %d required rows undecided)" % (verdicts.count("UNDECIDED"), len(verdicts))
+    else:
+        overall = "PASS (%d of %d required rows)" % (len(verdicts), len(verdicts))
+    out.append("\n| claim | statement | overall (decisive rows only) |\n|---|---|---|")
+    out.append("| C8 (post-hoc) | diamond with rematerialization reaches parity with hand CUDA, Triton and torch.compile and beats diamond without it | %s |" % overall)
+    out.append("")
+
+
 def cuda_tables(cuda, py, out):
     rows = normalize(cuda, py)
     best = best_of_family(rows)
@@ -932,6 +985,9 @@ def cuda_tables(cuda, py, out):
             else:
                 out.append("\nVerdict: no correct CUDA Hammer fused row for this size.\n")
     claims_table(rows, best, sizes, out)
+    # An incorrect remat plan still has to decide C8 as FAIL; filtering through best would hide it entirely.
+    if any(r["system"] == "fused_v2_remat" for r in rows):
+        posthoc_table(rows, best, sizes, out)
     fails = [r for r in rows if not r["correct"]]
     out.append("### Systems that failed correctness or did not run\n")
     if not fails:
@@ -960,14 +1016,20 @@ def gemm_tables(g, out):
         for r in ok:
             p32 = "%.1f" % (100.0 * r["gflops"] / best32) if (best32 and r["precision"] == "fp32") else "-"
             pall = "%.1f" % (100.0 * r["gflops"] / bestall) if bestall else "-"
-            out.append("| %s | %s | %.4f | %.0f | %s | %s |" % (r["system"], r["precision"], r["median_ms"], r["gflops"], p32, pall))
+            out.append("| %s | %s | %.4f | %.0f | %s | %s |" % (r["system"] + (" (post-hoc)" if r["system"].startswith("hammer_v2_") else ""), r["precision"], r["median_ms"], r["gflops"], p32, pall))
         hammer = [r for r in ok if r["family"] == "hammer"]
-        if hammer and best32:
-            h = max(hammer, key=lambda r: r["gflops"])
-            out.append("\nVerdict (mechanical): best Hammer configuration (%s) reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall.\n" % (
+        pre = [r for r in hammer if not r["system"].startswith("hammer_v2_")]
+        post = [r for r in hammer if r["system"].startswith("hammer_v2_")]
+        out.append("")
+        if pre and best32:
+            h = max(pre, key=lambda r: r["gflops"])
+            out.append("Verdict (mechanical): best Hammer configuration" + (" of the original template" if post else "") + " (%s) reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
                 h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
-        else:
-            out.append("")
+        if post and best32:
+            h = max(post, key=lambda r: r["gflops"])
+            out.append("\nPost-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): %s reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
+                h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
+        out.append("")
         for r in rows:
             if not r["correct"]:
                 out.append("- FAILED/NOT RUN: %s (%s)" % (r["system"], r.get("note", "")))
@@ -1013,6 +1075,52 @@ def self_test():
     assert "UNDECIDED (no correct Chapter 18 backend row" in text or "UNDECIDED (no correct CUDA Hammer, fusion + Chapter 18 backend row" in text, text
     assert "C5 | chain8" in text and "PASS (noise" not in text, text
     assert "12.5" in text, "compile time must be reported"
+    # ---- C8 (post-hoc): synthetic rows only ----
+    def drow(plan, mode, ms, p10=None, p90=None):
+        return {"plan": plan, "workload": "diamond", "mode": mode, "n": N, "kernels": 2, "correct": True, "median_ms": ms,
+                "p10_ms": p10 if p10 is not None else ms * 0.99, "p90_ms": p90 if p90 is not None else ms * 1.01, "useful_gbps": 100.0}
+    cuda8 = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {"reps": 1}, "results": [
+        drow("stream_hand_fused_w1", "hand_fused", 1.0), drow("diamond_fused_v2", "fused_v2", 0.47), drow("diamond_fused_v2_remat", "fused_v2_remat", 0.28),
+        drow("diamond_hand_fused_w1", "hand_fused", 0.2755)]}
+    cuda8["results"][0].update(workload="stream", useful_gbps=100.0)
+    py8 = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {}, "versions": {}, "results": [
+        {"workload": "diamond", "system": "torch_compile", "n": N, "correct": True, "median_ms": 0.27, "p10_ms": 0.27, "p90_ms": 0.27, "useful_gbps": 1.0},
+        {"workload": "diamond", "system": "triton[BLOCK=4096,warps=8]", "n": N, "correct": True, "median_ms": 0.27, "p10_ms": 0.27, "p90_ms": 0.27, "useful_gbps": 1.0}]}
+    out8 = []
+    cuda_tables(cuda8, py8, out8)
+    t8 = "\n".join(out8)
+    assert "C8 (post-hoc)" in t8 and "PASS (4 of 4" in t8.split("C8 (post-hoc) |")[-1], "C8 must pass on synthetic data that satisfies it\n" + t8
+    cuda8["results"][2]["median_ms"] = 0.40   # a remat row 1.45x behind hand CUDA must FAIL C8
+    out9 = []
+    cuda_tables(cuda8, py8, out9)
+    assert "FAIL (" in "\n".join(out9).split("C8 (post-hoc) |")[-1], "C8 must fail when remat is not at parity"
+    assert "fastest external system (CUDA Hammer, rematerialization" not in t8, "a Hammer variant must never be judged as an external competitor"
+
+    # A present but incorrect remat plan is a failure, even when no correct remat row exists at any size.
+    import copy
+    wrong8 = copy.deepcopy(cuda8)
+    wrong8["results"][2].update(correct=False, note="synthetic remat output wrong")
+    out_wrong = []
+    cuda_tables(wrong8, py8, out_wrong)
+    wrong_text = "\n".join(out_wrong)
+    assert "### C8 (post-hoc" in wrong_text, "all-remat-wrong data must not hide the C8 table"
+    assert "FAIL (remat output incorrect: synthetic remat output wrong)" in wrong_text
+    assert "FAIL (4 of 4 required rows failed)" in wrong_text.split("| C8 (post-hoc) |")[-1]
+
+    # A missing comparison supplies no speed evidence: it must leave C8 undecided, not pass by omission.
+    for missing in POSTHOC_PARITY_AGAINST + ("fused_v2",):
+        missing_cuda = copy.deepcopy(cuda8)
+        missing_cuda["results"][2]["median_ms"] = 0.28
+        missing_py = copy.deepcopy(py8)
+        missing_cuda["results"] = [r for r in missing_cuda["results"]
+                                   if not (r["workload"] == "diamond" and r["mode"] == missing)]
+        missing_py["results"] = [r for r in missing_py["results"] if family(r["system"]) != missing]
+        out_missing = []
+        cuda_tables(missing_cuda, missing_py, out_missing)
+        missing_text = "\n".join(out_missing)
+        assert "| C8 (post-hoc) |" in missing_text
+        assert "UNDECIDED (1 of 4 required rows undecided)" in missing_text.split("| C8 (post-hoc) |")[-1], missing_text
+
     assert "FAIL (Hammer output incorrect: synthetic hammer wrong)" in text, "a wrong Hammer row must FAIL the claim"
     assert "UNDECIDED (faster, but the p10-p90 ranges overlap" in text, "a faster claim inside the noise must not pass"
     assert "V1-FAILED" in text, "a failing Chapter 18 plan must be labelled, not hidden"

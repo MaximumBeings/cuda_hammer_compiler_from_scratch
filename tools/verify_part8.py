@@ -100,7 +100,7 @@ for page in sorted((ROOT / "docs/part8").glob("*.md")):
     prose = re.sub(r"\b300 microseconds?\b", "SPIN-SETTING", prose)
     for m in re.finditer(r"\b\d+(\.\d+)?\s*(GB/s|TB/s|GiB/s|MB/s|GFLOP/s|TFLOP/s|GFLOPS|TFLOPS|ns|us|µs|μs|ms|milliseconds?|microseconds?|nanoseconds?)(?![\w/])", prose):
         errors.append("%s quotes an unbacked rate/time outside a verified results block: %r" % (page.name, m.group(0)))
-    if not blocks and "RESULTS-PENDING" not in t and page.name[:2] in ("37", "38", "39", "40"):
+    if not blocks and "RESULTS-PENDING" not in t and page.name[:2] in ("37", "38", "39", "40", "41"):
         errors.append(page.name + ": no verified results block or RESULTS-PENDING marker")
 
 if errors:

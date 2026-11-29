@@ -1,0 +1,2129 @@
+diff --git a/README.md b/README.md
+index ca1869c..7c33bfe 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ Source for the [published book](https://maximumbeings.github.io/cuda_hammer_compiler_from_scratch/).
+ 
+-Part 8 (Chapters 35–40) now includes three full H100 benchmark runs against hand CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS. Raw JSON, logs, system information and tested sources are under `validation/part8/results/h100-sxm/`. The tables preserve failures and are checked against their specific dataset by `python3 tools/verify_part8.py`.
++Part 8 (Chapters 35–41) now includes three full H100 benchmark runs against hand CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS. Raw JSON, logs, system information and tested sources are under `validation/part8/results/h100-sxm/`. The tables preserve failures and are checked against their specific dataset by `python3 tools/verify_part8.py`. Chapter 41 is post-hoc: it adds a rematerialization pass for the one workload that lost (`diamond`) and a faster FP32 GEMM kernel, validated on a CPU shim, a mutation suite and `ptxas`, with a prediction registered before any GPU run; it has **not** yet been timed on a GPU.
+ 
+ ## Build and verify the documentation
+ 
+diff --git a/TABLE_OF_CONTENTS.md b/TABLE_OF_CONTENTS.md
+index 3241e1f..8259949 100644
+--- a/TABLE_OF_CONTENTS.md
++++ b/TABLE_OF_CONTENTS.md
+@@ -59,6 +59,7 @@ Added 2026-11-29. Chapters 35-40 benchmark CUDA Hammer's generated CUDA against
+ - 38. Against Triton, torch.compile and cuTile
+ - 39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
+ - 40. Reading the Results, and the Limits of the Claim
++- 41. Closing the Gaps: Rematerialization and a Faster SGEMM (post-hoc; written after the H100 results, not yet run on a GPU)
+ 
+ ## Appendices
+ - A. Installation and Setup -- Building CUDA Hammer's Toolchain (DONE, commit 1f4d7c6)
+diff --git a/docs/index.md b/docs/index.md
+index d8c56fe..3db2e53 100644
+--- a/docs/index.md
++++ b/docs/index.md
+@@ -29,7 +29,7 @@ The current [validation status](validation-status.md) distinguishes fresh host/d
+ 
+ - **Part 7 -- Fixed domain applications.** Preprocessing, a small bag-of-embeddings classifier, a heat stencil and binomial option pricing demonstrate the supported graph operations. These are bounded teaching applications, not complete production systems.
+ 
+-- **Part 8 -- Benchmarks.** A pre-registered benchmark plan and harness that compare CUDA Hammer's generated CUDA with hand-written CUDA, PyTorch eager, `torch.compile`, Triton, cuTile, cuBLAS, cuBLASLt and CUTLASS, including a prediction that the compiler loses on one workload. **Three H100 runs are recorded:** the chapter tables are regenerated from committed JSON, and failed correctness rows remain visible. The CPU-side validation (generated-kernel execution under a thread-accurate shim, a mutation test, `nvcc` and Triton compile checks) is recorded.
++- **Part 8 -- Benchmarks.** A pre-registered benchmark plan and harness that compare CUDA Hammer's generated CUDA with hand-written CUDA, PyTorch eager, `torch.compile`, Triton, cuTile, cuBLAS, cuBLASLt and CUTLASS, including a prediction that the compiler loses on one workload. **Three H100 runs are recorded:** the chapter tables are regenerated from committed JSON, and failed correctness rows remain visible. The CPU-side validation (generated-kernel execution under a thread-accurate shim, a mutation test, `nvcc` and Triton compile checks) is recorded. **Chapter 41 (post-hoc, not yet run on a GPU)** adds a rematerialization pass and a faster FP32 GEMM kernel aimed at the two losses the H100 showed, with the prediction and the test that can refute it written down first.
+ 
+ ## How to read this book
+ 
+diff --git a/docs/part8/35-benchmarking-the-moat-method-and-harness.md b/docs/part8/35-benchmarking-the-moat-method-and-harness.md
+index e4e3c31..0a215d4 100644
+--- a/docs/part8/35-benchmarking-the-moat-method-and-harness.md
++++ b/docs/part8/35-benchmarking-the-moat-method-and-harness.md
+@@ -725,6 +725,7 @@ DISPLAY = {
+     "fused_v2": "CUDA Hammer, fusion + v2 backend",
+     "unfused_v2": "CUDA Hammer, no fusion, v2 backend",
+     "fused_v1": "CUDA Hammer, fusion + Chapter 18 backend",
++    "fused_v2_remat": "CUDA Hammer, rematerialization + fusion + v2 backend (post-hoc)",
+     "hand_unfused": "hand CUDA, one kernel per op",
+     "hand_fused": "hand CUDA, best fused",
+     "torch_eager": "PyTorch eager",
+@@ -733,7 +734,7 @@ DISPLAY = {
+     "cutile": "cuTile",
+ }
+ HAMMER = "fused_v2"
+-HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1")   # Hammer's own rows: ablations, not competitors
++HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1", "fused_v2_remat")   # Hammer's own rows: ablations, not competitors
+ DECISIVE_N = 1 << 26                  # claims C1-C6 are decided here; 2^24 <= n < 2^26 is informational
+ PARITY = 1.10
+ WORKLOADS = ["chain8", "sumchain", "meancenter", "diamond"]
+@@ -882,6 +883,57 @@ def claims_table(rows, best, sizes, out):
+         out.append("")
+ 
+ 
++POSTHOC_PARITY_AGAINST = ("hand_fused", "triton", "torch_compile")
++
++
++def posthoc_table(rows, best, sizes, out):
++    """C8 (POST-HOC): registered after the first H100 results showed diamond 1.74x behind. It is a hypothesis test of the
++    diagnosis (the loss is the materialized shared intermediate), not a re-run of C1-C7, which keep their original
++    definition and verdicts. Rematerialization changes only diamond (the plan is identical to fused_v2 elsewhere).
++    C8 holds iff, at every decisive size, diamond with rematerialization is (a) within PARITY of hand CUDA, Triton and
++    torch.compile and (b) faster than diamond without it with non-overlapping p10-p90 ranges."""
++    fail_note = {(r["workload"], r["n"], r["system"]): (r["note"] or "did not run") for r in rows if not r["correct"]}
++    out.append("### C8 (post-hoc, registered after the first H100 results): rematerialization closes the diamond gap\n")
++    out.append("Diamond only: the rematerialization pass changes no other workload (the generator proves each plan identical to `fused_v2`). C1-C7 above are unchanged and keep their verdicts. A pass here is evidence that the diagnosis was right, not a pre-registered win.\n")
++    out.append("| n | decisive | remat ms | comparison | comparison ms | ratio | verdict |")
++    out.append("|---:|:-:|---:|---|---:|---:|---|")
++    verdicts = []
++    for n in [x for x in sizes if x >= (1 << 24)]:
++        h = best.get(("diamond", n, "fused_v2_remat"))
++        decisive = n >= DECISIVE_N
++        for other in POSTHOC_PARITY_AGAINST + ("fused_v2",):
++            o = best.get(("diamond", n, other))
++            if h is None:
++                v = "UNDECIDED (no correct remat row: %s)" % fail_note.get(("diamond", n, "fused_v2_remat"), "not run")
++                ratio = None
++            elif o is None:
++                v = "UNDECIDED (no correct %s row)" % DISPLAY.get(other, other)
++                ratio = None
++            else:
++                ratio = h["median_ms"] / o["median_ms"]
++                if other == "fused_v2":
++                    separated = (h["p90"] is not None and o["p10"] is not None and h["p90"] < o["p10"])
++                    v = "PASS" if (ratio < 1.0 and separated) else ("UNDECIDED (faster, ranges overlap)" if ratio < 1.0 else "FAIL")
++                else:
++                    v = "PASS" if ratio <= PARITY else "FAIL"
++            if decisive:
++                verdicts.append("UNDECIDED" if v.startswith("UNDECIDED") else v.split(" ")[0])
++            out.append("| %d | %s | %s | %s | %s | %s | %s |" % (
++                n, "yes" if decisive else "no", fmt(h["median_ms"], 4) if h else "-", DISPLAY.get(other, other),
++                fmt(o["median_ms"], 4) if o else "-", ("%.2fx" % ratio) if ratio is not None else "-", v))
++    if not verdicts:
++        overall = "UNDECIDED (no decisive-size rows)"
++    elif "FAIL" in verdicts:
++        overall = "FAIL (%d of %d required rows failed)" % (verdicts.count("FAIL"), len(verdicts))
++    elif "UNDECIDED" in verdicts:
++        overall = "UNDECIDED (%d of %d required rows undecided)" % (verdicts.count("UNDECIDED"), len(verdicts))
++    else:
++        overall = "PASS (%d of %d required rows)" % (len(verdicts), len(verdicts))
++    out.append("\n| claim | statement | overall (decisive rows only) |\n|---|---|---|")
++    out.append("| C8 (post-hoc) | diamond with rematerialization reaches parity with hand CUDA, Triton and torch.compile and beats diamond without it | %s |" % overall)
++    out.append("")
++
++
+ def cuda_tables(cuda, py, out):
+     rows = normalize(cuda, py)
+     best = best_of_family(rows)
+@@ -932,6 +984,8 @@ def cuda_tables(cuda, py, out):
+             else:
+                 out.append("\nVerdict: no correct CUDA Hammer fused row for this size.\n")
+     claims_table(rows, best, sizes, out)
++    if any(k[2] == "fused_v2_remat" for k in best):
++        posthoc_table(rows, best, sizes, out)
+     fails = [r for r in rows if not r["correct"]]
+     out.append("### Systems that failed correctness or did not run\n")
+     if not fails:
+@@ -960,14 +1014,20 @@ def gemm_tables(g, out):
+         for r in ok:
+             p32 = "%.1f" % (100.0 * r["gflops"] / best32) if (best32 and r["precision"] == "fp32") else "-"
+             pall = "%.1f" % (100.0 * r["gflops"] / bestall) if bestall else "-"
+-            out.append("| %s | %s | %.4f | %.0f | %s | %s |" % (r["system"], r["precision"], r["median_ms"], r["gflops"], p32, pall))
++            out.append("| %s | %s | %.4f | %.0f | %s | %s |" % (r["system"] + (" (post-hoc)" if r["system"].startswith("hammer_v2_") else ""), r["precision"], r["median_ms"], r["gflops"], p32, pall))
+         hammer = [r for r in ok if r["family"] == "hammer"]
+-        if hammer and best32:
+-            h = max(hammer, key=lambda r: r["gflops"])
+-            out.append("\nVerdict (mechanical): best Hammer configuration (%s) reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall.\n" % (
++        pre = [r for r in hammer if not r["system"].startswith("hammer_v2_")]
++        post = [r for r in hammer if r["system"].startswith("hammer_v2_")]
++        out.append("")
++        if pre and best32:
++            h = max(pre, key=lambda r: r["gflops"])
++            out.append("Verdict (mechanical): best Hammer configuration" + (" of the original template" if post else "") + " (%s) reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
+                 h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
+-        else:
+-            out.append("")
++        if post and best32:
++            h = max(post, key=lambda r: r["gflops"])
++            out.append("\nPost-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): %s reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
++                h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
++        out.append("")
+         for r in rows:
+             if not r["correct"]:
+                 out.append("- FAILED/NOT RUN: %s (%s)" % (r["system"], r.get("note", "")))
+@@ -1013,6 +1073,27 @@ def self_test():
+     assert "UNDECIDED (no correct Chapter 18 backend row" in text or "UNDECIDED (no correct CUDA Hammer, fusion + Chapter 18 backend row" in text, text
+     assert "C5 | chain8" in text and "PASS (noise" not in text, text
+     assert "12.5" in text, "compile time must be reported"
++    # ---- C8 (post-hoc): synthetic rows only ----
++    def drow(plan, mode, ms, p10=None, p90=None):
++        return {"plan": plan, "workload": "diamond", "mode": mode, "n": N, "kernels": 2, "correct": True, "median_ms": ms,
++                "p10_ms": p10 if p10 is not None else ms * 0.99, "p90_ms": p90 if p90 is not None else ms * 1.01, "useful_gbps": 100.0}
++    cuda8 = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {"reps": 1}, "results": [
++        drow("stream_hand_fused_w1", "hand_fused", 1.0), drow("diamond_fused_v2", "fused_v2", 0.47), drow("diamond_fused_v2_remat", "fused_v2_remat", 0.28),
++        drow("diamond_hand_fused_w1", "hand_fused", 0.2755)]}
++    cuda8["results"][0].update(workload="stream", useful_gbps=100.0)
++    py8 = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {}, "versions": {}, "results": [
++        {"workload": "diamond", "system": "torch_compile", "n": N, "correct": True, "median_ms": 0.27, "p10_ms": 0.27, "p90_ms": 0.27, "useful_gbps": 1.0},
++        {"workload": "diamond", "system": "triton[BLOCK=4096,warps=8]", "n": N, "correct": True, "median_ms": 0.27, "p10_ms": 0.27, "p90_ms": 0.27, "useful_gbps": 1.0}]}
++    out8 = []
++    cuda_tables(cuda8, py8, out8)
++    t8 = "\n".join(out8)
++    assert "C8 (post-hoc)" in t8 and "PASS (4 of 4" in t8.split("C8 (post-hoc) |")[-1], "C8 must pass on synthetic data that satisfies it\n" + t8
++    cuda8["results"][2]["median_ms"] = 0.40   # a remat row 1.45x behind hand CUDA must FAIL C8
++    out9 = []
++    cuda_tables(cuda8, py8, out9)
++    assert "FAIL (" in "\n".join(out9).split("C8 (post-hoc) |")[-1], "C8 must fail when remat is not at parity"
++    assert "fastest external system (CUDA Hammer, rematerialization" not in t8, "a Hammer variant must never be judged as an external competitor"
++
+     assert "FAIL (Hammer output incorrect: synthetic hammer wrong)" in text, "a wrong Hammer row must FAIL the claim"
+     assert "UNDECIDED (faster, but the p10-p90 ranges overlap" in text, "a faster claim inside the noise must not pass"
+     assert "V1-FAILED" in text, "a failing Chapter 18 plan must be labelled, not hidden"
+diff --git a/docs/part8/36-an-optimized-cuda-backend.md b/docs/part8/36-an-optimized-cuda-backend.md
+index 2511746..d11e4c9 100644
+--- a/docs/part8/36-an-optimized-cuda-backend.md
++++ b/docs/part8/36-an-optimized-cuda-backend.md
+@@ -239,6 +239,8 @@ CAUGHT    chain8: one output element is NaN (vector path)
+ 
+ Every mutation is caught, the unmutated kernels pass, and a mutation that did not apply (its pattern missing from the source) is reported as a failure of the suite; a mutation that hangs is caught by a time limit. Two limits matter. The shim runs blocks one after another with sequentially consistent atomics, so it cannot expose a missing `__threadfence`, a wrong warp mask or a race that needs two blocks to run at once; those can only be found on a GPU. And it runs deliberately tiny grids (two SMs with one block each, 512 threads), so that at the shim's sizes the grid-stride loops really loop: n = 4096 runs the vector loop twice and n = 4099 runs the scalar loop eight times, and the mutations that corrupt only the second wave are caught there. On the GPU the loops first iterate at around n = 2^24, and a defect that corrupts only later iterations of one input can move the output by less than the 2e-5 tolerance, so the GPU check is weak against that class of bug; the shim is the check for it. The small-n GPU probes (n = 256 and 259) run one or two blocks and do not exercise the loops at all.
+ 
++Chapter 41 adds eleven more mutations to the same suite (five against the rematerialized plan and six against the new SGEMM kernel), for 37 in total; the log of that later run is kept in `validation/part8/posthoc-2026-11-29/mutation-test.txt` and the log above is left as it was run.
++
+ ## 36.6 What the v2 Backend Still Does Not Do
+ 
+ - **No tuning of block size or unrolling.** 256 threads per block, one resident wave, one `float4` per iteration are fixed. An autotuner in the style of Chapter 23 could search them; this chapter does not. The hand-written baselines in Chapter 37 *are* swept over one, two and four resident waves, so the comparison is a fixed Hammer configuration against the best of three hand configurations, which favors the hand kernels.
+@@ -944,7 +946,103 @@ struct Plan {
+     std::map<int, Shape> shapes;
+ };
+ 
+-static Plan makePlan(const Workload& w, long long N, bool fuse) {
++
++// ---------------------------------------------------------------------------------------------
++// Rematerialization (post-hoc, Part 8 Chapter 41). Chapter 16's pass materializes an elementwise result that has
++// two consumers (diamond's t5: one feeds the Sum, one feeds the output), because inlining it into both would
++// compute it twice. For a CHEAP cone over ONE full-size input that is the wrong trade on a memory-bound machine:
++// storing t5 and reading it back costs more bytes than reading `a` again. This pass runs BEFORE the book's fusion
++// pass, clones such a cone once per extra use, and leaves the unchanged boundedReductionFusionPass to fuse each copy
++// into its consumer. hammer_core.hpp is untouched.
++//
++// Profitability, in floats of traffic per element (scalars are free):
++//   materialize: read the F full-size frontier tensors once, write X, read X back k times     = F + 1 + k
++//   rematerialize: every one of the k uses re-reads the frontier                               = k * F
++//   clone iff k * F < F + 1 + k   (so k = 2 allows F <= 2, k >= 3 allows F <= 1), and the cone has <= 32 ops.
++// Legality: Add/Mul/ReLU only; never a Sum, Input or Const; never the output "y"; full-size only.
++// ---------------------------------------------------------------------------------------------
++struct RematStats { int cones = 0, clones = 0; std::string log; };
++
++static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long long>& counts, long long N,
++                                     int maxConeOps, RematStats& st) {
++    TopoResult topo = topologicalSort(g);
++    if (!topo.ok) throw std::runtime_error("remat: graph is not acyclic");
++    std::map<int, int> consumers;  // EDGE uses, which is what boundedReductionFusionPass counts
++    for (const auto& n : g.nodes()) consumers[n->id] = 0;
++    for (const auto& n : g.nodes()) for (const Value& in : n->inputs) consumers[in.nodeId]++;
++    auto isEw = [&](const Node* n) { return n->op == OpKind::Add || n->op == OpKind::Mul || n->op == OpKind::ReLU; };
++    // cone(X): X plus every Add/Mul/ReLU input reached through single-consumer edges (what fusion would inline anyway)
++    std::function<void(int, std::vector<int>&, std::set<int>&)> cone = [&](int id, std::vector<int>& nodes, std::set<int>& frontier) {
++        nodes.push_back(id);
++        for (const Value& in : g.node(id)->inputs) {
++            const Node* p = g.node(in.nodeId);
++            if (isEw(p) && consumers.at(p->id) == 1) cone(p->id, nodes, frontier); else frontier.insert(p->id);
++        }
++    };
++    std::set<int> rematRoots;
++    int cloneBudget = static_cast<int>(g.size());   // total clones may not exceed the original graph size
++    for (int id : topo.order) {
++        const Node* n = g.node(id);
++        if (!isEw(n) || consumers.at(id) < 2 || n->debugName == "y") continue;
++        if (counts.at(id) != N || N == 1) continue;   // scalar cones are never worth cloning
++        std::vector<int> nodes; std::set<int> frontier; cone(id, nodes, frontier);
++        int F = 0;
++        for (int f : frontier) if (counts.at(f) != 1) ++F;
++        const int k = consumers.at(id);
++        const int cost = static_cast<int>(nodes.size()) * (k - 1);
++        const bool profitable = k * F < F + 1 + k;
++        const bool take = profitable && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
++        st.log += "  candidate " + n->debugName + ": uses=" + std::to_string(k) + " cone ops=" + std::to_string(nodes.size()) +
++                  " full-size inputs F=" + std::to_string(F) + " remat traffic " + std::to_string(k * F) + " vs materialize " +
++                  std::to_string(F + 1 + k) + (take ? " -> REMAT\n" : " -> keep\n");
++        if (take) { rematRoots.insert(id); st.cones++; cloneBudget -= cost; }
++    }
++    Graph out;
++    std::map<int, Value> primary;           // old id -> new value (first copy)
++    std::map<int, int> usesSeen;            // remat root -> uses handed out so far
++    std::function<Value(int, const std::string&)> cloneCone = [&](int id, const std::string& sfx) -> Value {
++        const Node* n = g.node(id);
++        if (!(isEw(n) && (consumers.at(id) == 1 || rematRoots.count(id)))) return primary.at(id);
++        std::vector<Value> ins;
++        for (const Value& in : n->inputs) {
++            const Node* p = g.node(in.nodeId);
++            ins.push_back((isEw(p) && consumers.at(p->id) == 1) ? cloneCone(p->id, sfx) : primary.at(p->id));
++        }
++        st.clones++;
++        if (n->op == OpKind::ReLU) return out.addUnary(OpKind::ReLU, ins[0], n->debugName + sfx);
++        return out.addBinary(n->op, ins[0], ins[1], n->debugName + sfx);
++    };
++    // The ORIGINAL goes to the first use and clones to the others: if every use got a clone, the original would have
++    // no consumer and the fusion pass would still emit it as a dead kernel.
++    auto operandFor = [&](int oldIn) -> Value {
++        if (!rematRoots.count(oldIn)) return primary.at(oldIn);
++        int k = usesSeen[oldIn]++;
++        if (k == 0) return primary.at(oldIn);
++        return cloneCone(oldIn, "_r" + std::to_string(k));
++    };
++    for (int id : topo.order) {
++        const Node* n = g.node(id);
++        Value v;
++        if (n->op == OpKind::Input) v = out.addInput(n->debugName);
++        else if (n->op == OpKind::Const) v = out.addConst(n->constValue, n->debugName);
++        else if (n->op == OpKind::Sum || n->op == OpKind::ReLU) v = out.addUnary(n->op, operandFor(n->inputs[0].nodeId), n->debugName);
++        else if (n->op == OpKind::Add || n->op == OpKind::Mul) {
++            Value l = operandFor(n->inputs[0].nodeId); Value r = operandFor(n->inputs[1].nodeId);
++            v = out.addBinary(n->op, l, r, n->debugName);
++        } else throw std::runtime_error("remat: unexpected fused node in input graph");
++        primary[id] = v;
++    }
++    std::set<std::string> names;
++    for (const auto& n : out.nodes()) if (!names.insert(n->debugName).second) throw std::runtime_error("remat: duplicate name " + n->debugName);
++    std::map<int, int> cons2;
++    for (const auto& n : out.nodes()) for (const Value& in : n->inputs) cons2[in.nodeId]++;
++    for (const auto& n : out.nodes())
++        if (n->op != OpKind::Input && n->op != OpKind::Const && n->debugName != "y" && cons2[n->id] == 0)
++            throw std::runtime_error("remat: node " + n->debugName + " has no consumer (it would become a dead kernel)");
++    return out;
++}
++
++static Plan makePlan(const Workload& w, long long N, bool fuse, bool remat = false, RematStats* rsOut = nullptr) {
+     Graph g;
+     std::map<std::string, Value> in;
+     std::map<int, Shape> declared;
+@@ -957,6 +1055,19 @@ static Plan makePlan(const Workload& w, long long N, bool fuse) {
+     std::map<int, Shape> shapes = inferShapes(g, declared);
+     std::map<int, long long> counts;
+     for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
++    if (remat) {
++        RematStats rs;
++        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
++        std::map<int, Shape> d2;
++        for (const auto& n : r.nodes())
++            if (n->op == OpKind::Input)
++                for (const auto& kv : w.inputs) if (kv.first == n->debugName) d2[n->id] = kv.second ? Shape{{static_cast<int>(N)}} : Shape{};
++        g = std::move(r);
++        shapes = inferShapes(g, d2);
++        counts.clear();
++        for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
++        if (rsOut) *rsOut = rs;
++    }
+     Plan p;
+     if (!fuse) { p.graph = std::move(g); p.shapes = shapes; p.counts = counts; return p; }
+     FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
+@@ -996,6 +1107,90 @@ static bool fusionPreservesSemantics(const Workload& w, std::string& report) {
+     return ok;
+ }
+ 
++
++// Self-checks for the rematerialization pass, run at generation time. A held-out set of graphs the pass was NOT
++// designed around, with the decision it must make, and the interpreter comparing every rewritten graph with the
++// original. A wrong decision or a changed answer fails generation.
++struct RematCase { std::string name; int expectCones; std::function<void(Graph&, std::map<std::string, Value>&)> build; };
++static bool rematSelfChecks(std::string& report) {
++    const long long N = 64;
++    std::vector<RematCase> cases = {
++        {"k=2, F=2: t=a*c+a feeds sum and y", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value a = v["a"], c = v["c"];
++            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
++            Value s = g.addUnary(OpKind::Sum, t, "s");
++            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }},
++        {"k=3, F=2: three uses of a two-input cone must be refused", 0, [](Graph& g, std::map<std::string, Value>& v) {
++            Value a = v["a"], c = v["c"];
++            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
++            Value s = g.addUnary(OpKind::Sum, t, "s");
++            Value u = g.addBinary(OpKind::Mul, t, c, "u");
++            Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
++            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }},
++        {"self-use: y = t*t", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value a = v["a"], b = v["b"];
++            Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, a, "r"), b, "t");
++            g.addBinary(OpKind::Mul, t, t, "y"); }},
++        {"the cone IS the output: nothing to clone", 0, [](Graph& g, std::map<std::string, Value>& v) {
++            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }},
++        {"cone feeding two Sums", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "r"), v["b"], "t");
++            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), g.addUnary(OpKind::Sum, t, "s2"), "y"); }},
++        {"nested: a shared cone inside a second reduction", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value b = v["b"];
++            Value t3 = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "t1"), b, "t2"), b, "t3");
++            Value s = g.addUnary(OpKind::Sum, t3, "s");
++            Value s2 = g.addUnary(OpKind::Sum, g.addBinary(OpKind::Mul, t3, b, "y2"), "s2");
++            g.addBinary(OpKind::Add, s, s2, "y"); }},
++    };
++    bool ok = true;
++    report.clear();
++    for (const RematCase& rc : cases) {
++        Graph g;
++        std::map<std::string, Value> in;
++        std::map<int, Shape> declared;
++        std::map<std::string, std::vector<float>> inputs;
++        for (const char* nm : {"a", "b", "c"}) {
++            Value v = g.addInput(nm);
++            in[nm] = v;
++            const bool vec = std::string(nm) != "b";
++            declared[v.nodeId] = vec ? Shape{{static_cast<int>(N)}} : Shape{};
++            std::vector<float> d(vec ? static_cast<size_t>(N) : 1u);
++            for (size_t i = 0; i < d.size(); ++i) d[i] = std::sin(0.31f * static_cast<float>(i) + nm[0]) * 0.8f;
++            if (!vec) d[0] = 0.6f;
++            inputs[nm] = d;
++        }
++        rc.build(g, in);
++        std::map<int, Shape> shapes = inferShapes(g, declared);
++        std::map<int, long long> counts;
++        for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
++        RematStats rs;
++        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
++        std::map<int, Shape> d2;
++        for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
++        std::map<int, Shape> shapes2 = inferShapes(r, d2);
++        std::map<int, long long> counts2;
++        for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
++        auto A = evaluateArrays(g, inputs, counts);
++        auto B = evaluateArrays(r, inputs, counts2);
++        FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
++        std::map<int, long long> counts3;
++        for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
++        auto C = evaluateArrays(fr.graph, inputs, counts3);
++        float worst = 0.0f;
++        for (const auto* X : {&B, &C}) {
++            const auto& ya = A.at("y"); const auto& yb = X->at("y");
++            if (ya.size() != yb.size()) { worst = 1e9f; continue; }
++            for (size_t i = 0; i < ya.size(); ++i) worst = std::max(worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
++        }
++        const bool right = (rs.cones == rc.expectCones) && worst <= 1e-5f;
++        ok = ok && right;
++        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(rs.cones) + " (expected " +
++                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(worst) + "\n";
++    }
++    return ok;
++}
++
+ // ---------------------------------------------------------------------------------------------
+ // The optimized (v2) backend. Same emitSteps() idea as Chapter 18 -- one C++ expression per fused
+ // step -- but with five changes. Part 8 measures them TOGETHER (fused_v2 against fused_v1); it does not
+@@ -1162,7 +1357,7 @@ static bool isLeaf(const Node* n) { return n->op == OpKind::Input || n->op == Op
+ static EmittedPlan emitPlan(const Workload& w, const std::string& mode, long long N, long long fixedN, const std::string& id) {
+     const bool fuse = (mode != "unfused_v2");
+     const bool v1 = (mode == "fused_v1");
+-    Plan p = makePlan(w, N, fuse);
++    Plan p = makePlan(w, N, fuse, mode == "fused_v2_remat");
+     const Graph& g = p.graph;
+     TopoResult topo = topologicalSort(g);
+     EmittedPlan e;
+@@ -1286,6 +1481,12 @@ int main(int argc, char** argv) {
+     std::vector<EmittedPlan> plans;
+     bool ok = true;
+     std::printf("=== Chapter 36: generating Part 8 benchmark plans ===\n\n");
++    {
++        std::string rr;
++        bool rok = rematSelfChecks(rr);
++        std::printf("rematerialization held-out checks: %s\n%s\n", rok ? "all passed" : "FAILED", rr.c_str());
++        ok = ok && rok;
++    }
+     for (const Workload& w : workloads()) {
+         std::string report;
+         bool sem = fusionPreservesSemantics(w, report);
+@@ -1293,6 +1494,20 @@ int main(int argc, char** argv) {
+         ok = ok && sem;
+         plans.push_back(emitPlan(w, "unfused_v2", NSYM, 0, w.name + "_unfused_v2"));
+         plans.push_back(emitPlan(w, "fused_v2", NSYM, 0, w.name + "_fused_v2"));
++        {   // post-hoc rematerialization (Chapter 41): registered only where it changes the plan; a no-op must reproduce fused_v2 exactly
++            RematStats rs;
++            Plan rp = makePlan(w, NSYM, true, true, &rs);
++            std::printf("[%s] rematerialization: %d cone(s), %d clone(s)\n%s", w.name.c_str(), rs.cones, rs.clones, rs.log.c_str());
++            if (rs.cones > 0) plans.push_back(emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2_remat"));
++            else {
++                EmittedPlan same = emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2");
++                std::string a = same.source, b = plans.back().source;
++                auto strip = [](std::string t) { size_t p; while ((p = t.find("fused_v2_remat")) != std::string::npos) t.replace(p, 14, "fused_v2"); return t; };
++                const bool identical = strip(a) == strip(b);
++                std::printf("[%s] rematerialization is a no-op here; plan identical to fused_v2: %s\n", w.name.c_str(), identical ? "yes" : "NO");
++                ok = ok && identical;
++            }
++        }
+         for (long long n : v1Sizes) plans.push_back(emitPlan(w, "fused_v1", n, n, w.name + "_fused_v1_n" + std::to_string(n)));
+     }
+     std::string reg = "// GENERATED by 110_hammer_bench_codegen.cc -- plan registry\n#pragma once\n";
+@@ -1375,6 +1590,7 @@ int main(int argc, char** argv) {
+ #define __forceinline__ inline
+ #define __launch_bounds__(...)
+ #define __shared__ static
++#define __align__(n) __attribute__((aligned(n)))   // CUDA spells alignment __align__; the host compiler spells it this way
+ #define __restrict__ __restrict
+ #define __ldg(p) (*(p))
+ 
+@@ -1492,6 +1708,7 @@ template <class K> static inline cudaError_t cudaOccupancyMaxActiveBlocksPerMult
+ #include "hammer_registry.cuh"
+ #include "hand_kernels.cuh"
+ #include "bench_runtime.hpp"
++#include <cstring>
+ 
+ int main() {
+     // 256 and 259 are the small-n probe sizes (the GPU harness repeats them untimed): there the elementwise term of
+@@ -1518,6 +1735,29 @@ int main() {
+             releaseInstance(inst);
+         }
+     }
++    // Rematerialization (Chapter 41) must change the schedule and nothing else: on the shim, where blocks run in a fixed order,
++    // a remat plan's output is bitwise identical to the same workload's fused_v2 output.
++    int bitwiseChecked = 0;
++    for (long long n : sizes) {
++        for (int i = 0; i < hammer_num_plans; ++i) {
++            const HammerPlan* rp = &hammer_plans[i];
++            if (std::string(rp->mode) != "fused_v2_remat") continue;
++            const HammerPlan* base = nullptr;
++            for (int j = 0; j < hammer_num_plans; ++j)
++                if (std::string(hammer_plans[j].workload) == rp->workload && std::string(hammer_plans[j].mode) == "fused_v2") base = &hammer_plans[j];
++            if (!base) { std::printf("%s has no fused_v2 twin\n", rp->id); ++failed; continue; }
++            HostInputs in = makeInputs(rp->workload, n);
++            PlanInstance ia, ib;
++            std::string ea = instantiate(*base, n, in, ia), eb = instantiate(*rp, n, in, ib);
++            if (!ea.empty() || !eb.empty()) { std::printf("bitwise setup failed\n"); ++failed; continue; }
++            runTwiceForCheck(*base, ia, n); runTwiceForCheck(*rp, ib, n);
++            std::vector<float> ya = readOutput(ia), yb = readOutput(ib);
++            const bool same = ya.size() == yb.size() && std::memcmp(ya.data(), yb.data(), ya.size() * sizeof(float)) == 0;
++            std::printf("%-30s %7lld bitwise identical to fused_v2: %s\n", rp->id, n, same ? "yes" : "NO");
++            ++bitwiseChecked; if (!same) ++failed;
++            releaseInstance(ia); releaseInstance(ib);
++        }
++    }
+     std::printf("\n%d plan runs, %d failed\n", tested, failed);
+     return failed ? 1 : 0;
+ }
+@@ -1576,6 +1816,17 @@ MUTATIONS = [
+     ("hand: sumchain fused forgets to zero its accumulator", "hand_kernels.cuh", r"(inline void hand_run_sumchain_fused\(float\*\* d, long long n, cudaStream_t st\) \{\n)    cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);\n", r"\1"),
+     ("chain8: one output element is NaN (scalar path)", "hammer_chain8_fused_v2.cuh", r"out\[i\] = step7;", "out[i] = (i == 5) ? NAN : step7;"),
+     ("chain8: one output element is NaN (vector path)", "hammer_chain8_fused_v2.cuh", r"reinterpret_cast<float4\*>\(out\)\[i\] = make_float4\(step7_x,", "reinterpret_cast<float4*>(out)[i] = make_float4(i == 1 ? NAN : step7_x,"),
++    ("remat diamond: the recomputed chain in the output kernel loses an add (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step2_x = step1_x \+ sc2;", "const float step2_x = step1_x;"),
++    ("remat diamond: the output kernel re-reads the first wave on later iterations (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"(const float4 v1 = reinterpret_cast<const float4\*>\(ext1\))\[i\];", r"\1[i % stride];"),
++    ("remat diamond: the sum accumulator is never zeroed", "hammer_diamond_fused_v2_remat.cuh", r"cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);", ""),
++    ("remat diamond: the output drops the reduction result s (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step6_x = sc0 \+ step5_x;", "const float step6_x = step5_x;"),
++    ("remat diamond: the recomputed chain in the SUM kernel loses a multiply (scalar path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step3 = step2 \* sc1;", "const float step3 = step2;"),
++    ("gemm v2: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aRowOk && k0 \+ aK < K\) \?", "ra = (aRowOk) ?"),
++    ("gemm v2: the prefetch is stored into the buffer being read", "hammer_gemm_generated.cuh", r"const int nx = cur \^ 1;", "const int nx = cur;"),
++    ("gemm v2: the last K tile is skipped", "hammer_gemm_generated.cuh", r"const bool more = t \+ 1 < tiles;", "const bool more = t + 2 < tiles;"),
++    ("gemm v2: the second B sub-tile reads the first", "hammer_gemm_generated.cuh", r"Bs\[cur\]\[kk\]\[64 \+ tx \* 4\]", "Bs[cur][kk][tx * 4]"),
++    ("gemm v2: the column guard of the epilogue is off by one (writes past C)", "hammer_gemm_generated.cuh", r"if \(gc >= N\) continue;", "if (gc > N) continue;"),
++    ("gemm v2: the epilogue loses its ReLU on lane x", "hammer_gemm_generated.cuh", r"const float ep1_0 = fmaxf\(0\.0f, ep0_0\);", "const float ep1_0 = ep0_0;"),
+ ]
+ 
+ 
+@@ -1583,19 +1834,19 @@ def run(cmd, cwd, timeout=900):
+     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+ 
+ 
+-def build_and_run(code, gen, work):
++def build_and_run(code, gen, work, test="112_shim_test.cc"):
+     exe = Path(work) / "shim_test"
+-    c = run(["g++", "-std=c++17", "-O1", "-pthread", "-I" + str(code), "-I" + str(gen), str(code / "112_shim_test.cc"), "-o", str(exe)], work)
++    c = run(["g++", "-std=c++17", "-O1", "-pthread", "-I" + str(code), "-I" + str(gen), str(code / test), "-o", str(exe)], work)
+     if c.returncode:
+         return None, "compile error: " + c.stderr[-400:]
+     try:
+         r = run([str(exe)], work, timeout=300)
+     except subprocess.TimeoutExpired:
+         return (0, 1, ["HUNG@timeout"]), ""   # a mutation that deadlocks a barrier or loops forever is caught by the time limit
+-    m = re.search(r"(\d+) plan runs, (\d+) failed", r.stdout)
++    m = re.search(r"(\d+) (?:plan )?runs, (\d+) failed", r.stdout)
+     if not m:
+         return None, "no summary line: " + r.stdout[-200:]
+-    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if ln.rstrip().endswith("FAIL")]
++    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if "FAIL" in ln.split("worst-rel-error")[-1][-60:] or ln.rstrip().endswith("FAIL")]
+     return (int(m.group(1)), int(m.group(2)), failed), ""
+ 
+ 
+@@ -1611,7 +1862,7 @@ def one(args, name, fname, pat, rep):
+         if n == 0:
+             return name, False, "the mutation did not apply (pattern not found): the suite is out of date"
+         target.write_text(new)
+-        res, err = build_and_run(code, gen, td)
++        res, err = build_and_run(code, gen, td, "115_gemm_shim_test.cc" if fname == "hammer_gemm_generated.cuh" else "112_shim_test.cc")
+         if res is None:
+             return name, False, err
+         runs, failed, which = res
+diff --git a/docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md b/docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md
+index aa136c2..df5e097 100644
+--- a/docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md
++++ b/docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md
+@@ -168,6 +168,7 @@ Verdict (mechanical): best Hammer configuration (hammer_t128x128) reaches 47.9%
+ // Build: g++ -std=c++17 -O2 -I. 114_hammer_gemm_codegen.cc -o hammer_gemm_codegen
+ // Run:   ./hammer_gemm_codegen --out generated      (writes generated/hammer_gemm_generated.cuh)
+ #include "hammer_core.hpp"
++#include <regex>
+ #include <sys/stat.h>
+ 
+ struct GemmConfig { std::string name; int BM, BN, BK, TM, TN; };
+@@ -266,6 +267,89 @@ static std::string gemmKernel(const GemmConfig& c, const std::vector<std::string
+     return k;
+ }
+ 
++
++// ---------------------------------------------------------------------------------------------
++// POST-HOC kernel "v2" (Chapter 41). Written after the first H100 run showed the template above at about half of cuBLAS
++// FP32. It is the same algorithm (a 128x128x8 tile, 256 threads, an 8x8 accumulator per thread, plain FP32 FFMA, no tensor cores)
++// with the inefficiencies of the first template removed:
++//   * 128-bit global loads (one LDG.128 per operand per thread per K tile) instead of 78 scalar loads;
++//   * the transposed A tile is padded to BM+4 floats, which removes an 8-way shared-memory bank conflict on its store;
++//   * the 8x8 accumulator is two 4x4 sub-tiles per axis, so every shared-memory read is a conflict-free 128-bit load;
++//   * the next K tile is prefetched into registers while the current one is multiplied, and the shared tile is
++//     double-buffered, so each K tile costs ONE barrier instead of two and the load latency is hidden;
++//   * the K loop is unrolled.
++// It needs 16-byte rows: K % 4 == 0 and N % 4 == 0 (M may be anything). For any other shape the launch function calls the
++// ORIGINAL scalar t128x128 kernel unchanged, so no shape is ever slower or wrong because of this kernel.
++// The fused epilogue is the same FusedElementwise node, spliced once per lane of each 128-bit store.
++// ---------------------------------------------------------------------------------------------
++static std::string gemmKernelV2(const std::vector<std::string>& epi, const std::string& fin) {
++    const std::string name = "hammer_gemm_v2_t128x128";
++    std::string k;
++    k += "// config v2_t128x128 (post-hoc): tile 128x128x8, 8x8 per thread as 2x2 sub-tiles of 4x4, 256 threads/block, 128-bit loads, register prefetch + double buffer\n";
++    k += "__global__ void __launch_bounds__(256, 2) " + name + "_vec(const float* __restrict__ A, const float* __restrict__ B, const float* __restrict__ bias, float* __restrict__ C, int M, int N, int K) {\n";
++    k += "    constexpr int BM = 128, BN = 128, BK = 8, PAD = 4;\n";
++    k += "    __shared__ __align__(16) float As[2][BK][BM + PAD];\n    __shared__ __align__(16) float Bs[2][BK][BN];\n";
++    k += "    const int tilesN = (N + BN - 1) / BN;\n";
++    k += "    const int rowBase = (static_cast<int>(blockIdx.x) / tilesN) * BM, colBase = (static_cast<int>(blockIdx.x) % tilesN) * BN;\n";
++    k += "    const int tid = threadIdx.x, tx = tid & 15, ty = tid >> 4;\n";
++    k += "    const int aRow = tid >> 1, aK = (tid & 1) * 4;          // A tile: 128 rows x 2 float4\n";
++    k += "    const int bRow = tid >> 5, bCol = (tid & 31) * 4;       // B tile: 8 rows x 32 float4\n";
++    k += "    const bool aRowOk = rowBase + aRow < M, bColOk = colBase + bCol < N;\n";
++    k += "    const float* aPtr = A + static_cast<size_t>(aRowOk ? rowBase + aRow : 0) * K + aK;\n";
++    k += "    const float* bPtr = B + static_cast<size_t>(bRow) * N + (bColOk ? colBase + bCol : 0);\n";
++    k += "    float acc[8][8];\n#pragma unroll\n    for (int i = 0; i < 8; ++i)\n#pragma unroll\n        for (int j = 0; j < 8; ++j) acc[i][j] = 0.0f;\n";
++    k += "    const float4 z = make_float4(0.0f, 0.0f, 0.0f, 0.0f);\n";
++    k += "    float4 ra = (aRowOk && aK < K) ? *reinterpret_cast<const float4*>(aPtr) : z;\n";
++    k += "    float4 rb = (bColOk && bRow < K) ? *reinterpret_cast<const float4*>(bPtr) : z;\n";
++    k += "    As[0][aK + 0][aRow] = ra.x; As[0][aK + 1][aRow] = ra.y; As[0][aK + 2][aRow] = ra.z; As[0][aK + 3][aRow] = ra.w;\n";
++    k += "    *reinterpret_cast<float4*>(&Bs[0][bRow][bCol]) = rb;\n    __syncthreads();\n";
++    k += "    const int tiles = (K + BK - 1) / BK;\n    int cur = 0;\n";
++    k += "    for (int t = 0; t < tiles; ++t) {\n";
++    k += "        const bool more = t + 1 < tiles;\n";
++    k += "        if (more) {\n            const int k0 = (t + 1) * BK;\n";
++    k += "            aPtr += BK; bPtr += static_cast<size_t>(BK) * N;   // advance the two operand pointers one K tile (no per-tile index arithmetic)\n";
++    k += "            ra = (aRowOk && k0 + aK < K) ? *reinterpret_cast<const float4*>(aPtr) : z;\n";
++    k += "            rb = (bColOk && k0 + bRow < K) ? *reinterpret_cast<const float4*>(bPtr) : z;\n        }\n";
++    k += "#pragma unroll\n        for (int kk = 0; kk < BK; ++kk) {\n";
++    k += "            const float4 a0 = *reinterpret_cast<const float4*>(&As[cur][kk][ty * 4]);\n";
++    k += "            const float4 a1 = *reinterpret_cast<const float4*>(&As[cur][kk][64 + ty * 4]);\n";
++    k += "            const float4 b0 = *reinterpret_cast<const float4*>(&Bs[cur][kk][tx * 4]);\n";
++    k += "            const float4 b1 = *reinterpret_cast<const float4*>(&Bs[cur][kk][64 + tx * 4]);\n";
++    k += "            const float af[8] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};\n";
++    k += "            const float bf[8] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};\n";
++    k += "#pragma unroll\n            for (int i = 0; i < 8; ++i)\n#pragma unroll\n                for (int j = 0; j < 8; ++j) acc[i][j] += af[i] * bf[j];\n        }\n";
++    k += "        if (more) {\n            const int nx = cur ^ 1;\n";
++    k += "            As[nx][aK + 0][aRow] = ra.x; As[nx][aK + 1][aRow] = ra.y; As[nx][aK + 2][aRow] = ra.z; As[nx][aK + 3][aRow] = ra.w;\n";
++    k += "            *reinterpret_cast<float4*>(&Bs[nx][bRow][bCol]) = rb;\n            __syncthreads();\n            cur = nx;\n        }\n    }\n";
++    k += "    // ---- fused epilogue, generated from the FusedElementwise node, once per lane of each 128-bit store ----\n";
++    k += "#pragma unroll\n    for (int i = 0; i < 8; ++i) {\n";
++    k += "        const int gr = rowBase + (i < 4 ? ty * 4 + i : 64 + ty * 4 + (i - 4));\n        if (gr >= M) continue;\n";
++    k += "#pragma unroll\n        for (int h = 0; h < 2; ++h) {\n";
++    k += "            const int gc = colBase + h * 64 + tx * 4;\n            if (gc >= N) continue;   // N % 4 == 0: the whole float4 is in range\n";
++    k += "            const float4 bv = *reinterpret_cast<const float4*>(bias + gc);\n            float4 o;\n";
++    const char* lanes[4] = {"x", "y", "z", "w"};
++    for (int l = 0; l < 4; ++l) {
++        k += "            {\n";
++        for (const std::string& line : epi) {
++            std::string t = std::regex_replace(line, std::regex("\\baccv\\b"), "acc[i][h * 4 + " + std::to_string(l) + "]");
++            t = std::regex_replace(t, std::regex("bias\\[gc\\]"), std::string("bv.") + lanes[l]);
++            t = std::regex_replace(t, std::regex("\\bep([0-9]+)\\b"), "ep$1_" + std::to_string(l));
++            k += "                " + t + "\n";
++        }
++        std::string f = std::regex_replace(fin, std::regex("\\bep([0-9]+)\\b"), "ep$1_" + std::to_string(l));
++        k += std::string("                o.") + lanes[l] + " = " + f + ";\n            }\n";
++    }
++    k += "            *reinterpret_cast<float4*>(C + static_cast<size_t>(gr) * N + gc) = o;\n        }\n    }\n}\n";
++    k += "// Which kernel the last v2 launch used (1 = the 128-bit kernel above, 0 = the original scalar t128x128 kernel): the CPU test prints it.\n";
++    k += "static int hammer_gemm_v2_last_path = -1;\n";
++    k += "inline void " + name + "_launch(const float* A, const float* B, const float* bias, float* C, int M, int N, int K, cudaStream_t st) {\n";
++    k += "    if (K % 4 == 0 && N % 4 == 0) {\n        hammer_gemm_v2_last_path = 1;\n";
++    k += "        const long long blocks = static_cast<long long>((M + 127) / 128) * ((N + 127) / 128);\n";
++    k += "        HAMMER_LAUNCH(" + name + "_vec, static_cast<unsigned>(blocks), 256, st, A, B, bias, C, M, N, K);\n    } else {\n";
++    k += "        hammer_gemm_v2_last_path = 0;\n        hammer_gemm_t128x128_launch(A, B, bias, C, M, N, K, st);\n    }\n}\n";
++    return k;
++}
++
+ int main(int argc, char** argv) {
+     std::string outDir = "generated";
+     for (int i = 1; i < argc; ++i) {
+@@ -288,14 +372,16 @@ int main(int argc, char** argv) {
+     std::string src = "// GENERATED by 114_hammer_gemm_codegen.cc -- fused GEMM + epilogue kernels\n#pragma once\n";
+     src += "#ifndef HAMMER_LAUNCH\n#define HAMMER_LAUNCH(kernel, grid, block, stream, ...) kernel<<<(grid), (block), 0, (stream)>>>(__VA_ARGS__)\n#endif\n\n";
+     for (const GemmConfig& c : cfgs) src += gemmKernel(c, epi, fin) + "\n";
++    src += gemmKernelV2(epi, fin) + "\n";
+     src += "struct HammerGemmConfig { const char* name; void (*launch)(const float*, const float*, const float*, float*, int, int, int, cudaStream_t); int bm, bn, bk, tm, tn; };\n";
+     src += "static const HammerGemmConfig hammer_gemm_configs[] = {\n";
+     for (const GemmConfig& c : cfgs)
+         src += "    {\"" + c.name + "\", hammer_gemm_" + c.name + "_launch, " + std::to_string(c.BM) + ", " + std::to_string(c.BN) + ", " +
+                std::to_string(c.BK) + ", " + std::to_string(c.TM) + ", " + std::to_string(c.TN) + "},\n";
+-    src += "};\nstatic const int hammer_gemm_num_configs = " + std::to_string(cfgs.size()) + ";\n";
++    src += "    {\"v2_t128x128\", hammer_gemm_v2_t128x128_launch, 128, 128, 8, 8, 8},\n";
++    src += "};\nstatic const int hammer_gemm_num_configs = " + std::to_string(cfgs.size() + 1) + ";\n";
+     std::ofstream(outDir + "/hammer_gemm_generated.cuh") << src;
+-    std::printf("wrote %s/hammer_gemm_generated.cuh (%zu configurations)\n", outDir.c_str(), cfgs.size());
++    std::printf("wrote %s/hammer_gemm_generated.cuh (%zu configurations)\n", outDir.c_str(), cfgs.size() + 1);
+     return 0;
+ }
+ ```
+@@ -315,28 +401,55 @@ int main(int argc, char** argv) {
+ #include "cuda_shim.hpp"
+ #include "bench_common.hpp"
+ #include "hammer_gemm_generated.cuh"
++#include <limits>
++#include <algorithm>
++#include <cmath>
++
++// Every operand lives inside a block of NaN "canary" floats. A kernel that reads past the end of A, B or bias pulls a NaN into
++// the arithmetic (NaN * 0 is NaN, so the zero-fill that hides a missing guard in one operand cannot hide it in both), and a kernel that
++// writes past the end of C overwrites a canary. Both are failures.
++static const int kCanary = 64;
++static std::vector<float> withCanaries(const std::vector<float>& v) {
++    std::vector<float> o(v.size() + 2 * kCanary, std::numeric_limits<float>::quiet_NaN());
++    std::copy(v.begin(), v.end(), o.begin() + kCanary);
++    return o;
++}
++static bool canariesIntact(const std::vector<float>& o) {
++    for (int i = 0; i < kCanary; ++i)
++        if (!std::isnan(o[static_cast<size_t>(i)]) || !std::isnan(o[o.size() - 1 - static_cast<size_t>(i)])) return false;
++    return true;
++}
+ 
+ int main() {
+-    struct Shape3 { int M, N, K; } shapes[] = {{100, 70, 50}, {129, 65, 33}, {64, 64, 64}};
++    // Ragged in every way, and the multiples-of-four shapes the 128-bit v2 kernel is selected for (including ragged M, one-row and
++    // one-K-tile cases, and a tile boundary exactly on the matrix edge).
++    struct Shape3 { int M, N, K; } shapes[] = {{100, 70, 50}, {129, 65, 33}, {64, 64, 64},
++        {128, 128, 8}, {256, 384, 64}, {132, 260, 36}, {100, 72, 52}, {4, 4, 4}, {129, 132, 12}, {1, 4, 4}, {300, 132, 100}};
+     int runs = 0, failed = 0;
+-    std::printf("=== Chapter 39: GEMM CPU-shim correctness run ===\n\n");
++    std::printf("=== Chapter 39 and 41: GEMM CPU-shim correctness run ===\n\n");
+     for (const Shape3& s : shapes) {
+-        std::vector<float> A = benchVector(static_cast<long long>(s.M) * s.K, 11), B = benchVector(static_cast<long long>(s.K) * s.N, 12), bias = benchVector(s.N, 13);
++        std::vector<float> A0 = benchVector(static_cast<long long>(s.M) * s.K, 11), B0 = benchVector(static_cast<long long>(s.K) * s.N, 12), bias0 = benchVector(s.N, 13);
++        std::vector<float> A = withCanaries(A0), B = withCanaries(B0), bias = withCanaries(bias0);
+         std::vector<double> ref(static_cast<size_t>(s.M) * s.N);
+         for (int i = 0; i < s.M; ++i)
+             for (int j = 0; j < s.N; ++j) {
+                 double acc = 0.0;
+-                for (int k = 0; k < s.K; ++k) acc += static_cast<double>(A[static_cast<size_t>(i) * s.K + k]) * B[static_cast<size_t>(k) * s.N + j];
+-                acc += bias[j];
++                for (int k = 0; k < s.K; ++k) acc += static_cast<double>(A0[static_cast<size_t>(i) * s.K + k]) * B0[static_cast<size_t>(k) * s.N + j];
++                acc += bias0[j];
+                 ref[static_cast<size_t>(i) * s.N + j] = acc > 0.0 ? acc : 0.0;
+             }
+         for (int ci = 0; ci < hammer_gemm_num_configs; ++ci) {
+             const HammerGemmConfig& c = hammer_gemm_configs[ci];
+-            std::vector<float> C(ref.size(), -777.0f);   // sentinel: any unwritten element fails the check
+-            c.launch(A.data(), B.data(), bias.data(), C.data(), s.M, s.N, s.K, nullptr);
+-            CheckResult r = checkOutput(C, ref);
+-            std::printf("M=%-4d N=%-4d K=%-4d  %-10s worst-rel-error %.3e  %s\n", s.M, s.N, s.K, c.name, r.worstRel, r.ok ? "PASS" : "FAIL");
+-            ++runs; if (!r.ok) ++failed;
++            std::vector<float> C(ref.size() + 2 * kCanary, std::numeric_limits<float>::quiet_NaN());
++            for (size_t q = 0; q < ref.size(); ++q) C[kCanary + q] = -777.0f;   // sentinel: any unwritten element fails the check
++            c.launch(A.data() + kCanary, B.data() + kCanary, bias.data() + kCanary, C.data() + kCanary, s.M, s.N, s.K, nullptr);
++            std::vector<float> out(C.begin() + kCanary, C.end() - kCanary);
++            CheckResult r = checkOutput(out, ref);
++            const bool intact = canariesIntact(C) && canariesIntact(A) && canariesIntact(B) && canariesIntact(bias);
++            const char* path = std::string(c.name) == "v2_t128x128" ? (hammer_gemm_v2_last_path == 1 ? " [128-bit kernel]" : " [scalar fallback]") : "";
++            std::printf("M=%-4d N=%-4d K=%-4d  %-12s worst-rel-error %.3e  %s%s%s\n", s.M, s.N, s.K, c.name, r.worstRel,
++                        (r.ok && intact) ? "PASS" : "FAIL", intact ? "" : " (a canary was overwritten)", path);
++            ++runs; if (!(r.ok && intact)) ++failed;
+         }
+     }
+     std::printf("\n%d runs, %d failed\n", runs, failed);
+diff --git a/docs/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md b/docs/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md
+new file mode 100644
+index 0000000..4e0e847
+--- /dev/null
++++ b/docs/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md
+@@ -0,0 +1,132 @@
++# Chapter 41: Closing the Gaps: Rematerialization and a Faster SGEMM (Post-Hoc)
++
++Chapters 35 through 40 measured CUDA Hammer against hand-written CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS on an H100, and reported the result as it came. Two things lost, and for both the book had already named the cause. This chapter changes the compiler to remove those two causes, says what it expects to happen, and sets the test that can prove it wrong. **It is written after the first results, about the workloads that lost, and every number in it that is not a ratio is a prediction until a new run replaces it.** Nothing in Chapters 35 through 40 is edited by it: the original claims keep their original verdicts.
++
++!!! warning "RESULTS-PENDING: nothing in this chapter has run on a GPU"
++    Everything below was checked on a machine without one: the generator's own checks, the CPU shim (which runs the generated kernels thread by thread), the mutation suite, and `nvcc` with `ptxas`. The two changes have **not** been timed. Section 41.7 lists exactly what must be run on an H100, and the results go in the marked slots at the end of this chapter only after the collector has produced them.
++
++!!! note "Which source produced which numbers"
++    The H100 tables in Chapters 37 through 40 were produced by the sources archived in `validation/part8/results/h100-sxm/tested-source/`. The listings in this part now show the sources **with** the changes of this chapter. The two differ only by the additions described here; the plans and kernels that Chapters 37 through 40 measured are generated unchanged by the new generator (Section 41.3 shows how that is checked).
++
++## 41.1 What the H100 Said
++
++On the four decisive workloads (`n = 2^26`), three behave the way a compiler with the right fusion should: `chain8`, `sumchain` and `meancenter` are within a few percent of the fastest system, and for the memory-bound ones that means at the machine's measured copy bandwidth. Little can be gained there. Two results are different.
++
++| Result | Size of the loss | The cause the book had already written down |
++|---|---|---|
++| `diamond`: `fused_v2` against hand CUDA, Triton and `torch.compile` | about 1.7x slower, so claims C1, C4 and C5 failed | Chapter 16's pass stores the shared intermediate `t5` (three kernels, five floats of traffic per element) where the fast systems recompute it (two kernels, three floats) |
++| GEMM + bias + ReLU, FP32: best Hammer configuration against cuBLASLt | roughly one half at 2048 and 4096, one quarter at 1024 | the generated template has no latency hiding and several avoidable memory-system penalties (Section 41.5); it is also not a tensor-core kernel |
++
++A separate set of rows, Chapter 18's backend on `diamond` and `sumchain`, failed correctness. That is a finding about Chapter 18, it is documented, and this chapter does not touch it: `hammer_backend_v1.hpp` stays a byte-identical copy of Chapter 18.
++
++## 41.2 Rematerialization: Trading an ALU Op for a Memory Access
++
++Chapter 16 fuses a chain of elementwise operations into one kernel only if each intermediate has **one** consumer. `diamond`'s `t5` has two: the `Sum` and the final multiply. The pass therefore materializes it: a kernel writes `t5` to memory, the reduction reads it, and the output kernel reads it again. That is a sound rule when recomputing would be expensive. Here `t5` is five cheap operations on one input `a`, and the machine is limited by memory, not arithmetic.
++
++Count the traffic per element, in floats, for a cone `X` with `F` full-size input tensors (scalars are free) and `k` uses:
++
++```text
++materialize X :  read the F inputs once + write X once + read X back k times   =  F + 1 + k
++recompute X   :  every one of the k uses re-reads the F inputs                 =  k * F
++clone X iff     k * F  <  F + 1 + k
++```
++
++For `diamond`, `F = 1` and `k = 2`: recomputation moves two floats where materialization moves four, and each kernel's own output adds the same amount either way. The rule generalizes without being fitted to this graph. With two uses a cone of two full-size inputs is still worth cloning (`4 < 5`); with three uses only a one-input cone is (`3 < 5`, but `6 < 6` is false for two inputs); a cone of three inputs is never cloned.
++
++The pass is an IR-to-IR rewrite that runs **before** the book's fusion pass, in `110_hammer_bench_codegen.cc` (listed in Chapter 36): it clones the cone once per extra use and leaves `boundedReductionFusionPass` unchanged to fuse each copy into its consumer. `hammer_core.hpp` is untouched, and `tools/verify_part8.py` still proves it is the same file as Chapter 18's. Its legality rules are narrow on purpose:
++
++- only `Add`, `Mul` and `ReLU` nodes are cloned; never a `Sum`, an input or a constant (cloning a reduction would duplicate a whole pass over the data);
++- never the output node, and never a scalar cone;
++- a cone may have at most 32 operations, and the total cloned may not exceed the size of the original graph, so a nest of shared cones cannot blow up the kernel;
++- the **original** node goes to the first use and clones to the others. If every use received a clone, the original would have no consumer and the fusion pass would still emit it as a dead kernel;
++- clone names are unique and identifier-safe, because they become kernel names and the interpreter keys its buffers by name.
++
++For `diamond` the result is the plan hand CUDA already uses: a reduction kernel that reads `a` and computes the sum, and an output kernel that reads `a` and the scalar `s` and writes `y`. Two kernels, three floats per element, and the same per-element arithmetic as before: the generator checks that the two plans' outputs agree bitwise on the shim (Section 41.3).
++
++## 41.3 Checking a Pass That Was Written After the Result
++
++A pass designed after seeing the one workload it changes invites a fair objection: it is overfitted. Three checks answer it, and all of them run at generation time, so a regression fails the build rather than a benchmark.
++
++**It must not change what it was not meant to change.** For `chain8`, `sumchain` and `meancenter` the pass finds no candidate, and the generator verifies that the plan it would emit is character for character the `fused_v2` plan (apart from the plan's name). Only `diamond` gains a new plan, `fused_v2_remat`. The Chapter 37 and 38 rows for the other three workloads are therefore the same code as before, not merely similar code.
++
++**It must decide correctly on graphs it was not designed around.** Six held-out graphs, each with the decision the cost model requires, are built, rewritten, fused, and compared with the original graph by the book's interpreter:
++
++| Held-out graph | Required decision |
++|---|---|
++| `t = a*c + a` feeds a `Sum` and an elementwise use (`F = 2`, `k = 2`) | clone (`4 < 5`) |
++| the same `t` with three uses (`F = 2`, `k = 3`) | refuse (`6 < 6` is false) |
++| `y = t * t`: both uses come from one consumer | clone, and the clone is used on the second operand |
++| the cone is the output | nothing to clone |
++| one cone feeding two `Sum`s | clone |
++| a shared cone inside a second reduction | clone |
++
++**It must preserve the answer.** Every rewritten graph agrees with the original, and on the shim `diamond_fused_v2_remat` is bitwise identical to `diamond_fused_v2` at all four sizes. On a GPU only the order of the atomic additions into `s` can differ, as it already differs between two runs of `fused_v2`, so the book claims the same per-element arithmetic and the same grid, not bitwise identity of `s`. `ptxas` confirms the kernels keep the registers and the fused multiply-add structure of `fused_v2`, so the compiler picks the same occupancy for them.
++
++Five new entries in the mutation suite (Chapter 36, Section 36.5) break the remat plan on purpose (a dropped add, a first-wave re-read, an unzeroed accumulator, a dropped `s`, a dropped multiply in the sum kernel), and the shim must catch each one.
++
++## 41.4 Claim C8, Registered Before the Run
++
++The original claims C1 through C7 keep their definitions and their verdicts: C1, C4 and C5 failed on `diamond`, and they stay failed. A new claim is added and **labelled post-hoc**, because it was designed after the result:
++
++> **C8 (post-hoc).** At every decisive size, `diamond` with rematerialization is (a) within 1.10x of hand CUDA, Triton and `torch.compile`, and (b) faster than `diamond` without it, with non-overlapping p10-p90 ranges. A missing or incorrect row makes the claim UNDECIDED or FAIL, never a pass.
++
++**Prediction, written before any new run.** The remat plan moves three floats per element, the same as hand CUDA's two-kernel plan and the same as `meancenter`'s fused plan, which was within 1.04x of the fastest system. So `diamond_fused_v2_remat` is expected within about 1.00 to 1.06x of hand CUDA, and about 0.6x of the time of `diamond_fused_v2` (three floats against five). **If the remat row lands outside that, or C8 fails, the diagnosis in Section 41.1 was wrong, and that is the finding.**
++
++How to read a pass. It is evidence that the diagnosis was right: the loss was the materialized intermediate. It is **not** evidence that the compiler matches Triton in general. Parity with `torch.compile` and Triton on this workload says nothing about their schedule, which this part never captured, and a reading of "beats" would be wrong even at a ratio below 1.0: the result is parity, and the section that reports it says so. cuTile, which also materializes, sat at the same 1.7x as `fused_v2`, so passing it is not news.
++
++The collector keeps `fused_v2_remat` in Hammer's own variants: it is never counted as an external competitor, and C1 through C7 still read `fused_v2`.
++
++## 41.5 A Faster SGEMM, Without Tensor Cores
++
++Chapter 39's template is a correct tiled SGEMM with a fused epilogue. Read as the GPU sees it (`cuobjdump -sass` on the `sm_90` build), it has five avoidable costs, in the order the review ranked their expected effect:
++
++1. **No latency hiding.** Global loads are issued after the multiply of a K tile and there are two barriers per tile, so the load latency is exposed. This is the largest cost.
++2. **A bank-conflicted store.** The A tile is stored transposed; with a row length of 128 floats, eight threads of a warp write the same bank.
++3. **Scalar shared-memory reads and a K loop that is not unrolled.** Each K step carries loop overhead and several reads that conflict in pairs.
++4. **Scalar global loads.** The kernel issues dozens of 32-bit loads per thread per tile, each with its own index arithmetic and bounds test.
++5. **Occupancy bookkeeping.** The kernel uses 122 registers per thread, which is about six resident blocks, not eight.
++
++The new post-hoc configuration `v2_t128x128` (in `114_hammer_gemm_codegen.cc`, Chapter 39) keeps the algorithm (a 128x128x8 tile, 256 threads, an 8x8 accumulator per thread, plain FP32 FFMA) and removes those costs: one 128-bit load per operand per thread per tile; the A tile padded by four floats; the accumulator organised as two 4x4 sub-tiles per axis so every shared-memory read is a conflict-free 128-bit load; the next tile prefetched into registers and the shared tile double-buffered, so each K tile costs one barrier; the K loop unrolled; and the operand pointers advanced instead of re-derived. The fused bias+ReLU epilogue is the same `FusedElementwise` node, spliced once per lane of each 128-bit store.
++
++It needs 16-byte rows: `K % 4 == 0` and `N % 4 == 0`. For any other shape the launch function calls the **original** scalar kernel unchanged, so no shape is ever slower or wrong because of the new one, and the shim prints which kernel each test shape used. What the compiler reports for it (compile-time facts, not performance): 128 registers, no spill, 16.6 KiB of shared memory, 512 FFMA, 32 128-bit shared loads, 2 128-bit global loads and one barrier per K tile, and no local-memory traffic inside the loop. The numbers come from `validation/part8/posthoc-2026-11-29/gemm-v2-sass.txt`.
++
++**Prediction.** At 2048 and 4096 the kernel is expected at roughly two thirds to four fifths of cuBLASLt FP32 and in the neighbourhood of the CUTLASS SIMT kernel; 1024 is lower, because 128x128 tiles leave a large part of the GPU idle on a matrix that small. **Matching cuBLAS would be a surprise and should be reported as one: an FFMA-only kernel spends issue slots on loads, address arithmetic and barriers, and cuBLAS has already tuned those away.** C7 stays descriptive, with no pass threshold, and the original rows stay in the table beside the new ones.
++
++### Why no tensor-core variant
++
++A TF32 `mma.sync` kernel was designed and rejected for this iteration. CUTLASS's own kernel of that kind, in the same run, reached only a little over half of cuBLASLt TF32, so even a well-tuned version of the same design sits far below the best library; a first, untuned one would plausibly land at a fifth to two fifths of it. It would move Hammer from "a small part of the best overall" to "a larger small part", under a different numerical contract (TF32 rounds its inputs), and it cannot be debugged without a GPU. If it is attempted later it needs a shim emulation of the fragment layout and a one-warp layout self-test before any timing.
++
++## 41.6 What This Chapter Still Cannot Show
++
++- **It is post-hoc.** Both changes were designed after the data. C8 is a test of the diagnosis, registered before the new run, and it never replaces C1 through C7.
++- **One workload gains from rematerialization.** The held-out graphs show the rule is general; no benchmark in this part exercises it on more than `diamond`.
++- **No GPU has run it yet.** Shim, mutation and `ptxas` results prove correctness and structure, not speed.
++- **The reduction order differs only by atomics**, which is not a determinism guarantee. A deterministic two-stage reduction is future work.
++- **Not attempted:** reverse-order second passes to reuse L2 (a gain of a few percent on the two-pass plans, needing a matching hand-CUDA baseline to be fair), a single-pass persistent `diamond` (impossible at `n = 2^26`: the input is far larger than the on-chip storage), autotuning of the new GEMM, and a tensor-core backend.
++
++## 41.7 What to Run, and Where the Results Go
++
++On an H100 (and a second GPU model if available), from `docs/part8/code`:
++
++```bash
++CUDA_VISIBLE_DEVICES=0 CUTLASS=/path/to/cutlass/include ARCH=sm_90 ./run_part8_benchmarks.sh   # three times, back to back
++```
++
++The collector prints the C8 table whenever a `fused_v2_remat` row exists, and labels the new GEMM rows `(post-hoc)`. Before trusting the new rows:
++
++- rerun the unchanged systems and confirm they land within a couple of percent of the archived H100 results (a drift control: if the old rows moved, the machine moved);
++- run the GEMM harness at sizes 1000, 1001 and 4100 correctness-only under `compute-sanitizer --tool memcheck` (1000 takes the 128-bit path, 1001 the scalar fallback);
++- profile `hammer_gemm_v2_t128x128_vec` at 4096 with `ncu` (FMA pipe utilisation, shared-memory bank conflicts, stall reasons, achieved occupancy);
++- capture `TORCH_LOGS=output_code` for `diamond` and `meancenter`, so any statement about how `torch.compile` schedules them rests on its generated code.
++
++The results of those runs, once they exist, belong here, between the markers, pasted byte for byte from the collector and nowhere else.
++
++<!-- RESULTS-PENDING: C8 and the post-hoc GEMM rows have not been run on any GPU -->
++
++## Exercises
++
++1. Apply the cost rule by hand to a cone with two full-size inputs that has three uses. Predict the decision, then add it to the held-out cases in `rematSelfChecks` (Chapter 36's listing of `110_hammer_bench_codegen.cc`) to confirm it.
++2. `y = t * t` takes the clone on its second operand. Explain why the kernel then computes the cone twice per element, why that is still profitable here, and when it would not be.
++3. The pass hands the original to the first use and clones to the rest. Remove that rule and describe the failure the generator's "no consumer" check reports.
++4. The vector GEMM kernel is selected for `K % 4 == 0 && N % 4 == 0`. Give a shape where the 128-bit path is selected although `M` is ragged, and a shape where the original kernel is used, and say what each guard in the new kernel protects.
++5. Design the mutation that would show the A tile's padding is necessary for speed but not for correctness, and explain why the shim cannot catch it.
+diff --git a/docs/part8/code/110_hammer_bench_codegen.cc b/docs/part8/code/110_hammer_bench_codegen.cc
+index 21fbf72..8e87c64 100644
+--- a/docs/part8/code/110_hammer_bench_codegen.cc
++++ b/docs/part8/code/110_hammer_bench_codegen.cc
+@@ -85,7 +85,103 @@ struct Plan {
+     std::map<int, Shape> shapes;
+ };
+ 
+-static Plan makePlan(const Workload& w, long long N, bool fuse) {
++
++// ---------------------------------------------------------------------------------------------
++// Rematerialization (post-hoc, Part 8 Chapter 41). Chapter 16's pass materializes an elementwise result that has
++// two consumers (diamond's t5: one feeds the Sum, one feeds the output), because inlining it into both would
++// compute it twice. For a CHEAP cone over ONE full-size input that is the wrong trade on a memory-bound machine:
++// storing t5 and reading it back costs more bytes than reading `a` again. This pass runs BEFORE the book's fusion
++// pass, clones such a cone once per extra use, and leaves the unchanged boundedReductionFusionPass to fuse each copy
++// into its consumer. hammer_core.hpp is untouched.
++//
++// Profitability, in floats of traffic per element (scalars are free):
++//   materialize: read the F full-size frontier tensors once, write X, read X back k times     = F + 1 + k
++//   rematerialize: every one of the k uses re-reads the frontier                               = k * F
++//   clone iff k * F < F + 1 + k   (so k = 2 allows F <= 2, k >= 3 allows F <= 1), and the cone has <= 32 ops.
++// Legality: Add/Mul/ReLU only; never a Sum, Input or Const; never the output "y"; full-size only.
++// ---------------------------------------------------------------------------------------------
++struct RematStats { int cones = 0, clones = 0; std::string log; };
++
++static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long long>& counts, long long N,
++                                     int maxConeOps, RematStats& st) {
++    TopoResult topo = topologicalSort(g);
++    if (!topo.ok) throw std::runtime_error("remat: graph is not acyclic");
++    std::map<int, int> consumers;  // EDGE uses, which is what boundedReductionFusionPass counts
++    for (const auto& n : g.nodes()) consumers[n->id] = 0;
++    for (const auto& n : g.nodes()) for (const Value& in : n->inputs) consumers[in.nodeId]++;
++    auto isEw = [&](const Node* n) { return n->op == OpKind::Add || n->op == OpKind::Mul || n->op == OpKind::ReLU; };
++    // cone(X): X plus every Add/Mul/ReLU input reached through single-consumer edges (what fusion would inline anyway)
++    std::function<void(int, std::vector<int>&, std::set<int>&)> cone = [&](int id, std::vector<int>& nodes, std::set<int>& frontier) {
++        nodes.push_back(id);
++        for (const Value& in : g.node(id)->inputs) {
++            const Node* p = g.node(in.nodeId);
++            if (isEw(p) && consumers.at(p->id) == 1) cone(p->id, nodes, frontier); else frontier.insert(p->id);
++        }
++    };
++    std::set<int> rematRoots;
++    int cloneBudget = static_cast<int>(g.size());   // total clones may not exceed the original graph size
++    for (int id : topo.order) {
++        const Node* n = g.node(id);
++        if (!isEw(n) || consumers.at(id) < 2 || n->debugName == "y") continue;
++        if (counts.at(id) != N || N == 1) continue;   // scalar cones are never worth cloning
++        std::vector<int> nodes; std::set<int> frontier; cone(id, nodes, frontier);
++        int F = 0;
++        for (int f : frontier) if (counts.at(f) != 1) ++F;
++        const int k = consumers.at(id);
++        const int cost = static_cast<int>(nodes.size()) * (k - 1);
++        const bool profitable = k * F < F + 1 + k;
++        const bool take = profitable && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
++        st.log += "  candidate " + n->debugName + ": uses=" + std::to_string(k) + " cone ops=" + std::to_string(nodes.size()) +
++                  " full-size inputs F=" + std::to_string(F) + " remat traffic " + std::to_string(k * F) + " vs materialize " +
++                  std::to_string(F + 1 + k) + (take ? " -> REMAT\n" : " -> keep\n");
++        if (take) { rematRoots.insert(id); st.cones++; cloneBudget -= cost; }
++    }
++    Graph out;
++    std::map<int, Value> primary;           // old id -> new value (first copy)
++    std::map<int, int> usesSeen;            // remat root -> uses handed out so far
++    std::function<Value(int, const std::string&)> cloneCone = [&](int id, const std::string& sfx) -> Value {
++        const Node* n = g.node(id);
++        if (!(isEw(n) && (consumers.at(id) == 1 || rematRoots.count(id)))) return primary.at(id);
++        std::vector<Value> ins;
++        for (const Value& in : n->inputs) {
++            const Node* p = g.node(in.nodeId);
++            ins.push_back((isEw(p) && consumers.at(p->id) == 1) ? cloneCone(p->id, sfx) : primary.at(p->id));
++        }
++        st.clones++;
++        if (n->op == OpKind::ReLU) return out.addUnary(OpKind::ReLU, ins[0], n->debugName + sfx);
++        return out.addBinary(n->op, ins[0], ins[1], n->debugName + sfx);
++    };
++    // The ORIGINAL goes to the first use and clones to the others: if every use got a clone, the original would have
++    // no consumer and the fusion pass would still emit it as a dead kernel.
++    auto operandFor = [&](int oldIn) -> Value {
++        if (!rematRoots.count(oldIn)) return primary.at(oldIn);
++        int k = usesSeen[oldIn]++;
++        if (k == 0) return primary.at(oldIn);
++        return cloneCone(oldIn, "_r" + std::to_string(k));
++    };
++    for (int id : topo.order) {
++        const Node* n = g.node(id);
++        Value v;
++        if (n->op == OpKind::Input) v = out.addInput(n->debugName);
++        else if (n->op == OpKind::Const) v = out.addConst(n->constValue, n->debugName);
++        else if (n->op == OpKind::Sum || n->op == OpKind::ReLU) v = out.addUnary(n->op, operandFor(n->inputs[0].nodeId), n->debugName);
++        else if (n->op == OpKind::Add || n->op == OpKind::Mul) {
++            Value l = operandFor(n->inputs[0].nodeId); Value r = operandFor(n->inputs[1].nodeId);
++            v = out.addBinary(n->op, l, r, n->debugName);
++        } else throw std::runtime_error("remat: unexpected fused node in input graph");
++        primary[id] = v;
++    }
++    std::set<std::string> names;
++    for (const auto& n : out.nodes()) if (!names.insert(n->debugName).second) throw std::runtime_error("remat: duplicate name " + n->debugName);
++    std::map<int, int> cons2;
++    for (const auto& n : out.nodes()) for (const Value& in : n->inputs) cons2[in.nodeId]++;
++    for (const auto& n : out.nodes())
++        if (n->op != OpKind::Input && n->op != OpKind::Const && n->debugName != "y" && cons2[n->id] == 0)
++            throw std::runtime_error("remat: node " + n->debugName + " has no consumer (it would become a dead kernel)");
++    return out;
++}
++
++static Plan makePlan(const Workload& w, long long N, bool fuse, bool remat = false, RematStats* rsOut = nullptr) {
+     Graph g;
+     std::map<std::string, Value> in;
+     std::map<int, Shape> declared;
+@@ -98,6 +194,19 @@ static Plan makePlan(const Workload& w, long long N, bool fuse) {
+     std::map<int, Shape> shapes = inferShapes(g, declared);
+     std::map<int, long long> counts;
+     for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
++    if (remat) {
++        RematStats rs;
++        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
++        std::map<int, Shape> d2;
++        for (const auto& n : r.nodes())
++            if (n->op == OpKind::Input)
++                for (const auto& kv : w.inputs) if (kv.first == n->debugName) d2[n->id] = kv.second ? Shape{{static_cast<int>(N)}} : Shape{};
++        g = std::move(r);
++        shapes = inferShapes(g, d2);
++        counts.clear();
++        for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
++        if (rsOut) *rsOut = rs;
++    }
+     Plan p;
+     if (!fuse) { p.graph = std::move(g); p.shapes = shapes; p.counts = counts; return p; }
+     FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
+@@ -137,6 +246,90 @@ static bool fusionPreservesSemantics(const Workload& w, std::string& report) {
+     return ok;
+ }
+ 
++
++// Self-checks for the rematerialization pass, run at generation time. A held-out set of graphs the pass was NOT
++// designed around, with the decision it must make, and the interpreter comparing every rewritten graph with the
++// original. A wrong decision or a changed answer fails generation.
++struct RematCase { std::string name; int expectCones; std::function<void(Graph&, std::map<std::string, Value>&)> build; };
++static bool rematSelfChecks(std::string& report) {
++    const long long N = 64;
++    std::vector<RematCase> cases = {
++        {"k=2, F=2: t=a*c+a feeds sum and y", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value a = v["a"], c = v["c"];
++            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
++            Value s = g.addUnary(OpKind::Sum, t, "s");
++            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }},
++        {"k=3, F=2: three uses of a two-input cone must be refused", 0, [](Graph& g, std::map<std::string, Value>& v) {
++            Value a = v["a"], c = v["c"];
++            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
++            Value s = g.addUnary(OpKind::Sum, t, "s");
++            Value u = g.addBinary(OpKind::Mul, t, c, "u");
++            Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
++            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }},
++        {"self-use: y = t*t", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value a = v["a"], b = v["b"];
++            Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, a, "r"), b, "t");
++            g.addBinary(OpKind::Mul, t, t, "y"); }},
++        {"the cone IS the output: nothing to clone", 0, [](Graph& g, std::map<std::string, Value>& v) {
++            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }},
++        {"cone feeding two Sums", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "r"), v["b"], "t");
++            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), g.addUnary(OpKind::Sum, t, "s2"), "y"); }},
++        {"nested: a shared cone inside a second reduction", 1, [](Graph& g, std::map<std::string, Value>& v) {
++            Value b = v["b"];
++            Value t3 = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "t1"), b, "t2"), b, "t3");
++            Value s = g.addUnary(OpKind::Sum, t3, "s");
++            Value s2 = g.addUnary(OpKind::Sum, g.addBinary(OpKind::Mul, t3, b, "y2"), "s2");
++            g.addBinary(OpKind::Add, s, s2, "y"); }},
++    };
++    bool ok = true;
++    report.clear();
++    for (const RematCase& rc : cases) {
++        Graph g;
++        std::map<std::string, Value> in;
++        std::map<int, Shape> declared;
++        std::map<std::string, std::vector<float>> inputs;
++        for (const char* nm : {"a", "b", "c"}) {
++            Value v = g.addInput(nm);
++            in[nm] = v;
++            const bool vec = std::string(nm) != "b";
++            declared[v.nodeId] = vec ? Shape{{static_cast<int>(N)}} : Shape{};
++            std::vector<float> d(vec ? static_cast<size_t>(N) : 1u);
++            for (size_t i = 0; i < d.size(); ++i) d[i] = std::sin(0.31f * static_cast<float>(i) + nm[0]) * 0.8f;
++            if (!vec) d[0] = 0.6f;
++            inputs[nm] = d;
++        }
++        rc.build(g, in);
++        std::map<int, Shape> shapes = inferShapes(g, declared);
++        std::map<int, long long> counts;
++        for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
++        RematStats rs;
++        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
++        std::map<int, Shape> d2;
++        for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
++        std::map<int, Shape> shapes2 = inferShapes(r, d2);
++        std::map<int, long long> counts2;
++        for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
++        auto A = evaluateArrays(g, inputs, counts);
++        auto B = evaluateArrays(r, inputs, counts2);
++        FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
++        std::map<int, long long> counts3;
++        for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
++        auto C = evaluateArrays(fr.graph, inputs, counts3);
++        float worst = 0.0f;
++        for (const auto* X : {&B, &C}) {
++            const auto& ya = A.at("y"); const auto& yb = X->at("y");
++            if (ya.size() != yb.size()) { worst = 1e9f; continue; }
++            for (size_t i = 0; i < ya.size(); ++i) worst = std::max(worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
++        }
++        const bool right = (rs.cones == rc.expectCones) && worst <= 1e-5f;
++        ok = ok && right;
++        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(rs.cones) + " (expected " +
++                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(worst) + "\n";
++    }
++    return ok;
++}
++
+ // ---------------------------------------------------------------------------------------------
+ // The optimized (v2) backend. Same emitSteps() idea as Chapter 18 -- one C++ expression per fused
+ // step -- but with five changes. Part 8 measures them TOGETHER (fused_v2 against fused_v1); it does not
+@@ -303,7 +496,7 @@ static bool isLeaf(const Node* n) { return n->op == OpKind::Input || n->op == Op
+ static EmittedPlan emitPlan(const Workload& w, const std::string& mode, long long N, long long fixedN, const std::string& id) {
+     const bool fuse = (mode != "unfused_v2");
+     const bool v1 = (mode == "fused_v1");
+-    Plan p = makePlan(w, N, fuse);
++    Plan p = makePlan(w, N, fuse, mode == "fused_v2_remat");
+     const Graph& g = p.graph;
+     TopoResult topo = topologicalSort(g);
+     EmittedPlan e;
+@@ -427,6 +620,12 @@ int main(int argc, char** argv) {
+     std::vector<EmittedPlan> plans;
+     bool ok = true;
+     std::printf("=== Chapter 36: generating Part 8 benchmark plans ===\n\n");
++    {
++        std::string rr;
++        bool rok = rematSelfChecks(rr);
++        std::printf("rematerialization held-out checks: %s\n%s\n", rok ? "all passed" : "FAILED", rr.c_str());
++        ok = ok && rok;
++    }
+     for (const Workload& w : workloads()) {
+         std::string report;
+         bool sem = fusionPreservesSemantics(w, report);
+@@ -434,6 +633,20 @@ int main(int argc, char** argv) {
+         ok = ok && sem;
+         plans.push_back(emitPlan(w, "unfused_v2", NSYM, 0, w.name + "_unfused_v2"));
+         plans.push_back(emitPlan(w, "fused_v2", NSYM, 0, w.name + "_fused_v2"));
++        {   // post-hoc rematerialization (Chapter 41): registered only where it changes the plan; a no-op must reproduce fused_v2 exactly
++            RematStats rs;
++            Plan rp = makePlan(w, NSYM, true, true, &rs);
++            std::printf("[%s] rematerialization: %d cone(s), %d clone(s)\n%s", w.name.c_str(), rs.cones, rs.clones, rs.log.c_str());
++            if (rs.cones > 0) plans.push_back(emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2_remat"));
++            else {
++                EmittedPlan same = emitPlan(w, "fused_v2_remat", NSYM, 0, w.name + "_fused_v2");
++                std::string a = same.source, b = plans.back().source;
++                auto strip = [](std::string t) { size_t p; while ((p = t.find("fused_v2_remat")) != std::string::npos) t.replace(p, 14, "fused_v2"); return t; };
++                const bool identical = strip(a) == strip(b);
++                std::printf("[%s] rematerialization is a no-op here; plan identical to fused_v2: %s\n", w.name.c_str(), identical ? "yes" : "NO");
++                ok = ok && identical;
++            }
++        }
+         for (long long n : v1Sizes) plans.push_back(emitPlan(w, "fused_v1", n, n, w.name + "_fused_v1_n" + std::to_string(n)));
+     }
+     std::string reg = "// GENERATED by 110_hammer_bench_codegen.cc -- plan registry\n#pragma once\n";
+diff --git a/docs/part8/code/112_shim_test.cc b/docs/part8/code/112_shim_test.cc
+index 6dc05de..d6cb44c 100644
+--- a/docs/part8/code/112_shim_test.cc
++++ b/docs/part8/code/112_shim_test.cc
+@@ -14,6 +14,7 @@
+ #include "hammer_registry.cuh"
+ #include "hand_kernels.cuh"
+ #include "bench_runtime.hpp"
++#include <cstring>
+ 
+ int main() {
+     // 256 and 259 are the small-n probe sizes (the GPU harness repeats them untimed): there the elementwise term of
+@@ -40,6 +41,29 @@ int main() {
+             releaseInstance(inst);
+         }
+     }
++    // Rematerialization (Chapter 41) must change the schedule and nothing else: on the shim, where blocks run in a fixed order,
++    // a remat plan's output is bitwise identical to the same workload's fused_v2 output.
++    int bitwiseChecked = 0;
++    for (long long n : sizes) {
++        for (int i = 0; i < hammer_num_plans; ++i) {
++            const HammerPlan* rp = &hammer_plans[i];
++            if (std::string(rp->mode) != "fused_v2_remat") continue;
++            const HammerPlan* base = nullptr;
++            for (int j = 0; j < hammer_num_plans; ++j)
++                if (std::string(hammer_plans[j].workload) == rp->workload && std::string(hammer_plans[j].mode) == "fused_v2") base = &hammer_plans[j];
++            if (!base) { std::printf("%s has no fused_v2 twin\n", rp->id); ++failed; continue; }
++            HostInputs in = makeInputs(rp->workload, n);
++            PlanInstance ia, ib;
++            std::string ea = instantiate(*base, n, in, ia), eb = instantiate(*rp, n, in, ib);
++            if (!ea.empty() || !eb.empty()) { std::printf("bitwise setup failed\n"); ++failed; continue; }
++            runTwiceForCheck(*base, ia, n); runTwiceForCheck(*rp, ib, n);
++            std::vector<float> ya = readOutput(ia), yb = readOutput(ib);
++            const bool same = ya.size() == yb.size() && std::memcmp(ya.data(), yb.data(), ya.size() * sizeof(float)) == 0;
++            std::printf("%-30s %7lld bitwise identical to fused_v2: %s\n", rp->id, n, same ? "yes" : "NO");
++            ++bitwiseChecked; if (!same) ++failed;
++            releaseInstance(ia); releaseInstance(ib);
++        }
++    }
+     std::printf("\n%d plan runs, %d failed\n", tested, failed);
+     return failed ? 1 : 0;
+ }
+diff --git a/docs/part8/code/114_hammer_gemm_codegen.cc b/docs/part8/code/114_hammer_gemm_codegen.cc
+index fff9aeb..6c3399a 100644
+--- a/docs/part8/code/114_hammer_gemm_codegen.cc
++++ b/docs/part8/code/114_hammer_gemm_codegen.cc
+@@ -20,6 +20,7 @@
+ // Build: g++ -std=c++17 -O2 -I. 114_hammer_gemm_codegen.cc -o hammer_gemm_codegen
+ // Run:   ./hammer_gemm_codegen --out generated      (writes generated/hammer_gemm_generated.cuh)
+ #include "hammer_core.hpp"
++#include <regex>
+ #include <sys/stat.h>
+ 
+ struct GemmConfig { std::string name; int BM, BN, BK, TM, TN; };
+@@ -118,6 +119,89 @@ static std::string gemmKernel(const GemmConfig& c, const std::vector<std::string
+     return k;
+ }
+ 
++
++// ---------------------------------------------------------------------------------------------
++// POST-HOC kernel "v2" (Chapter 41). Written after the first H100 run showed the template above at about half of cuBLAS
++// FP32. It is the same algorithm (a 128x128x8 tile, 256 threads, an 8x8 accumulator per thread, plain FP32 FFMA, no tensor cores)
++// with the inefficiencies of the first template removed:
++//   * 128-bit global loads (one LDG.128 per operand per thread per K tile) instead of 78 scalar loads;
++//   * the transposed A tile is padded to BM+4 floats, which removes an 8-way shared-memory bank conflict on its store;
++//   * the 8x8 accumulator is two 4x4 sub-tiles per axis, so every shared-memory read is a conflict-free 128-bit load;
++//   * the next K tile is prefetched into registers while the current one is multiplied, and the shared tile is
++//     double-buffered, so each K tile costs ONE barrier instead of two and the load latency is hidden;
++//   * the K loop is unrolled.
++// It needs 16-byte rows: K % 4 == 0 and N % 4 == 0 (M may be anything). For any other shape the launch function calls the
++// ORIGINAL scalar t128x128 kernel unchanged, so no shape is ever slower or wrong because of this kernel.
++// The fused epilogue is the same FusedElementwise node, spliced once per lane of each 128-bit store.
++// ---------------------------------------------------------------------------------------------
++static std::string gemmKernelV2(const std::vector<std::string>& epi, const std::string& fin) {
++    const std::string name = "hammer_gemm_v2_t128x128";
++    std::string k;
++    k += "// config v2_t128x128 (post-hoc): tile 128x128x8, 8x8 per thread as 2x2 sub-tiles of 4x4, 256 threads/block, 128-bit loads, register prefetch + double buffer\n";
++    k += "__global__ void __launch_bounds__(256, 2) " + name + "_vec(const float* __restrict__ A, const float* __restrict__ B, const float* __restrict__ bias, float* __restrict__ C, int M, int N, int K) {\n";
++    k += "    constexpr int BM = 128, BN = 128, BK = 8, PAD = 4;\n";
++    k += "    __shared__ __align__(16) float As[2][BK][BM + PAD];\n    __shared__ __align__(16) float Bs[2][BK][BN];\n";
++    k += "    const int tilesN = (N + BN - 1) / BN;\n";
++    k += "    const int rowBase = (static_cast<int>(blockIdx.x) / tilesN) * BM, colBase = (static_cast<int>(blockIdx.x) % tilesN) * BN;\n";
++    k += "    const int tid = threadIdx.x, tx = tid & 15, ty = tid >> 4;\n";
++    k += "    const int aRow = tid >> 1, aK = (tid & 1) * 4;          // A tile: 128 rows x 2 float4\n";
++    k += "    const int bRow = tid >> 5, bCol = (tid & 31) * 4;       // B tile: 8 rows x 32 float4\n";
++    k += "    const bool aRowOk = rowBase + aRow < M, bColOk = colBase + bCol < N;\n";
++    k += "    const float* aPtr = A + static_cast<size_t>(aRowOk ? rowBase + aRow : 0) * K + aK;\n";
++    k += "    const float* bPtr = B + static_cast<size_t>(bRow) * N + (bColOk ? colBase + bCol : 0);\n";
++    k += "    float acc[8][8];\n#pragma unroll\n    for (int i = 0; i < 8; ++i)\n#pragma unroll\n        for (int j = 0; j < 8; ++j) acc[i][j] = 0.0f;\n";
++    k += "    const float4 z = make_float4(0.0f, 0.0f, 0.0f, 0.0f);\n";
++    k += "    float4 ra = (aRowOk && aK < K) ? *reinterpret_cast<const float4*>(aPtr) : z;\n";
++    k += "    float4 rb = (bColOk && bRow < K) ? *reinterpret_cast<const float4*>(bPtr) : z;\n";
++    k += "    As[0][aK + 0][aRow] = ra.x; As[0][aK + 1][aRow] = ra.y; As[0][aK + 2][aRow] = ra.z; As[0][aK + 3][aRow] = ra.w;\n";
++    k += "    *reinterpret_cast<float4*>(&Bs[0][bRow][bCol]) = rb;\n    __syncthreads();\n";
++    k += "    const int tiles = (K + BK - 1) / BK;\n    int cur = 0;\n";
++    k += "    for (int t = 0; t < tiles; ++t) {\n";
++    k += "        const bool more = t + 1 < tiles;\n";
++    k += "        if (more) {\n            const int k0 = (t + 1) * BK;\n";
++    k += "            aPtr += BK; bPtr += static_cast<size_t>(BK) * N;   // advance the two operand pointers one K tile (no per-tile index arithmetic)\n";
++    k += "            ra = (aRowOk && k0 + aK < K) ? *reinterpret_cast<const float4*>(aPtr) : z;\n";
++    k += "            rb = (bColOk && k0 + bRow < K) ? *reinterpret_cast<const float4*>(bPtr) : z;\n        }\n";
++    k += "#pragma unroll\n        for (int kk = 0; kk < BK; ++kk) {\n";
++    k += "            const float4 a0 = *reinterpret_cast<const float4*>(&As[cur][kk][ty * 4]);\n";
++    k += "            const float4 a1 = *reinterpret_cast<const float4*>(&As[cur][kk][64 + ty * 4]);\n";
++    k += "            const float4 b0 = *reinterpret_cast<const float4*>(&Bs[cur][kk][tx * 4]);\n";
++    k += "            const float4 b1 = *reinterpret_cast<const float4*>(&Bs[cur][kk][64 + tx * 4]);\n";
++    k += "            const float af[8] = {a0.x, a0.y, a0.z, a0.w, a1.x, a1.y, a1.z, a1.w};\n";
++    k += "            const float bf[8] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};\n";
++    k += "#pragma unroll\n            for (int i = 0; i < 8; ++i)\n#pragma unroll\n                for (int j = 0; j < 8; ++j) acc[i][j] += af[i] * bf[j];\n        }\n";
++    k += "        if (more) {\n            const int nx = cur ^ 1;\n";
++    k += "            As[nx][aK + 0][aRow] = ra.x; As[nx][aK + 1][aRow] = ra.y; As[nx][aK + 2][aRow] = ra.z; As[nx][aK + 3][aRow] = ra.w;\n";
++    k += "            *reinterpret_cast<float4*>(&Bs[nx][bRow][bCol]) = rb;\n            __syncthreads();\n            cur = nx;\n        }\n    }\n";
++    k += "    // ---- fused epilogue, generated from the FusedElementwise node, once per lane of each 128-bit store ----\n";
++    k += "#pragma unroll\n    for (int i = 0; i < 8; ++i) {\n";
++    k += "        const int gr = rowBase + (i < 4 ? ty * 4 + i : 64 + ty * 4 + (i - 4));\n        if (gr >= M) continue;\n";
++    k += "#pragma unroll\n        for (int h = 0; h < 2; ++h) {\n";
++    k += "            const int gc = colBase + h * 64 + tx * 4;\n            if (gc >= N) continue;   // N % 4 == 0: the whole float4 is in range\n";
++    k += "            const float4 bv = *reinterpret_cast<const float4*>(bias + gc);\n            float4 o;\n";
++    const char* lanes[4] = {"x", "y", "z", "w"};
++    for (int l = 0; l < 4; ++l) {
++        k += "            {\n";
++        for (const std::string& line : epi) {
++            std::string t = std::regex_replace(line, std::regex("\\baccv\\b"), "acc[i][h * 4 + " + std::to_string(l) + "]");
++            t = std::regex_replace(t, std::regex("bias\\[gc\\]"), std::string("bv.") + lanes[l]);
++            t = std::regex_replace(t, std::regex("\\bep([0-9]+)\\b"), "ep$1_" + std::to_string(l));
++            k += "                " + t + "\n";
++        }
++        std::string f = std::regex_replace(fin, std::regex("\\bep([0-9]+)\\b"), "ep$1_" + std::to_string(l));
++        k += std::string("                o.") + lanes[l] + " = " + f + ";\n            }\n";
++    }
++    k += "            *reinterpret_cast<float4*>(C + static_cast<size_t>(gr) * N + gc) = o;\n        }\n    }\n}\n";
++    k += "// Which kernel the last v2 launch used (1 = the 128-bit kernel above, 0 = the original scalar t128x128 kernel): the CPU test prints it.\n";
++    k += "static int hammer_gemm_v2_last_path = -1;\n";
++    k += "inline void " + name + "_launch(const float* A, const float* B, const float* bias, float* C, int M, int N, int K, cudaStream_t st) {\n";
++    k += "    if (K % 4 == 0 && N % 4 == 0) {\n        hammer_gemm_v2_last_path = 1;\n";
++    k += "        const long long blocks = static_cast<long long>((M + 127) / 128) * ((N + 127) / 128);\n";
++    k += "        HAMMER_LAUNCH(" + name + "_vec, static_cast<unsigned>(blocks), 256, st, A, B, bias, C, M, N, K);\n    } else {\n";
++    k += "        hammer_gemm_v2_last_path = 0;\n        hammer_gemm_t128x128_launch(A, B, bias, C, M, N, K, st);\n    }\n}\n";
++    return k;
++}
++
+ int main(int argc, char** argv) {
+     std::string outDir = "generated";
+     for (int i = 1; i < argc; ++i) {
+@@ -140,13 +224,15 @@ int main(int argc, char** argv) {
+     std::string src = "// GENERATED by 114_hammer_gemm_codegen.cc -- fused GEMM + epilogue kernels\n#pragma once\n";
+     src += "#ifndef HAMMER_LAUNCH\n#define HAMMER_LAUNCH(kernel, grid, block, stream, ...) kernel<<<(grid), (block), 0, (stream)>>>(__VA_ARGS__)\n#endif\n\n";
+     for (const GemmConfig& c : cfgs) src += gemmKernel(c, epi, fin) + "\n";
++    src += gemmKernelV2(epi, fin) + "\n";
+     src += "struct HammerGemmConfig { const char* name; void (*launch)(const float*, const float*, const float*, float*, int, int, int, cudaStream_t); int bm, bn, bk, tm, tn; };\n";
+     src += "static const HammerGemmConfig hammer_gemm_configs[] = {\n";
+     for (const GemmConfig& c : cfgs)
+         src += "    {\"" + c.name + "\", hammer_gemm_" + c.name + "_launch, " + std::to_string(c.BM) + ", " + std::to_string(c.BN) + ", " +
+                std::to_string(c.BK) + ", " + std::to_string(c.TM) + ", " + std::to_string(c.TN) + "},\n";
+-    src += "};\nstatic const int hammer_gemm_num_configs = " + std::to_string(cfgs.size()) + ";\n";
++    src += "    {\"v2_t128x128\", hammer_gemm_v2_t128x128_launch, 128, 128, 8, 8, 8},\n";
++    src += "};\nstatic const int hammer_gemm_num_configs = " + std::to_string(cfgs.size() + 1) + ";\n";
+     std::ofstream(outDir + "/hammer_gemm_generated.cuh") << src;
+-    std::printf("wrote %s/hammer_gemm_generated.cuh (%zu configurations)\n", outDir.c_str(), cfgs.size());
++    std::printf("wrote %s/hammer_gemm_generated.cuh (%zu configurations)\n", outDir.c_str(), cfgs.size() + 1);
+     return 0;
+ }
+diff --git a/docs/part8/code/115_gemm_shim_test.cc b/docs/part8/code/115_gemm_shim_test.cc
+index f9d4de1..6b7e6f5 100644
+--- a/docs/part8/code/115_gemm_shim_test.cc
++++ b/docs/part8/code/115_gemm_shim_test.cc
+@@ -10,28 +10,55 @@
+ #include "cuda_shim.hpp"
+ #include "bench_common.hpp"
+ #include "hammer_gemm_generated.cuh"
++#include <limits>
++#include <algorithm>
++#include <cmath>
++
++// Every operand lives inside a block of NaN "canary" floats. A kernel that reads past the end of A, B or bias pulls a NaN into
++// the arithmetic (NaN * 0 is NaN, so the zero-fill that hides a missing guard in one operand cannot hide it in both), and a kernel that
++// writes past the end of C overwrites a canary. Both are failures.
++static const int kCanary = 64;
++static std::vector<float> withCanaries(const std::vector<float>& v) {
++    std::vector<float> o(v.size() + 2 * kCanary, std::numeric_limits<float>::quiet_NaN());
++    std::copy(v.begin(), v.end(), o.begin() + kCanary);
++    return o;
++}
++static bool canariesIntact(const std::vector<float>& o) {
++    for (int i = 0; i < kCanary; ++i)
++        if (!std::isnan(o[static_cast<size_t>(i)]) || !std::isnan(o[o.size() - 1 - static_cast<size_t>(i)])) return false;
++    return true;
++}
+ 
+ int main() {
+-    struct Shape3 { int M, N, K; } shapes[] = {{100, 70, 50}, {129, 65, 33}, {64, 64, 64}};
++    // Ragged in every way, and the multiples-of-four shapes the 128-bit v2 kernel is selected for (including ragged M, one-row and
++    // one-K-tile cases, and a tile boundary exactly on the matrix edge).
++    struct Shape3 { int M, N, K; } shapes[] = {{100, 70, 50}, {129, 65, 33}, {64, 64, 64},
++        {128, 128, 8}, {256, 384, 64}, {132, 260, 36}, {100, 72, 52}, {4, 4, 4}, {129, 132, 12}, {1, 4, 4}, {300, 132, 100}};
+     int runs = 0, failed = 0;
+-    std::printf("=== Chapter 39: GEMM CPU-shim correctness run ===\n\n");
++    std::printf("=== Chapter 39 and 41: GEMM CPU-shim correctness run ===\n\n");
+     for (const Shape3& s : shapes) {
+-        std::vector<float> A = benchVector(static_cast<long long>(s.M) * s.K, 11), B = benchVector(static_cast<long long>(s.K) * s.N, 12), bias = benchVector(s.N, 13);
++        std::vector<float> A0 = benchVector(static_cast<long long>(s.M) * s.K, 11), B0 = benchVector(static_cast<long long>(s.K) * s.N, 12), bias0 = benchVector(s.N, 13);
++        std::vector<float> A = withCanaries(A0), B = withCanaries(B0), bias = withCanaries(bias0);
+         std::vector<double> ref(static_cast<size_t>(s.M) * s.N);
+         for (int i = 0; i < s.M; ++i)
+             for (int j = 0; j < s.N; ++j) {
+                 double acc = 0.0;
+-                for (int k = 0; k < s.K; ++k) acc += static_cast<double>(A[static_cast<size_t>(i) * s.K + k]) * B[static_cast<size_t>(k) * s.N + j];
+-                acc += bias[j];
++                for (int k = 0; k < s.K; ++k) acc += static_cast<double>(A0[static_cast<size_t>(i) * s.K + k]) * B0[static_cast<size_t>(k) * s.N + j];
++                acc += bias0[j];
+                 ref[static_cast<size_t>(i) * s.N + j] = acc > 0.0 ? acc : 0.0;
+             }
+         for (int ci = 0; ci < hammer_gemm_num_configs; ++ci) {
+             const HammerGemmConfig& c = hammer_gemm_configs[ci];
+-            std::vector<float> C(ref.size(), -777.0f);   // sentinel: any unwritten element fails the check
+-            c.launch(A.data(), B.data(), bias.data(), C.data(), s.M, s.N, s.K, nullptr);
+-            CheckResult r = checkOutput(C, ref);
+-            std::printf("M=%-4d N=%-4d K=%-4d  %-10s worst-rel-error %.3e  %s\n", s.M, s.N, s.K, c.name, r.worstRel, r.ok ? "PASS" : "FAIL");
+-            ++runs; if (!r.ok) ++failed;
++            std::vector<float> C(ref.size() + 2 * kCanary, std::numeric_limits<float>::quiet_NaN());
++            for (size_t q = 0; q < ref.size(); ++q) C[kCanary + q] = -777.0f;   // sentinel: any unwritten element fails the check
++            c.launch(A.data() + kCanary, B.data() + kCanary, bias.data() + kCanary, C.data() + kCanary, s.M, s.N, s.K, nullptr);
++            std::vector<float> out(C.begin() + kCanary, C.end() - kCanary);
++            CheckResult r = checkOutput(out, ref);
++            const bool intact = canariesIntact(C) && canariesIntact(A) && canariesIntact(B) && canariesIntact(bias);
++            const char* path = std::string(c.name) == "v2_t128x128" ? (hammer_gemm_v2_last_path == 1 ? " [128-bit kernel]" : " [scalar fallback]") : "";
++            std::printf("M=%-4d N=%-4d K=%-4d  %-12s worst-rel-error %.3e  %s%s%s\n", s.M, s.N, s.K, c.name, r.worstRel,
++                        (r.ok && intact) ? "PASS" : "FAIL", intact ? "" : " (a canary was overwritten)", path);
++            ++runs; if (!(r.ok && intact)) ++failed;
+         }
+     }
+     std::printf("\n%d runs, %d failed\n", runs, failed);
+diff --git a/docs/part8/code/117_collect_results.py b/docs/part8/code/117_collect_results.py
+index 2e1b85f..995193b 100644
+--- a/docs/part8/code/117_collect_results.py
++++ b/docs/part8/code/117_collect_results.py
+@@ -25,6 +25,7 @@ DISPLAY = {
+     "fused_v2": "CUDA Hammer, fusion + v2 backend",
+     "unfused_v2": "CUDA Hammer, no fusion, v2 backend",
+     "fused_v1": "CUDA Hammer, fusion + Chapter 18 backend",
++    "fused_v2_remat": "CUDA Hammer, rematerialization + fusion + v2 backend (post-hoc)",
+     "hand_unfused": "hand CUDA, one kernel per op",
+     "hand_fused": "hand CUDA, best fused",
+     "torch_eager": "PyTorch eager",
+@@ -33,7 +34,7 @@ DISPLAY = {
+     "cutile": "cuTile",
+ }
+ HAMMER = "fused_v2"
+-HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1")   # Hammer's own rows: ablations, not competitors
++HAMMER_VARIANTS = ("fused_v2", "unfused_v2", "fused_v1", "fused_v2_remat")   # Hammer's own rows: ablations, not competitors
+ DECISIVE_N = 1 << 26                  # claims C1-C6 are decided here; 2^24 <= n < 2^26 is informational
+ PARITY = 1.10
+ WORKLOADS = ["chain8", "sumchain", "meancenter", "diamond"]
+@@ -182,6 +183,57 @@ def claims_table(rows, best, sizes, out):
+         out.append("")
+ 
+ 
++POSTHOC_PARITY_AGAINST = ("hand_fused", "triton", "torch_compile")
++
++
++def posthoc_table(rows, best, sizes, out):
++    """C8 (POST-HOC): registered after the first H100 results showed diamond 1.74x behind. It is a hypothesis test of the
++    diagnosis (the loss is the materialized shared intermediate), not a re-run of C1-C7, which keep their original
++    definition and verdicts. Rematerialization changes only diamond (the plan is identical to fused_v2 elsewhere).
++    C8 holds iff, at every decisive size, diamond with rematerialization is (a) within PARITY of hand CUDA, Triton and
++    torch.compile and (b) faster than diamond without it with non-overlapping p10-p90 ranges."""
++    fail_note = {(r["workload"], r["n"], r["system"]): (r["note"] or "did not run") for r in rows if not r["correct"]}
++    out.append("### C8 (post-hoc, registered after the first H100 results): rematerialization closes the diamond gap\n")
++    out.append("Diamond only: the rematerialization pass changes no other workload (the generator proves each plan identical to `fused_v2`). C1-C7 above are unchanged and keep their verdicts. A pass here is evidence that the diagnosis was right, not a pre-registered win.\n")
++    out.append("| n | decisive | remat ms | comparison | comparison ms | ratio | verdict |")
++    out.append("|---:|:-:|---:|---|---:|---:|---|")
++    verdicts = []
++    for n in [x for x in sizes if x >= (1 << 24)]:
++        h = best.get(("diamond", n, "fused_v2_remat"))
++        decisive = n >= DECISIVE_N
++        for other in POSTHOC_PARITY_AGAINST + ("fused_v2",):
++            o = best.get(("diamond", n, other))
++            if h is None:
++                v = "UNDECIDED (no correct remat row: %s)" % fail_note.get(("diamond", n, "fused_v2_remat"), "not run")
++                ratio = None
++            elif o is None:
++                v = "UNDECIDED (no correct %s row)" % DISPLAY.get(other, other)
++                ratio = None
++            else:
++                ratio = h["median_ms"] / o["median_ms"]
++                if other == "fused_v2":
++                    separated = (h["p90"] is not None and o["p10"] is not None and h["p90"] < o["p10"])
++                    v = "PASS" if (ratio < 1.0 and separated) else ("UNDECIDED (faster, ranges overlap)" if ratio < 1.0 else "FAIL")
++                else:
++                    v = "PASS" if ratio <= PARITY else "FAIL"
++            if decisive:
++                verdicts.append("UNDECIDED" if v.startswith("UNDECIDED") else v.split(" ")[0])
++            out.append("| %d | %s | %s | %s | %s | %s | %s |" % (
++                n, "yes" if decisive else "no", fmt(h["median_ms"], 4) if h else "-", DISPLAY.get(other, other),
++                fmt(o["median_ms"], 4) if o else "-", ("%.2fx" % ratio) if ratio is not None else "-", v))
++    if not verdicts:
++        overall = "UNDECIDED (no decisive-size rows)"
++    elif "FAIL" in verdicts:
++        overall = "FAIL (%d of %d required rows failed)" % (verdicts.count("FAIL"), len(verdicts))
++    elif "UNDECIDED" in verdicts:
++        overall = "UNDECIDED (%d of %d required rows undecided)" % (verdicts.count("UNDECIDED"), len(verdicts))
++    else:
++        overall = "PASS (%d of %d required rows)" % (len(verdicts), len(verdicts))
++    out.append("\n| claim | statement | overall (decisive rows only) |\n|---|---|---|")
++    out.append("| C8 (post-hoc) | diamond with rematerialization reaches parity with hand CUDA, Triton and torch.compile and beats diamond without it | %s |" % overall)
++    out.append("")
++
++
+ def cuda_tables(cuda, py, out):
+     rows = normalize(cuda, py)
+     best = best_of_family(rows)
+@@ -232,6 +284,8 @@ def cuda_tables(cuda, py, out):
+             else:
+                 out.append("\nVerdict: no correct CUDA Hammer fused row for this size.\n")
+     claims_table(rows, best, sizes, out)
++    if any(k[2] == "fused_v2_remat" for k in best):
++        posthoc_table(rows, best, sizes, out)
+     fails = [r for r in rows if not r["correct"]]
+     out.append("### Systems that failed correctness or did not run\n")
+     if not fails:
+@@ -260,14 +314,20 @@ def gemm_tables(g, out):
+         for r in ok:
+             p32 = "%.1f" % (100.0 * r["gflops"] / best32) if (best32 and r["precision"] == "fp32") else "-"
+             pall = "%.1f" % (100.0 * r["gflops"] / bestall) if bestall else "-"
+-            out.append("| %s | %s | %.4f | %.0f | %s | %s |" % (r["system"], r["precision"], r["median_ms"], r["gflops"], p32, pall))
++            out.append("| %s | %s | %.4f | %.0f | %s | %s |" % (r["system"] + (" (post-hoc)" if r["system"].startswith("hammer_v2_") else ""), r["precision"], r["median_ms"], r["gflops"], p32, pall))
+         hammer = [r for r in ok if r["family"] == "hammer"]
+-        if hammer and best32:
+-            h = max(hammer, key=lambda r: r["gflops"])
+-            out.append("\nVerdict (mechanical): best Hammer configuration (%s) reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall.\n" % (
++        pre = [r for r in hammer if not r["system"].startswith("hammer_v2_")]
++        post = [r for r in hammer if r["system"].startswith("hammer_v2_")]
++        out.append("")
++        if pre and best32:
++            h = max(pre, key=lambda r: r["gflops"])
++            out.append("Verdict (mechanical): best Hammer configuration" + (" of the original template" if post else "") + " (%s) reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
+                 h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
+-        else:
+-            out.append("")
++        if post and best32:
++            h = max(post, key=lambda r: r["gflops"])
++            out.append("\nPost-hoc kernel (Chapter 41, written after the first H100 results; descriptive, no pass threshold): %s reaches %.1f%% of the best correct FP32 system and %.1f%% of the best correct system overall." % (
++                h["system"], 100.0 * h["gflops"] / best32, 100.0 * h["gflops"] / bestall))
++        out.append("")
+         for r in rows:
+             if not r["correct"]:
+                 out.append("- FAILED/NOT RUN: %s (%s)" % (r["system"], r.get("note", "")))
+@@ -313,6 +373,27 @@ def self_test():
+     assert "UNDECIDED (no correct Chapter 18 backend row" in text or "UNDECIDED (no correct CUDA Hammer, fusion + Chapter 18 backend row" in text, text
+     assert "C5 | chain8" in text and "PASS (noise" not in text, text
+     assert "12.5" in text, "compile time must be reported"
++    # ---- C8 (post-hoc): synthetic rows only ----
++    def drow(plan, mode, ms, p10=None, p90=None):
++        return {"plan": plan, "workload": "diamond", "mode": mode, "n": N, "kernels": 2, "correct": True, "median_ms": ms,
++                "p10_ms": p10 if p10 is not None else ms * 0.99, "p90_ms": p90 if p90 is not None else ms * 1.01, "useful_gbps": 100.0}
++    cuda8 = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {"reps": 1}, "results": [
++        drow("stream_hand_fused_w1", "hand_fused", 1.0), drow("diamond_fused_v2", "fused_v2", 0.47), drow("diamond_fused_v2_remat", "fused_v2_remat", 0.28),
++        drow("diamond_hand_fused_w1", "hand_fused", 0.2755)]}
++    cuda8["results"][0].update(workload="stream", useful_gbps=100.0)
++    py8 = {"schema": 1, "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {}, "versions": {}, "results": [
++        {"workload": "diamond", "system": "torch_compile", "n": N, "correct": True, "median_ms": 0.27, "p10_ms": 0.27, "p90_ms": 0.27, "useful_gbps": 1.0},
++        {"workload": "diamond", "system": "triton[BLOCK=4096,warps=8]", "n": N, "correct": True, "median_ms": 0.27, "p10_ms": 0.27, "p90_ms": 0.27, "useful_gbps": 1.0}]}
++    out8 = []
++    cuda_tables(cuda8, py8, out8)
++    t8 = "\n".join(out8)
++    assert "C8 (post-hoc)" in t8 and "PASS (4 of 4" in t8.split("C8 (post-hoc) |")[-1], "C8 must pass on synthetic data that satisfies it\n" + t8
++    cuda8["results"][2]["median_ms"] = 0.40   # a remat row 1.45x behind hand CUDA must FAIL C8
++    out9 = []
++    cuda_tables(cuda8, py8, out9)
++    assert "FAIL (" in "\n".join(out9).split("C8 (post-hoc) |")[-1], "C8 must fail when remat is not at parity"
++    assert "fastest external system (CUDA Hammer, rematerialization" not in t8, "a Hammer variant must never be judged as an external competitor"
++
+     assert "FAIL (Hammer output incorrect: synthetic hammer wrong)" in text, "a wrong Hammer row must FAIL the claim"
+     assert "UNDECIDED (faster, but the p10-p90 ranges overlap" in text, "a faster claim inside the noise must not pass"
+     assert "V1-FAILED" in text, "a failing Chapter 18 plan must be labelled, not hidden"
+diff --git a/docs/part8/code/118_mutation_suite.py b/docs/part8/code/118_mutation_suite.py
+index 90c2a85..8cd68b0 100644
+--- a/docs/part8/code/118_mutation_suite.py
++++ b/docs/part8/code/118_mutation_suite.py
+@@ -48,6 +48,17 @@ MUTATIONS = [
+     ("hand: sumchain fused forgets to zero its accumulator", "hand_kernels.cuh", r"(inline void hand_run_sumchain_fused\(float\*\* d, long long n, cudaStream_t st\) \{\n)    cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);\n", r"\1"),
+     ("chain8: one output element is NaN (scalar path)", "hammer_chain8_fused_v2.cuh", r"out\[i\] = step7;", "out[i] = (i == 5) ? NAN : step7;"),
+     ("chain8: one output element is NaN (vector path)", "hammer_chain8_fused_v2.cuh", r"reinterpret_cast<float4\*>\(out\)\[i\] = make_float4\(step7_x,", "reinterpret_cast<float4*>(out)[i] = make_float4(i == 1 ? NAN : step7_x,"),
++    ("remat diamond: the recomputed chain in the output kernel loses an add (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step2_x = step1_x \+ sc2;", "const float step2_x = step1_x;"),
++    ("remat diamond: the output kernel re-reads the first wave on later iterations (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"(const float4 v1 = reinterpret_cast<const float4\*>\(ext1\))\[i\];", r"\1[i % stride];"),
++    ("remat diamond: the sum accumulator is never zeroed", "hammer_diamond_fused_v2_remat.cuh", r"cudaMemsetAsync\(d\[2\], 0, sizeof\(float\), st\);", ""),
++    ("remat diamond: the output drops the reduction result s (vector path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step6_x = sc0 \+ step5_x;", "const float step6_x = step5_x;"),
++    ("remat diamond: the recomputed chain in the SUM kernel loses a multiply (scalar path)", "hammer_diamond_fused_v2_remat.cuh", r"const float step3 = step2 \* sc1;", "const float step3 = step2;"),
++    ("gemm v2: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aRowOk && k0 \+ aK < K\) \?", "ra = (aRowOk) ?"),
++    ("gemm v2: the prefetch is stored into the buffer being read", "hammer_gemm_generated.cuh", r"const int nx = cur \^ 1;", "const int nx = cur;"),
++    ("gemm v2: the last K tile is skipped", "hammer_gemm_generated.cuh", r"const bool more = t \+ 1 < tiles;", "const bool more = t + 2 < tiles;"),
++    ("gemm v2: the second B sub-tile reads the first", "hammer_gemm_generated.cuh", r"Bs\[cur\]\[kk\]\[64 \+ tx \* 4\]", "Bs[cur][kk][tx * 4]"),
++    ("gemm v2: the column guard of the epilogue is off by one (writes past C)", "hammer_gemm_generated.cuh", r"if \(gc >= N\) continue;", "if (gc > N) continue;"),
++    ("gemm v2: the epilogue loses its ReLU on lane x", "hammer_gemm_generated.cuh", r"const float ep1_0 = fmaxf\(0\.0f, ep0_0\);", "const float ep1_0 = ep0_0;"),
+ ]
+ 
+ 
+@@ -55,19 +66,19 @@ def run(cmd, cwd, timeout=900):
+     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+ 
+ 
+-def build_and_run(code, gen, work):
++def build_and_run(code, gen, work, test="112_shim_test.cc"):
+     exe = Path(work) / "shim_test"
+-    c = run(["g++", "-std=c++17", "-O1", "-pthread", "-I" + str(code), "-I" + str(gen), str(code / "112_shim_test.cc"), "-o", str(exe)], work)
++    c = run(["g++", "-std=c++17", "-O1", "-pthread", "-I" + str(code), "-I" + str(gen), str(code / test), "-o", str(exe)], work)
+     if c.returncode:
+         return None, "compile error: " + c.stderr[-400:]
+     try:
+         r = run([str(exe)], work, timeout=300)
+     except subprocess.TimeoutExpired:
+         return (0, 1, ["HUNG@timeout"]), ""   # a mutation that deadlocks a barrier or loops forever is caught by the time limit
+-    m = re.search(r"(\d+) plan runs, (\d+) failed", r.stdout)
++    m = re.search(r"(\d+) (?:plan )?runs, (\d+) failed", r.stdout)
+     if not m:
+         return None, "no summary line: " + r.stdout[-200:]
+-    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if ln.rstrip().endswith("FAIL")]
++    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if "FAIL" in ln.split("worst-rel-error")[-1][-60:] or ln.rstrip().endswith("FAIL")]
+     return (int(m.group(1)), int(m.group(2)), failed), ""
+ 
+ 
+@@ -83,7 +94,7 @@ def one(args, name, fname, pat, rep):
+         if n == 0:
+             return name, False, "the mutation did not apply (pattern not found): the suite is out of date"
+         target.write_text(new)
+-        res, err = build_and_run(code, gen, td)
++        res, err = build_and_run(code, gen, td, "115_gemm_shim_test.cc" if fname == "hammer_gemm_generated.cuh" else "112_shim_test.cc")
+         if res is None:
+             return name, False, err
+         runs, failed, which = res
+diff --git a/docs/part8/code/cuda_shim.hpp b/docs/part8/code/cuda_shim.hpp
+index b76ad21..dca68e4 100644
+--- a/docs/part8/code/cuda_shim.hpp
++++ b/docs/part8/code/cuda_shim.hpp
+@@ -29,6 +29,7 @@
+ #define __forceinline__ inline
+ #define __launch_bounds__(...)
+ #define __shared__ static
++#define __align__(n) __attribute__((aligned(n)))   // CUDA spells alignment __align__; the host compiler spells it this way
+ #define __restrict__ __restrict
+ #define __ldg(p) (*(p))
+ 
+diff --git a/docs/validation-status.md b/docs/validation-status.md
+index 5a4a808..deab915 100644
+--- a/docs/validation-status.md
++++ b/docs/validation-status.md
+@@ -47,6 +47,10 @@ Actual commands, device metadata, numerical output, sanitizer summaries and sour
+ 
+ Recorded under `validation/part8/`: generator output and interpreter fusion checks, CPU execution of every generated and hand-written kernel (118/118 plan runs at four sizes including two small probe sizes; GEMM 9/9), a 26-mutation suite (the new rerun is under `validation/part8/review-2026-11-28/`) (`118_mutation_suite.py`) in which every deliberately broken kernel is caught, `nvcc` builds for `sm_80` and `sm_90` (compile-only here), Triton 3.9.0 compilation of the Python-side kernels to `sm_90`, and a collector self-test. `tools/verify_part8.py` enforces provenance and that no chapter quotes a GPU rate without a committed results file. These authoring-time compile-only captures are supplemented by the three full H100 executions below, including the library and Python paths.
+ 
++## Part 8, Chapter 41 (post-hoc changes) — CPU and compiler checks only
++
++Recorded under `validation/part8/posthoc-2026-11-29/`: the generator's held-out rematerialization checks and no-op proof, CPU execution of every generated plan including the rematerialized `diamond` plan (bitwise identical to `fused_v2` on the shim), the GEMM shim run with NaN canaries around every operand (including shapes that select the 128-bit kernel), an extended mutation suite (the new rematerialization and GEMM mutations are caught), `nvcc` builds for sm_80 and sm_90 with `ptxas` resource and SASS counts for the new GEMM kernel, and the collector's synthetic self-test. **None of this is a GPU measurement.** The new plans and kernels have not been timed; claim C8 and the post-hoc GEMM rows are RESULTS-PENDING until a GPU run is committed.
++
+ ## What passing checks do not establish
+ 
+ This is a small compiler built for instruction. Passing examples does not establish a hardened parser, a complete IR verifier, full IEEE-preserving optimization, arbitrary dependence-safe loop fusion, production tuning-cache identity, framework-wide compatibility or a measured GPU performance advantage.
+diff --git a/mkdocs.yml b/mkdocs.yml
+index 61d755a..e2c0e7a 100644
+--- a/mkdocs.yml
++++ b/mkdocs.yml
+@@ -116,6 +116,7 @@ nav:
+       - "38. Against Triton, torch.compile and cuTile": part8/38-against-triton-torch-compile-and-cutile.md
+       - "39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS": part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md
+       - "40. Reading the Results, and the Limits of the Claim": part8/40-reading-the-results-and-the-limits-of-the-claim.md
++      - "41. Closing the Gaps: Rematerialization and a Faster SGEMM": part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md
+   - "Appendices":
+       - "A. Installation and Setup -- Building CUDA Hammer's Toolchain": appendix/a-installation-and-setup-building-cuda-hammers-toolchain.md
+       - "B. Practice Quiz": appendix/b-practice-quiz.md
+diff --git a/tests/validation_coverage.py b/tests/validation_coverage.py
+index a4ea0b1..e963bc1 100644
+--- a/tests/validation_coverage.py
++++ b/tests/validation_coverage.py
+@@ -8,7 +8,7 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+ manifest=module.load_manifest(ROOT)
+ assert len(module.require_inputs(ROOT,'host'))==78
+ assert len(module.require_inputs(ROOT,'gpu'))==3
+-assert len(module.require_inputs(ROOT,'pages'))==49
++assert len(module.require_inputs(ROOT,'pages'))==50
+ assert len(module.require_inputs(ROOT,'sources'))==124
+ checks=0
+ with tempfile.TemporaryDirectory(prefix='hammer-coverage-regression-') as tmp:
+@@ -40,4 +40,4 @@ with tempfile.TemporaryDirectory(prefix='hammer-coverage-regression-') as tmp:
+  rejected('verify_book.py','missing required diagram manifest')
+  (root/'tools/diagram-manifest.json').write_text('[]')
+  rejected('verify_book.py','empty diagram manifest')
+-print(f'{checks} negative coverage cases passed; real manifest counts are 78 host / 3 CUDA / 49 pages / 124 sources.')
++print(f'{checks} negative coverage cases passed; real manifest counts are 78 host / 3 CUDA / 50 pages / 124 sources.')
+diff --git a/tools/book-manifest.json b/tools/book-manifest.json
+index 7403d56..197a3ce 100644
+--- a/tools/book-manifest.json
++++ b/tools/book-manifest.json
+@@ -49,6 +49,7 @@
+     "docs/part8/38-against-triton-torch-compile-and-cutile.md",
+     "docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md",
+     "docs/part8/40-reading-the-results-and-the-limits-of-the-claim.md",
++    "docs/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md",
+     "docs/validation-status.md"
+   ],
+   "sources": [
+diff --git a/tools/verify_part8.py b/tools/verify_part8.py
+index 473b40b..144f9c2 100644
+--- a/tools/verify_part8.py
++++ b/tools/verify_part8.py
+@@ -100,7 +100,7 @@ for page in sorted((ROOT / "docs/part8").glob("*.md")):
+     prose = re.sub(r"\b300 microseconds?\b", "SPIN-SETTING", prose)
+     for m in re.finditer(r"\b\d+(\.\d+)?\s*(GB/s|TB/s|GiB/s|MB/s|GFLOP/s|TFLOP/s|GFLOPS|TFLOPS|ns|us|µs|μs|ms|milliseconds?|microseconds?|nanoseconds?)(?![\w/])", prose):
+         errors.append("%s quotes an unbacked rate/time outside a verified results block: %r" % (page.name, m.group(0)))
+-    if not blocks and "RESULTS-PENDING" not in t and page.name[:2] in ("37", "38", "39", "40"):
++    if not blocks and "RESULTS-PENDING" not in t and page.name[:2] in ("37", "38", "39", "40", "41"):
+         errors.append(page.name + ": no verified results block or RESULTS-PENDING marker")
+ 
+ if errors:
+diff --git a/validation/part8/posthoc-2026-11-29/codegen.txt b/validation/part8/posthoc-2026-11-29/codegen.txt
+new file mode 100644
+index 0000000..8f87369
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/codegen.txt
+@@ -0,0 +1,52 @@
++=== Chapter 36: generating Part 8 benchmark plans ===
++
++rematerialization held-out checks: all passed
++  ok   k=2, F=2: t=a*c+a feeds sum and y: cones=1 (expected 1), worst difference 0.000000
++  ok   k=3, F=2: three uses of a two-input cone must be refused: cones=0 (expected 0), worst difference 0.000000
++  ok   self-use: y = t*t: cones=1 (expected 1), worst difference 0.000000
++  ok   the cone IS the output: nothing to clone: cones=0 (expected 0), worst difference 0.000000
++  ok   cone feeding two Sums: cones=1 (expected 1), worst difference 0.000000
++  ok   nested: a shared cone inside a second reduction: cones=1 (expected 1), worst difference 0.000000
++
++[diamond] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=10 fused nodes=5 worst relative difference=0.000000)
++[diamond] rematerialization: 1 cone(s), 5 clone(s)
++  candidate t5: uses=2 cone ops=5 full-size inputs F=1 remat traffic 2 vs materialize 4 -> REMAT
++[chain8] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=11 fused nodes=4 worst relative difference=0.000000)
++[chain8] rematerialization: 0 cone(s), 0 clone(s)
++[chain8] rematerialization is a no-op here; plan identical to fused_v2: yes
++[sumchain] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=3 worst relative difference=0.000000)
++[sumchain] rematerialization: 0 cone(s), 0 clone(s)
++[sumchain] rematerialization is a no-op here; plan identical to fused_v2: yes
++[meancenter] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=5 worst relative difference=0.000000)
++[meancenter] rematerialization: 0 cone(s), 0 clone(s)
++[meancenter] rematerialization is a no-op here; plan identical to fused_v2: yes
++
++plan                                kernels  N-fixed floats/elem
++diamond_unfused_v2                        8        0       15.0
++diamond_fused_v2                          3        0        5.0
++diamond_fused_v2_remat                    2        0        3.0
++diamond_fused_v1_n256                     3      256        5.0
++diamond_fused_v1_n259                     3      259        5.0
++diamond_fused_v1_n4096                    3     4096        5.0
++diamond_fused_v1_n4099                    3     4099        5.0
++chain8_unfused_v2                         8        0       19.0
++chain8_fused_v2                           1        0        3.0
++chain8_fused_v1_n256                      1      256        3.0
++chain8_fused_v1_n259                      1      259        3.0
++chain8_fused_v1_n4096                     1     4096        3.0
++chain8_fused_v1_n4099                     1     4099        3.0
++sumchain_unfused_v2                       5        0       12.0
++sumchain_fused_v2                         1        0        2.0
++sumchain_fused_v1_n256                    1      256        2.0
++sumchain_fused_v1_n259                    1      259        2.0
++sumchain_fused_v1_n4096                   1     4096        2.0
++sumchain_fused_v1_n4099                   1     4099        2.0
++meancenter_unfused_v2                     4        0        3.0
++meancenter_fused_v2                       2        0        3.0
++meancenter_fused_v1_n256                  2      256        3.0
++meancenter_fused_v1_n259                  2      259        3.0
++meancenter_fused_v1_n4096                 2     4096        3.0
++meancenter_fused_v1_n4099                 2     4099        3.0
++
++wrote 25 plans to /tmp/hammer/wgen3/
++generation complete
+diff --git a/validation/part8/posthoc-2026-11-29/collector-selftest.txt b/validation/part8/posthoc-2026-11-29/collector-selftest.txt
+new file mode 100644
+index 0000000..6d5d65a
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/collector-selftest.txt
+@@ -0,0 +1,95 @@
++**SELF-TEST OUTPUT: SYNTHETIC ROWS, NOT BENCHMARK RESULTS**
++
++### Device
++
++- CUDA harness: SYNTHETIC, compute capability 0.0, 1 SMs; settings {"reps": 1}
++- Python harness: SYNTHETIC, compute capability 0.0, 1 SMs; settings {}
++- versions: {}
++
++Achievable bandwidth (best of three float4 copy variants in the same run; a read-only kernel can exceed it): n=67108864: 110 GB/s
++
++### chain8 -- 8 elementwise ops (3 floats/elem is the minimum traffic)
++
++**n = 67108864**
++
++| system | kernels | median ms | p10-p90 ms | useful GB/s | % of copy roof | time vs fastest |
++|---|---:|---:|---:|---:|---:|---:|
++| hand CUDA, best fused | 1 | 1.0000 | 0.9500-1.0500 | 50.0 | 45.5 | 1.00x |
++| CUDA Hammer, fusion + v2 backend | 1 | 2.0000 | 1.9000-2.1000 | 50.0 | 45.5 | 2.00x |
++| torch.compile | - | 2.1000 | 1.9500-2.2000 | 40.0 | 36.4 | 2.10x |
++| CUDA Hammer, no fusion, v2 backend | 1 | 6.0000 | 5.7000-6.3000 | 50.0 | 45.5 | 6.00x |
++
++Verdict (mechanical): CUDA Hammer fused ranks 2 of 3 among correct external systems plus itself; its time is 2.00x the fastest external system (hand CUDA, best fused).
++
++### sumchain -- sum(relu(a*c+a)*c) (2 floats/elem)
++
++**n = 67108864**
++
++| system | kernels | median ms | p10-p90 ms | useful GB/s | % of copy roof | time vs fastest |
++|---|---:|---:|---:|---:|---:|---:|
++| CUDA Hammer, fusion + v2 backend | 1 | 0.9900 | 0.9000-1.1000 | 50.0 | 45.5 | 1.00x |
++| CUDA Hammer, no fusion, v2 backend | 1 | 1.0000 | 0.9500-1.0500 | 50.0 | 45.5 | 1.01x |
++
++Verdict: no correct CUDA Hammer fused row for this size.
++
++### meancenter -- y = x - mean(x) (3 floats/elem)
++
++### diamond -- Chapter 16's graph, t5 feeds both the sum and the output (3 floats/elem if t5 is recomputed, 5 if it is stored)
++
++### Claims C1-C6 (mechanical)
++
++Decisive size: n >= 67108864. Smaller sizes (n >= 2^24) are shown for information and never decide a claim. Parity means at most 1.10x the comparison system's median; an overlapping p10-p90 range makes a strict faster-than claim UNDECIDED; parity uses the stated median threshold.
++
++| claim | workload | n | decisive | Hammer ms | comparison | comparison ms | ratio | verdict |
++|---|---|---:|:-:|---:|---|---:|---:|---|
++| C1 | chain8 | 67108864 | yes | 2.0000 | hand CUDA, best fused | 1.0000 | 2.00x | FAIL |
++| C2 | chain8 | 67108864 | yes | 2.0000 | CUDA Hammer, no fusion, v2 backend | 6.0000 | 0.33x | PASS |
++| C3 | chain8 | 67108864 | yes | 2.0000 | CUDA Hammer, fusion + Chapter 18 backend | - | - | V1-FAILED (Chapter 18's plan did not produce a correct result: synthetic v1 failure) |
++| C4 | chain8 | 67108864 | yes | 2.0000 | Triton (best of its configs) | - | - | UNDECIDED (no correct Triton (best of its configs) row: probe: synthetic probe failure) |
++| C5 | chain8 | 67108864 | yes | 2.0000 | torch.compile | 2.1000 | 0.95x | PASS |
++| C6 | chain8 | 67108864 | yes | 2.0000 | cuTile | - | - | UNDECIDED (no correct cuTile row: not run) |
++| C1 | sumchain | 67108864 | yes | 0.9900 | hand CUDA, best fused | - | - | UNDECIDED (no correct hand CUDA, best fused row: not run) |
++| C2 | sumchain | 67108864 | yes | 0.9900 | CUDA Hammer, no fusion, v2 backend | 1.0000 | 0.99x | UNDECIDED (faster, but the p10-p90 ranges overlap: within noise) |
++| C3 | sumchain | 67108864 | yes | 0.9900 | CUDA Hammer, fusion + Chapter 18 backend | - | - | UNDECIDED (no correct CUDA Hammer, fusion + Chapter 18 backend row: not run) |
++| C4 | sumchain | 67108864 | yes | 0.9900 | Triton (best of its configs) | - | - | UNDECIDED (no correct Triton (best of its configs) row: not run) |
++| C5 | sumchain | 67108864 | yes | 0.9900 | torch.compile | - | - | UNDECIDED (no correct torch.compile row: not run) |
++| C6 | sumchain | 67108864 | yes | 0.9900 | cuTile | - | - | UNDECIDED (no correct cuTile row: not run) |
++| C1 | meancenter | 67108864 | yes | - | hand CUDA, best fused | - | - | UNDECIDED (no correct Hammer row) |
++| C2 | meancenter | 67108864 | yes | - | CUDA Hammer, no fusion, v2 backend | - | - | UNDECIDED (no correct Hammer row) |
++| C3 | meancenter | 67108864 | yes | - | CUDA Hammer, fusion + Chapter 18 backend | - | - | UNDECIDED (no correct Hammer row) |
++| C4 | meancenter | 67108864 | yes | - | Triton (best of its configs) | - | - | UNDECIDED (no correct Hammer row) |
++| C5 | meancenter | 67108864 | yes | - | torch.compile | - | - | UNDECIDED (no correct Hammer row) |
++| C6 | meancenter | 67108864 | yes | - | cuTile | - | - | UNDECIDED (no correct Hammer row) |
++| C1 | diamond | 67108864 | yes | - | hand CUDA, best fused | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
++| C2 | diamond | 67108864 | yes | - | CUDA Hammer, no fusion, v2 backend | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
++| C3 | diamond | 67108864 | yes | - | CUDA Hammer, fusion + Chapter 18 backend | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
++| C4 | diamond | 67108864 | yes | - | Triton (best of its configs) | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
++| C5 | diamond | 67108864 | yes | - | torch.compile | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
++| C6 | diamond | 67108864 | yes | - | cuTile | - | - | FAIL (Hammer output incorrect: synthetic hammer wrong) |
++
++| claim | statement | overall (decisive rows only) |
++|---|---|---|
++| C1 | parity with hand-written fused CUDA | FAIL (2 of 4 required rows failed) |
++| C2 | fusion pays (fused faster than unfused, same backend) | FAIL (1 of 3 required rows failed) |
++| C3 | the new backend pays (v2 faster than Chapter 18's, both fused) | FAIL (1 of 4 required rows failed) |
++| C4 | parity with Triton (best of its configurations) | FAIL (1 of 4 required rows failed) |
++| C5 | parity with torch.compile | FAIL (1 of 4 required rows failed) |
++| C6 | parity with cuTile | FAIL (1 of 4 required rows failed) |
++
++### torch.compile first-call (compile) time, excluded from the timings above
++
++| workload | n | compile s |
++|---|---:|---:|
++| chain8 | 67108864 | 12.5 |
++
++### Systems that failed correctness or did not run
++
++| workload | n | system | note |
++|---|---:|---|---|
++| chain8 | 67108864 | chain8_hand_unfused | synthetic failure |
++| chain8 | 67108864 | chain8_fused_v1_n67108864 | synthetic v1 failure |
++| diamond | 67108864 | diamond_fused_v2 | synthetic hammer wrong |
++| chain8 | 67108864 | triton[BLOCK=1024,warps=4] | probe: synthetic probe failure |
++
++
++self-test passed
+diff --git a/validation/part8/posthoc-2026-11-29/gemm-codegen.txt b/validation/part8/posthoc-2026-11-29/gemm-codegen.txt
+new file mode 100644
+index 0000000..61c2591
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/gemm-codegen.txt
+@@ -0,0 +1,7 @@
++=== Chapter 39: GEMM + fused epilogue ===
++epilogue fusion: graph nodes 4 -> 3; fused node 'y' has 2 steps
++  const float ep0 = accv + bias[gc];
++  const float ep1 = fmaxf(0.0f, ep0);
++  C[...] = ep1
++
++wrote /tmp/hammer/wgen3/hammer_gemm_generated.cuh (4 configurations)
+diff --git a/validation/part8/posthoc-2026-11-29/gemm-shim-test.txt b/validation/part8/posthoc-2026-11-29/gemm-shim-test.txt
+new file mode 100644
+index 0000000..f95c504
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/gemm-shim-test.txt
+@@ -0,0 +1,48 @@
++=== Chapter 39 and 41: GEMM CPU-shim correctness run ===
++
++M=100  N=70   K=50    t128x128     worst-rel-error 7.426e-07  PASS
++M=100  N=70   K=50    t64x64       worst-rel-error 7.426e-07  PASS
++M=100  N=70   K=50    t128x64      worst-rel-error 7.426e-07  PASS
++M=100  N=70   K=50    v2_t128x128  worst-rel-error 7.426e-07  PASS [scalar fallback]
++M=129  N=65   K=33    t128x128     worst-rel-error 6.097e-07  PASS
++M=129  N=65   K=33    t64x64       worst-rel-error 6.097e-07  PASS
++M=129  N=65   K=33    t128x64      worst-rel-error 6.097e-07  PASS
++M=129  N=65   K=33    v2_t128x128  worst-rel-error 6.097e-07  PASS [scalar fallback]
++M=64   N=64   K=64    t128x128     worst-rel-error 7.802e-07  PASS
++M=64   N=64   K=64    t64x64       worst-rel-error 7.802e-07  PASS
++M=64   N=64   K=64    t128x64      worst-rel-error 7.802e-07  PASS
++M=64   N=64   K=64    v2_t128x128  worst-rel-error 7.802e-07  PASS [128-bit kernel]
++M=128  N=128  K=8     t128x128     worst-rel-error 2.064e-07  PASS
++M=128  N=128  K=8     t64x64       worst-rel-error 2.064e-07  PASS
++M=128  N=128  K=8     t128x64      worst-rel-error 2.064e-07  PASS
++M=128  N=128  K=8     v2_t128x128  worst-rel-error 2.064e-07  PASS [128-bit kernel]
++M=256  N=384  K=64    t128x128     worst-rel-error 1.181e-06  PASS
++M=256  N=384  K=64    t64x64       worst-rel-error 1.181e-06  PASS
++M=256  N=384  K=64    t128x64      worst-rel-error 1.181e-06  PASS
++M=256  N=384  K=64    v2_t128x128  worst-rel-error 1.181e-06  PASS [128-bit kernel]
++M=132  N=260  K=36    t128x128     worst-rel-error 6.647e-07  PASS
++M=132  N=260  K=36    t64x64       worst-rel-error 6.647e-07  PASS
++M=132  N=260  K=36    t128x64      worst-rel-error 6.647e-07  PASS
++M=132  N=260  K=36    v2_t128x128  worst-rel-error 6.647e-07  PASS [128-bit kernel]
++M=100  N=72   K=52    t128x128     worst-rel-error 9.207e-07  PASS
++M=100  N=72   K=52    t64x64       worst-rel-error 9.207e-07  PASS
++M=100  N=72   K=52    t128x64      worst-rel-error 9.207e-07  PASS
++M=100  N=72   K=52    v2_t128x128  worst-rel-error 9.207e-07  PASS [128-bit kernel]
++M=4    N=4    K=4     t128x128     worst-rel-error 3.800e-08  PASS
++M=4    N=4    K=4     t64x64       worst-rel-error 3.800e-08  PASS
++M=4    N=4    K=4     t128x64      worst-rel-error 3.800e-08  PASS
++M=4    N=4    K=4     v2_t128x128  worst-rel-error 3.800e-08  PASS [128-bit kernel]
++M=129  N=132  K=12    t128x128     worst-rel-error 2.714e-07  PASS
++M=129  N=132  K=12    t64x64       worst-rel-error 2.714e-07  PASS
++M=129  N=132  K=12    t128x64      worst-rel-error 2.714e-07  PASS
++M=129  N=132  K=12    v2_t128x128  worst-rel-error 2.714e-07  PASS [128-bit kernel]
++M=1    N=4    K=4     t128x128     worst-rel-error 1.092e-08  PASS
++M=1    N=4    K=4     t64x64       worst-rel-error 1.092e-08  PASS
++M=1    N=4    K=4     t128x64      worst-rel-error 1.092e-08  PASS
++M=1    N=4    K=4     v2_t128x128  worst-rel-error 1.092e-08  PASS [128-bit kernel]
++M=300  N=132  K=100   t128x128     worst-rel-error 2.756e-06  PASS
++M=300  N=132  K=100   t64x64       worst-rel-error 2.756e-06  PASS
++M=300  N=132  K=100   t128x64      worst-rel-error 2.756e-06  PASS
++M=300  N=132  K=100   v2_t128x128  worst-rel-error 2.756e-06  PASS [128-bit kernel]
++
++44 runs, 0 failed
+diff --git a/validation/part8/posthoc-2026-11-29/gemm-v2-sass.txt b/validation/part8/posthoc-2026-11-29/gemm-v2-sass.txt
+new file mode 100644
+index 0000000..c6f5c01
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/gemm-v2-sass.txt
+@@ -0,0 +1,8 @@
++# ptxas and cuobjdump facts for hammer_gemm_v2_t128x128_vec, sm_90 (compile-time facts, not performance)
++    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
++ptxas info    : Used 128 registers, 16640 bytes smem
++FFMA instructions (K-loop body, K tile = 8): 512
++LDS.128 instructions: 32
++BAR.SYNC instructions (prologue + loop): 2
++local-memory loads/stores (LDL/STL): 0
++FMNMX (the ReLU, epilogue): 64
+diff --git a/validation/part8/posthoc-2026-11-29/mutation-test.txt b/validation/part8/posthoc-2026-11-29/mutation-test.txt
+new file mode 100644
+index 0000000..c45fdca
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/mutation-test.txt
+@@ -0,0 +1,78 @@
++baseline: 122 plan runs, 0 failed
++
++CAUGHT    v1: final chain8 term is dropped
++          1 substitution(s); 1 of 122 plan runs failed: chain8_fused_v1_n4096@4096
++CAUGHT    unfused_v2: elementwise multiplication is dropped
++          3 substitution(s); 2 of 122 plan runs failed: chain8_unfused_v2@259, chain8_unfused_v2@4099
++CAUGHT    stream: final vector is not written
++          1 substitution(s); 6 of 122 plan runs failed: stream_hand_fused_w1@256, stream_hand_fused_w2@256, stream_hand_fused_w4@256, stream_hand_fused_w1@4096, stream_hand_fused_w2@4096, stream_hand_fused_w4@4096
++CAUGHT    sumchain: every block overwrites the sum instead of atomicAdd
++          2 substitution(s); 3 of 122 plan runs failed: sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
++CAUGHT    sumchain: the reduction contributes nothing
++          2 substitution(s); 4 of 122 plan runs failed: sumchain_fused_v2@256, sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
++CAUGHT    sumchain: every block is counted twice
++          2 substitution(s); 4 of 122 plan runs failed: sumchain_fused_v2@256, sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
++CAUGHT    sumchain: the last grid-stride iteration is skipped (vector path)
++          1 substitution(s); 1 of 122 plan runs failed: sumchain_fused_v2@4096
++CAUGHT    sumchain: the ragged tail is skipped (scalar path)
++          1 substitution(s); 1 of 122 plan runs failed: sumchain_fused_v2@4099
++CAUGHT    chain8: the last elementwise term is dropped (vector path)
++          4 substitution(s); 2 of 122 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
++CAUGHT    chain8: the last elementwise term is dropped (scalar path)
++          1 substitution(s); 2 of 122 plan runs failed: chain8_fused_v2@259, chain8_fused_v2@4099
++CAUGHT    chain8: the last vector is skipped
++          1 substitution(s); 2 of 122 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
++CAUGHT    diamond: y = s (the elementwise term t5*b is dropped)
++          1 substitution(s); 4 of 122 plan runs failed: diamond_fused_v2@259, diamond_fused_v2@4099
++CAUGHT    diamond: y = s (the elementwise term is dropped, vector path)
++          4 substitution(s); 4 of 122 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@4096
++CAUGHT    diamond: the sum is dropped
++          2 substitution(s); 8 of 122 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@259, diamond_fused_v2@4096, diamond_fused_v2@4099
++CAUGHT    meancenter: the mean is dropped
++          2 substitution(s); 4 of 122 plan runs failed: meancenter_fused_v2@256, meancenter_fused_v2@259, meancenter_fused_v2@4096, meancenter_fused_v2@4099
++CAUGHT    hand: only lane 1 of the final warp-shuffle reduction writes (wrong lane)
++          1 substitution(s); 48 of 122 plan runs failed: diamond_hand_unfused@256, diamond_hand_fused_w1@256, diamond_hand_fused_w2@256, diamond_hand_fused_w4@256, sumchain_hand_unfused@256, sumchain_hand_fused_w1@256 ...
++CAUGHT    hand: meancenter forgets to subtract the mean (vector path)
++          1 substitution(s); 6 of 122 plan runs failed: meancenter_hand_fused_w1@256, meancenter_hand_fused_w2@256, meancenter_hand_fused_w4@256, meancenter_hand_fused_w1@4096, meancenter_hand_fused_w2@4096, meancenter_hand_fused_w4@4096
++CAUGHT    hand: diamond output drops t5*b
++          1 substitution(s); 6 of 122 plan runs failed: diamond_hand_fused_w1@256, diamond_hand_fused_w2@256, diamond_hand_fused_w4@256, diamond_hand_fused_w1@4096, diamond_hand_fused_w2@4096, diamond_hand_fused_w4@4096
++CAUGHT    hand: diamond output re-reads the first wave on later grid-stride iterations
++          1 substitution(s); 1 of 122 plan runs failed: diamond_hand_fused_w1@4096
++CAUGHT    diamond: output re-reads the first wave on later grid-stride iterations (vector path)
++          1 substitution(s); 2 of 122 plan runs failed: diamond_fused_v2@4096
++CAUGHT    sumchain: the grid-stride step is doubled (vector path skips every other wave)
++          1 substitution(s); 1 of 122 plan runs failed: sumchain_fused_v2@4096
++CAUGHT    meancenter: the grid-stride step is doubled (vector path skips every other wave)
++          2 substitution(s); 1 of 122 plan runs failed: meancenter_fused_v2@4096
++CAUGHT    diamond: the accumulator is never zeroed before the reduction
++          1 substitution(s); 8 of 122 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@259, diamond_fused_v2@4096, diamond_fused_v2@4099
++CAUGHT    hand: sumchain fused forgets to zero its accumulator
++          1 substitution(s); 12 of 122 plan runs failed: sumchain_hand_fused_w1@256, sumchain_hand_fused_w2@256, sumchain_hand_fused_w4@256, sumchain_hand_fused_w1@259, sumchain_hand_fused_w2@259, sumchain_hand_fused_w4@259 ...
++CAUGHT    chain8: one output element is NaN (scalar path)
++          1 substitution(s); 2 of 122 plan runs failed: chain8_fused_v2@259, chain8_fused_v2@4099
++CAUGHT    chain8: one output element is NaN (vector path)
++          1 substitution(s); 2 of 122 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
++CAUGHT    remat diamond: the recomputed chain in the output kernel loses an add (vector path)
++          1 substitution(s); 4 of 122 plan runs failed: diamond_fused_v2_remat@256, diamond_fused_v2_remat@4096
++CAUGHT    remat diamond: the output kernel re-reads the first wave on later iterations (vector path)
++          1 substitution(s); 2 of 122 plan runs failed: diamond_fused_v2_remat@4096
++CAUGHT    remat diamond: the sum accumulator is never zeroed
++          1 substitution(s); 8 of 122 plan runs failed: diamond_fused_v2_remat@256, diamond_fused_v2_remat@259, diamond_fused_v2_remat@4096, diamond_fused_v2_remat@4099
++CAUGHT    remat diamond: the output drops the reduction result s (vector path)
++          1 substitution(s); 4 of 122 plan runs failed: diamond_fused_v2_remat@256, diamond_fused_v2_remat@4096
++CAUGHT    remat diamond: the recomputed chain in the SUM kernel loses a multiply (scalar path)
++          1 substitution(s); 4 of 122 plan runs failed: diamond_fused_v2_remat@259, diamond_fused_v2_remat@4099
++CAUGHT    gemm v2: the A K-tail guard is dropped on the prefetch
++          1 substitution(s); 4 of 44 plan runs failed: M=132@N=260, M=100@N=72, M=129@N=132, M=300@N=132
++CAUGHT    gemm v2: the prefetch is stored into the buffer being read
++          1 substitution(s); 6 of 44 plan runs failed: M=64@N=64, M=256@N=384, M=132@N=260, M=100@N=72, M=129@N=132, M=300@N=132
++CAUGHT    gemm v2: the last K tile is skipped
++          1 substitution(s); 6 of 44 plan runs failed: M=64@N=64, M=256@N=384, M=132@N=260, M=100@N=72, M=129@N=132, M=300@N=132
++CAUGHT    gemm v2: the second B sub-tile reads the first
++          1 substitution(s); 6 of 44 plan runs failed: M=128@N=128, M=256@N=384, M=132@N=260, M=100@N=72, M=129@N=132, M=300@N=132
++CAUGHT    gemm v2: the column guard of the epilogue is off by one (writes past C)
++          1 substitution(s); 7 of 44 plan runs failed: M=64@N=64, M=132@N=260, M=100@N=72, M=4@N=4, M=129@N=132, M=1@N=4 ...
++CAUGHT    gemm v2: the epilogue loses its ReLU on lane x
++          1 substitution(s); 8 of 44 plan runs failed: M=64@N=64, M=128@N=128, M=256@N=384, M=132@N=260, M=100@N=72, M=4@N=4 ...
++
++37 mutations, 37 caught, 0 missed
+diff --git a/validation/part8/posthoc-2026-11-29/nvcc-compile.txt b/validation/part8/posthoc-2026-11-29/nvcc-compile.txt
+new file mode 100644
+index 0000000..8e03435
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/nvcc-compile.txt
+@@ -0,0 +1,11 @@
++# 2026-11-29T02:50:53Z  Build cuda_12.0.r12.0/compiler.32267302_0  (compile only: no GPU, no cuBLAS libraries on this machine)
++$ nvcc -std=c++17 -O3 -arch=sm_80 -I. -Igenerated 111_bench_cuda.cu -o bench_cuda
++exit: 0
++$ nvcc -std=c++17 -O3 -arch=sm_80 -I. -Igenerated -c 113_bench_gemm.cu
++exit: 0
++$ nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated 111_bench_cuda.cu -o bench_cuda
++exit: 0
++$ nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated -c 113_bench_gemm.cu
++exit: 0
++$ nvcc ... -arch=sm_80 -DHAMMER_WITH_CUTLASS -I<cutlass v4.3.6>/include -c 113_bench_gemm.cu
++exit: 0 (warnings inside CUTLASS headers: 13)
+diff --git a/validation/part8/posthoc-2026-11-29/shim-test.txt b/validation/part8/posthoc-2026-11-29/shim-test.txt
+new file mode 100644
+index 0000000..657c08d
+--- /dev/null
++++ b/validation/part8/posthoc-2026-11-29/shim-test.txt
+@@ -0,0 +1,131 @@
++=== Chapter 36: CPU-shim correctness run ===
++
++plan                                 n mode           kernels   worst-rel-error  result
++diamond_unfused_v2                 256 unfused_v2     8         6.408e-08        PASS
++diamond_fused_v2                   256 fused_v2       3         6.408e-08        PASS
++diamond_fused_v2_remat             256 fused_v2_remat 2         6.408e-08        PASS
++diamond_fused_v1_n256              256 fused_v1       3         8.087e-08        PASS
++chain8_unfused_v2                  256 unfused_v2     8         4.001e-08        PASS
++chain8_fused_v2                    256 fused_v2       1         4.001e-08        PASS
++chain8_fused_v1_n256               256 fused_v1       1         4.001e-08        PASS
++sumchain_unfused_v2                256 unfused_v2     5         2.045e-08        PASS
++sumchain_fused_v2                  256 fused_v2       1         2.045e-08        PASS
++sumchain_fused_v1_n256             256 fused_v1       1         1.355e-07        PASS
++meancenter_unfused_v2              256 unfused_v2     4         4.115e-08        PASS
++meancenter_fused_v2                256 fused_v2       2         4.115e-08        PASS
++meancenter_fused_v1_n256           256 fused_v1       2         3.805e-08        PASS
++diamond_hand_unfused               256 hand_unfused   8         6.408e-08        PASS
++diamond_hand_fused_w1              256 hand_fused     2         6.408e-08        PASS
++diamond_hand_fused_w2              256 hand_fused     2         6.408e-08        PASS
++diamond_hand_fused_w4              256 hand_fused     2         6.408e-08        PASS
++chain8_hand_unfused                256 hand_unfused   8         4.001e-08        PASS
++chain8_hand_fused_w1               256 hand_fused     1         4.001e-08        PASS
++chain8_hand_fused_w2               256 hand_fused     1         4.001e-08        PASS
++chain8_hand_fused_w4               256 hand_fused     1         4.001e-08        PASS
++sumchain_hand_unfused              256 hand_unfused   5         2.045e-08        PASS
++sumchain_hand_fused_w1             256 hand_fused     1         2.045e-08        PASS
++sumchain_hand_fused_w2             256 hand_fused     1         2.045e-08        PASS
++sumchain_hand_fused_w4             256 hand_fused     1         2.045e-08        PASS
++meancenter_hand_unfused            256 hand_unfused   4         2.862e-08        PASS
++meancenter_hand_fused_w1           256 hand_fused     2         3.805e-08        PASS
++meancenter_hand_fused_w2           256 hand_fused     2         3.805e-08        PASS
++meancenter_hand_fused_w4           256 hand_fused     2         3.805e-08        PASS
++stream_hand_fused_w1               256 hand_fused     1         0.000e+00        PASS
++stream_hand_fused_w2               256 hand_fused     1         0.000e+00        PASS
++stream_hand_fused_w4               256 hand_fused     1         0.000e+00        PASS
++diamond_unfused_v2                 259 unfused_v2     8         3.854e-08        PASS
++diamond_fused_v2                   259 fused_v2       3         3.854e-08        PASS
++diamond_fused_v2_remat             259 fused_v2_remat 2         3.854e-08        PASS
++diamond_fused_v1_n259              259 fused_v1       3         3.854e-08        PASS
++chain8_unfused_v2                  259 unfused_v2     8         4.001e-08        PASS
++chain8_fused_v2                    259 fused_v2       1         4.001e-08        PASS
++chain8_fused_v1_n259               259 fused_v1       1         4.001e-08        PASS
++sumchain_unfused_v2                259 unfused_v2     5         2.514e-08        PASS
++sumchain_fused_v2                  259 fused_v2       1         2.514e-08        PASS
++sumchain_fused_v1_n259             259 fused_v1       1         1.264e-07        PASS
++meancenter_unfused_v2              259 unfused_v2     4         2.092e-08        PASS
++meancenter_fused_v2                259 fused_v2       2         2.092e-08        PASS
++meancenter_fused_v1_n259           259 fused_v1       2         5.838e-08        PASS
++diamond_hand_unfused               259 hand_unfused   8         3.854e-08        PASS
++diamond_hand_fused_w1              259 hand_fused     2         3.854e-08        PASS
++diamond_hand_fused_w2              259 hand_fused     2         3.854e-08        PASS
++diamond_hand_fused_w4              259 hand_fused     2         3.854e-08        PASS
++chain8_hand_unfused                259 hand_unfused   8         4.001e-08        PASS
++chain8_hand_fused_w1               259 hand_fused     1         4.001e-08        PASS
++chain8_hand_fused_w2               259 hand_fused     1         4.001e-08        PASS
++chain8_hand_fused_w4               259 hand_fused     1         4.001e-08        PASS
++sumchain_hand_unfused              259 hand_unfused   5         2.514e-08        PASS
++sumchain_hand_fused_w1             259 hand_fused     1         2.514e-08        PASS
++sumchain_hand_fused_w2             259 hand_fused     1         2.514e-08        PASS
++sumchain_hand_fused_w4             259 hand_fused     1         2.514e-08        PASS
++meancenter_hand_unfused            259 hand_unfused   4         2.092e-08        PASS
++meancenter_hand_fused_w1           259 hand_fused     2         2.092e-08        PASS
++meancenter_hand_fused_w2           259 hand_fused     2         2.092e-08        PASS
++meancenter_hand_fused_w4           259 hand_fused     2         2.092e-08        PASS
++diamond_unfused_v2                4096 unfused_v2     8         8.281e-08        PASS
++diamond_fused_v2                  4096 fused_v2       3         8.281e-08        PASS
++diamond_fused_v2_remat            4096 fused_v2_remat 2         8.281e-08        PASS
++diamond_fused_v1_n4096            4096 fused_v1       3         3.758e-07        PASS
++chain8_unfused_v2                 4096 unfused_v2     8         4.752e-08        PASS
++chain8_fused_v2                   4096 fused_v2       1         4.752e-08        PASS
++chain8_fused_v1_n4096             4096 fused_v1       1         4.752e-08        PASS
++sumchain_unfused_v2               4096 unfused_v2     5         5.034e-08        PASS
++sumchain_fused_v2                 4096 fused_v2       1         5.034e-08        PASS
++sumchain_fused_v1_n4096           4096 fused_v1       1         2.525e-07        PASS
++meancenter_unfused_v2             4096 unfused_v2     4         4.058e-08        PASS
++meancenter_fused_v2               4096 fused_v2       2         4.058e-08        PASS
++meancenter_fused_v1_n4096         4096 fused_v1       2         5.877e-07        PASS
++diamond_hand_unfused              4096 hand_unfused   8         6.364e-08        PASS
++diamond_hand_fused_w1             4096 hand_fused     2         6.364e-08        PASS
++diamond_hand_fused_w2             4096 hand_fused     2         8.281e-08        PASS
++diamond_hand_fused_w4             4096 hand_fused     2         8.281e-08        PASS
++chain8_hand_unfused               4096 hand_unfused   8         4.752e-08        PASS
++chain8_hand_fused_w1              4096 hand_fused     1         4.752e-08        PASS
++chain8_hand_fused_w2              4096 hand_fused     1         4.752e-08        PASS
++chain8_hand_fused_w4              4096 hand_fused     1         4.752e-08        PASS
++sumchain_hand_unfused             4096 hand_unfused   5         1.024e-08        PASS
++sumchain_hand_fused_w1            4096 hand_fused     1         1.024e-08        PASS
++sumchain_hand_fused_w2            4096 hand_fused     1         1.024e-08        PASS
++sumchain_hand_fused_w4            4096 hand_fused     1         1.024e-08        PASS
++meancenter_hand_unfused           4096 hand_unfused   4         2.534e-08        PASS
++meancenter_hand_fused_w1          4096 hand_fused     2         4.058e-08        PASS
++meancenter_hand_fused_w2          4096 hand_fused     2         4.058e-08        PASS
++meancenter_hand_fused_w4          4096 hand_fused     2         4.058e-08        PASS
++stream_hand_fused_w1              4096 hand_fused     1         0.000e+00        PASS
++stream_hand_fused_w2              4096 hand_fused     1         0.000e+00        PASS
++stream_hand_fused_w4              4096 hand_fused     1         0.000e+00        PASS
++diamond_unfused_v2                4099 unfused_v2     8         6.974e-08        PASS
++diamond_fused_v2                  4099 fused_v2       3         6.974e-08        PASS
++diamond_fused_v2_remat            4099 fused_v2_remat 2         6.974e-08        PASS
++diamond_fused_v1_n4099            4099 fused_v1       3         2.161e-07        PASS
++chain8_unfused_v2                 4099 unfused_v2     8         4.752e-08        PASS
++chain8_fused_v2                   4099 fused_v2       1         4.752e-08        PASS
++chain8_fused_v1_n4099             4099 fused_v1       1         4.752e-08        PASS
++sumchain_unfused_v2               4099 unfused_v2     5         6.277e-09        PASS
++sumchain_fused_v2                 4099 fused_v2       1         6.277e-09        PASS
++sumchain_fused_v1_n4099           4099 fused_v1       1         1.753e-07        PASS
++meancenter_unfused_v2             4099 unfused_v2     4         4.130e-08        PASS
++meancenter_fused_v2               4099 fused_v2       2         4.130e-08        PASS
++meancenter_fused_v1_n4099         4099 fused_v1       2         5.684e-07        PASS
++diamond_hand_unfused              4099 hand_unfused   8         1.429e-07        PASS
++diamond_hand_fused_w1             4099 hand_fused     2         6.974e-08        PASS
++diamond_hand_fused_w2             4099 hand_fused     2         7.661e-08        PASS
++diamond_hand_fused_w4             4099 hand_fused     2         1.429e-07        PASS
++chain8_hand_unfused               4099 hand_unfused   8         4.752e-08        PASS
++chain8_hand_fused_w1              4099 hand_fused     1         4.752e-08        PASS
++chain8_hand_fused_w2              4099 hand_fused     1         4.752e-08        PASS
++chain8_hand_fused_w4              4099 hand_fused     1         4.752e-08        PASS
++sumchain_hand_unfused             4099 hand_unfused   5         6.277e-09        PASS
++sumchain_hand_fused_w1            4099 hand_fused     1         6.277e-09        PASS
++sumchain_hand_fused_w2            4099 hand_fused     1         6.277e-09        PASS
++sumchain_hand_fused_w4            4099 hand_fused     1         6.277e-09        PASS
++meancenter_hand_unfused           4099 hand_unfused   4         2.356e-09        PASS
++meancenter_hand_fused_w1          4099 hand_fused     2         4.130e-08        PASS
++meancenter_hand_fused_w2          4099 hand_fused     2         2.356e-09        PASS
++meancenter_hand_fused_w4          4099 hand_fused     2         2.356e-09        PASS
++diamond_fused_v2_remat             256 bitwise identical to fused_v2: yes
++diamond_fused_v2_remat             259 bitwise identical to fused_v2: yes
++diamond_fused_v2_remat            4096 bitwise identical to fused_v2: yes
++diamond_fused_v2_remat            4099 bitwise identical to fused_v2: yes
++
++122 plan runs, 0 failed

@@ -1,0 +1,15 @@
+{
+  "id": "9gojsmlextbuk9",
+  "status": "EXITED",
+  "gpu": {
+    "count": 1,
+    "id": "NVIDIA H100 80GB HBM3",
+    "memory": 251,
+    "vcpuCount": 28
+  },
+  "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404",
+  "cost": 4.39,
+  "dataCenterId": "AP-IN-2",
+  "createdAt": "2026-11-29T03:59:50.203Z",
+  "startedAt": "2026-11-29T03:59:50.198Z"
+}

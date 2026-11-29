@@ -1,0 +1,669 @@
+== 1/6 generate
+=== Chapter 36: generating Part 8 benchmark plans ===
+
+rematerialization held-out checks: all passed
+  ok   k=2, F=2: t=a*c+a feeds sum and y: cones=1 (expected 1), worst difference 0.000000
+  ok   k=3, F=2: three uses of a two-input cone must be refused: cones=0 (expected 0), worst difference 0.000000
+  ok   self-use: y = t*t: cones=1 (expected 1), worst difference 0.000000
+  ok   clone-name collision: a live original already owns t_r1: cones=1 (expected 1), worst difference 0.000000
+  ok   the cone IS the output: nothing to clone: cones=0 (expected 0), worst difference 0.000000
+  ok   cone feeding two Sums: cones=1 (expected 1), worst difference 0.000000
+  ok   nested: a shared cone inside a second reduction: cones=1 (expected 1), worst difference 0.000000
+
+[diamond] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=10 fused nodes=5 worst relative difference=0.000000)
+[diamond] rematerialization: 1 cone(s), 5 clone(s)
+  candidate t5: uses=2 cone ops=5 full-size inputs F=1 remat traffic 2 vs materialize 4 -> REMAT
+[chain8] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=11 fused nodes=4 worst relative difference=0.000000)
+[chain8] rematerialization: 0 cone(s), 0 clone(s)
+[chain8] rematerialization is a no-op here; plan identical to fused_v2: yes
+[sumchain] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=3 worst relative difference=0.000000)
+[sumchain] rematerialization: 0 cone(s), 0 clone(s)
+[sumchain] rematerialization is a no-op here; plan identical to fused_v2: yes
+[meancenter] fusion preserves semantics (interpreter, N=64): yes  (unfused nodes=7 fused nodes=5 worst relative difference=0.000000)
+[meancenter] rematerialization: 0 cone(s), 0 clone(s)
+[meancenter] rematerialization is a no-op here; plan identical to fused_v2: yes
+
+plan                                kernels  N-fixed floats/elem
+diamond_unfused_v2                        8        0       15.0
+diamond_fused_v2                          3        0        5.0
+diamond_fused_v2_remat                    2        0        3.0
+diamond_fused_v1_n256                     3      256        5.0
+diamond_fused_v1_n259                     3      259        5.0
+diamond_fused_v1_n65536                   3    65536        5.0
+diamond_fused_v1_n1048576                 3  1048576        5.0
+diamond_fused_v1_n16777216                3 16777216        5.0
+diamond_fused_v1_n67108864                3 67108864        5.0
+chain8_unfused_v2                         8        0       19.0
+chain8_fused_v2                           1        0        3.0
+chain8_fused_v1_n256                      1      256        3.0
+chain8_fused_v1_n259                      1      259        3.0
+chain8_fused_v1_n65536                    1    65536        3.0
+chain8_fused_v1_n1048576                  1  1048576        3.0
+chain8_fused_v1_n16777216                 1 16777216        3.0
+chain8_fused_v1_n67108864                 1 67108864        3.0
+sumchain_unfused_v2                       5        0       12.0
+sumchain_fused_v2                         1        0        2.0
+sumchain_fused_v1_n256                    1      256        2.0
+sumchain_fused_v1_n259                    1      259        2.0
+sumchain_fused_v1_n65536                  1    65536        2.0
+sumchain_fused_v1_n1048576                1  1048576        2.0
+sumchain_fused_v1_n16777216               1 16777216        2.0
+sumchain_fused_v1_n67108864               1 67108864        2.0
+meancenter_unfused_v2                     4        0        3.0
+meancenter_fused_v2                       2        0        3.0
+meancenter_fused_v1_n256                  2      256        3.0
+meancenter_fused_v1_n259                  2      259        3.0
+meancenter_fused_v1_n65536                2    65536        3.0
+meancenter_fused_v1_n1048576              2  1048576        3.0
+meancenter_fused_v1_n16777216             2 16777216        3.0
+meancenter_fused_v1_n67108864             2 67108864        3.0
+
+wrote 33 plans to generated/
+generation complete
+=== Chapter 39: GEMM + fused epilogue ===
+epilogue fusion: graph nodes 4 -> 3; fused node 'y' has 2 steps
+  const float ep0 = accv + bias[gc];
+  const float ep1 = fmaxf(0.0f, ep0);
+  C[...] = ep1
+
+wrote generated/hammer_gemm_generated.cuh (4 configurations)
+== 2/6 CPU-shim correctness (must pass before any GPU time is spent)
+=== Chapter 36: CPU-shim correctness run ===
+
+plan                                 n mode           kernels   worst-rel-error  result
+diamond_unfused_v2                 256 unfused_v2     8         6.408e-08        PASS
+diamond_fused_v2                   256 fused_v2       3         6.408e-08        PASS
+diamond_fused_v2_remat             256 fused_v2_remat 2         6.408e-08        PASS
+diamond_fused_v1_n256              256 fused_v1       3         8.087e-08        PASS
+chain8_unfused_v2                  256 unfused_v2     8         4.001e-08        PASS
+chain8_fused_v2                    256 fused_v2       1         4.001e-08        PASS
+chain8_fused_v1_n256               256 fused_v1       1         4.001e-08        PASS
+sumchain_unfused_v2                256 unfused_v2     5         2.045e-08        PASS
+sumchain_fused_v2                  256 fused_v2       1         2.045e-08        PASS
+sumchain_fused_v1_n256             256 fused_v1       1         1.355e-07        PASS
+meancenter_unfused_v2              256 unfused_v2     4         4.115e-08        PASS
+meancenter_fused_v2                256 fused_v2       2         4.115e-08        PASS
+meancenter_fused_v1_n256           256 fused_v1       2         3.805e-08        PASS
+diamond_hand_unfused               256 hand_unfused   8         6.408e-08        PASS
+diamond_hand_fused_w1              256 hand_fused     2         6.408e-08        PASS
+diamond_hand_fused_w2              256 hand_fused     2         6.408e-08        PASS
+diamond_hand_fused_w4              256 hand_fused     2         6.408e-08        PASS
+chain8_hand_unfused                256 hand_unfused   8         4.001e-08        PASS
+chain8_hand_fused_w1               256 hand_fused     1         4.001e-08        PASS
+chain8_hand_fused_w2               256 hand_fused     1         4.001e-08        PASS
+chain8_hand_fused_w4               256 hand_fused     1         4.001e-08        PASS
+sumchain_hand_unfused              256 hand_unfused   5         2.045e-08        PASS
+sumchain_hand_fused_w1             256 hand_fused     1         2.045e-08        PASS
+sumchain_hand_fused_w2             256 hand_fused     1         2.045e-08        PASS
+sumchain_hand_fused_w4             256 hand_fused     1         2.045e-08        PASS
+meancenter_hand_unfused            256 hand_unfused   4         2.862e-08        PASS
+meancenter_hand_fused_w1           256 hand_fused     2         3.805e-08        PASS
+meancenter_hand_fused_w2           256 hand_fused     2         3.805e-08        PASS
+meancenter_hand_fused_w4           256 hand_fused     2         3.805e-08        PASS
+stream_hand_fused_w1               256 hand_fused     1         0.000e+00        PASS
+stream_hand_fused_w2               256 hand_fused     1         0.000e+00        PASS
+stream_hand_fused_w4               256 hand_fused     1         0.000e+00        PASS
+diamond_unfused_v2                 259 unfused_v2     8         3.854e-08        PASS
+diamond_fused_v2                   259 fused_v2       3         3.854e-08        PASS
+diamond_fused_v2_remat             259 fused_v2_remat 2         3.854e-08        PASS
+diamond_fused_v1_n259              259 fused_v1       3         3.854e-08        PASS
+chain8_unfused_v2                  259 unfused_v2     8         4.001e-08        PASS
+chain8_fused_v2                    259 fused_v2       1         4.001e-08        PASS
+chain8_fused_v1_n259               259 fused_v1       1         4.001e-08        PASS
+sumchain_unfused_v2                259 unfused_v2     5         2.514e-08        PASS
+sumchain_fused_v2                  259 fused_v2       1         2.514e-08        PASS
+sumchain_fused_v1_n259             259 fused_v1       1         1.264e-07        PASS
+meancenter_unfused_v2              259 unfused_v2     4         2.092e-08        PASS
+meancenter_fused_v2                259 fused_v2       2         2.092e-08        PASS
+meancenter_fused_v1_n259           259 fused_v1       2         5.838e-08        PASS
+diamond_hand_unfused               259 hand_unfused   8         3.854e-08        PASS
+diamond_hand_fused_w1              259 hand_fused     2         3.854e-08        PASS
+diamond_hand_fused_w2              259 hand_fused     2         3.854e-08        PASS
+diamond_hand_fused_w4              259 hand_fused     2         3.854e-08        PASS
+chain8_hand_unfused                259 hand_unfused   8         4.001e-08        PASS
+chain8_hand_fused_w1               259 hand_fused     1         4.001e-08        PASS
+chain8_hand_fused_w2               259 hand_fused     1         4.001e-08        PASS
+chain8_hand_fused_w4               259 hand_fused     1         4.001e-08        PASS
+sumchain_hand_unfused              259 hand_unfused   5         2.514e-08        PASS
+sumchain_hand_fused_w1             259 hand_fused     1         2.514e-08        PASS
+sumchain_hand_fused_w2             259 hand_fused     1         2.514e-08        PASS
+sumchain_hand_fused_w4             259 hand_fused     1         2.514e-08        PASS
+meancenter_hand_unfused            259 hand_unfused   4         2.092e-08        PASS
+meancenter_hand_fused_w1           259 hand_fused     2         2.092e-08        PASS
+meancenter_hand_fused_w2           259 hand_fused     2         2.092e-08        PASS
+meancenter_hand_fused_w4           259 hand_fused     2         2.092e-08        PASS
+diamond_unfused_v2                4096 unfused_v2     8         8.281e-08        PASS
+diamond_fused_v2                  4096 fused_v2       3         8.281e-08        PASS
+diamond_fused_v2_remat            4096 fused_v2_remat 2         8.281e-08        PASS
+diamond_fused_v1_n4096            4096 fused_v1       3         1.561e-07        PASS
+chain8_unfused_v2                 4096 unfused_v2     8         4.752e-08        PASS
+chain8_fused_v2                   4096 fused_v2       1         4.752e-08        PASS
+chain8_fused_v1_n4096             4096 fused_v1       1         4.752e-08        PASS
+sumchain_unfused_v2               4096 unfused_v2     5         5.034e-08        PASS
+sumchain_fused_v2                 4096 fused_v2       1         5.034e-08        PASS
+sumchain_fused_v1_n4096           4096 fused_v1       1         3.131e-07        PASS
+meancenter_unfused_v2             4096 unfused_v2     4         4.058e-08        PASS
+meancenter_fused_v2               4096 fused_v2       2         4.058e-08        PASS
+meancenter_fused_v1_n4096         4096 fused_v1       2         5.877e-07        PASS
+diamond_hand_unfused              4096 hand_unfused   8         6.364e-08        PASS
+diamond_hand_fused_w1             4096 hand_fused     2         6.364e-08        PASS
+diamond_hand_fused_w2             4096 hand_fused     2         8.281e-08        PASS
+diamond_hand_fused_w4             4096 hand_fused     2         8.281e-08        PASS
+chain8_hand_unfused               4096 hand_unfused   8         4.752e-08        PASS
+chain8_hand_fused_w1              4096 hand_fused     1         4.752e-08        PASS
+chain8_hand_fused_w2              4096 hand_fused     1         4.752e-08        PASS
+chain8_hand_fused_w4              4096 hand_fused     1         4.752e-08        PASS
+sumchain_hand_unfused             4096 hand_unfused   5         1.024e-08        PASS
+sumchain_hand_fused_w1            4096 hand_fused     1         1.024e-08        PASS
+sumchain_hand_fused_w2            4096 hand_fused     1         1.024e-08        PASS
+sumchain_hand_fused_w4            4096 hand_fused     1         1.024e-08        PASS
+meancenter_hand_unfused           4096 hand_unfused   4         2.534e-08        PASS
+meancenter_hand_fused_w1          4096 hand_fused     2         4.058e-08        PASS
+meancenter_hand_fused_w2          4096 hand_fused     2         4.058e-08        PASS
+meancenter_hand_fused_w4          4096 hand_fused     2         4.058e-08        PASS
+stream_hand_fused_w1              4096 hand_fused     1         0.000e+00        PASS
+stream_hand_fused_w2              4096 hand_fused     1         0.000e+00        PASS
+stream_hand_fused_w4              4096 hand_fused     1         0.000e+00        PASS
+diamond_unfused_v2                4099 unfused_v2     8         6.974e-08        PASS
+diamond_fused_v2                  4099 fused_v2       3         6.974e-08        PASS
+diamond_fused_v2_remat            4099 fused_v2_remat 2         6.974e-08        PASS
+diamond_fused_v1_n4099            4099 fused_v1       3         1.429e-07        PASS
+chain8_unfused_v2                 4099 unfused_v2     8         4.752e-08        PASS
+chain8_fused_v2                   4099 fused_v2       1         4.752e-08        PASS
+chain8_fused_v1_n4099             4099 fused_v1       1         4.752e-08        PASS
+sumchain_unfused_v2               4099 unfused_v2     5         6.277e-09        PASS
+sumchain_fused_v2                 4099 fused_v2       1         6.277e-09        PASS
+sumchain_fused_v1_n4099           4099 fused_v1       1         2.963e-07        PASS
+meancenter_unfused_v2             4099 unfused_v2     4         4.130e-08        PASS
+meancenter_fused_v2               4099 fused_v2       2         4.130e-08        PASS
+meancenter_fused_v1_n4099         4099 fused_v1       2         5.684e-07        PASS
+diamond_hand_unfused              4099 hand_unfused   8         1.429e-07        PASS
+diamond_hand_fused_w1             4099 hand_fused     2         6.974e-08        PASS
+diamond_hand_fused_w2             4099 hand_fused     2         7.661e-08        PASS
+diamond_hand_fused_w4             4099 hand_fused     2         1.429e-07        PASS
+chain8_hand_unfused               4099 hand_unfused   8         4.752e-08        PASS
+chain8_hand_fused_w1              4099 hand_fused     1         4.752e-08        PASS
+chain8_hand_fused_w2              4099 hand_fused     1         4.752e-08        PASS
+chain8_hand_fused_w4              4099 hand_fused     1         4.752e-08        PASS
+sumchain_hand_unfused             4099 hand_unfused   5         6.277e-09        PASS
+sumchain_hand_fused_w1            4099 hand_fused     1         6.277e-09        PASS
+sumchain_hand_fused_w2            4099 hand_fused     1         6.277e-09        PASS
+sumchain_hand_fused_w4            4099 hand_fused     1         6.277e-09        PASS
+meancenter_hand_unfused           4099 hand_unfused   4         2.356e-09        PASS
+meancenter_hand_fused_w1          4099 hand_fused     2         4.130e-08        PASS
+meancenter_hand_fused_w2          4099 hand_fused     2         2.356e-09        PASS
+meancenter_hand_fused_w4          4099 hand_fused     2         2.356e-09        PASS
+diamond_fused_v2_remat             256 bitwise identical to fused_v2: yes
+diamond_fused_v2_remat             259 bitwise identical to fused_v2: yes
+diamond_fused_v2_remat            4096 bitwise identical to fused_v2: yes
+diamond_fused_v2_remat            4099 bitwise identical to fused_v2: yes
+
+122 plan runs, 0 failed
+=== Chapter 39 and 41: GEMM CPU-shim correctness run ===
+
+M=100  N=70   K=50    t128x128     worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t64x64       worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t128x64      worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    v2_t128x128  worst-rel-error 7.426e-07  PASS [scalar fallback]
+M=129  N=65   K=33    t128x128     worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t64x64       worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t128x64      worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    v2_t128x128  worst-rel-error 6.097e-07  PASS [scalar fallback]
+M=64   N=64   K=64    t128x128     worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t64x64       worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t128x64      worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    v2_t128x128  worst-rel-error 7.802e-07  PASS [128-bit kernel]
+M=128  N=128  K=8     t128x128     worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t64x64       worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t128x64      worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     v2_t128x128  worst-rel-error 2.064e-07  PASS [128-bit kernel]
+M=256  N=384  K=64    t128x128     worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t64x64       worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t128x64      worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    v2_t128x128  worst-rel-error 1.181e-06  PASS [128-bit kernel]
+M=132  N=260  K=36    t128x128     worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t64x64       worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t128x64      worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    v2_t128x128  worst-rel-error 6.647e-07  PASS [128-bit kernel]
+M=100  N=72   K=52    t128x128     worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t64x64       worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t128x64      worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    v2_t128x128  worst-rel-error 9.207e-07  PASS [128-bit kernel]
+M=4    N=4    K=4     t128x128     worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t64x64       worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t128x64      worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     v2_t128x128  worst-rel-error 3.800e-08  PASS [128-bit kernel]
+M=129  N=132  K=12    t128x128     worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t64x64       worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t128x64      worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    v2_t128x128  worst-rel-error 2.714e-07  PASS [128-bit kernel]
+M=1    N=4    K=4     t128x128     worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t64x64       worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t128x64      worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     v2_t128x128  worst-rel-error 1.092e-08  PASS [128-bit kernel]
+M=300  N=132  K=100   t128x128     worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t64x64       worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t128x64      worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   v2_t128x128  worst-rel-error 2.756e-06  PASS [128-bit kernel]
+M=100  N=70   K=50    t128x128     worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t64x64       worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    t128x64      worst-rel-error 7.426e-07  PASS
+M=100  N=70   K=50    v2_t128x128  worst-rel-error 7.426e-07  PASS [scalar fallback]
+M=129  N=65   K=33    t128x128     worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t64x64       worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    t128x64      worst-rel-error 6.097e-07  PASS
+M=129  N=65   K=33    v2_t128x128  worst-rel-error 6.097e-07  PASS [scalar fallback]
+M=64   N=64   K=64    t128x128     worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t64x64       worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    t128x64      worst-rel-error 7.802e-07  PASS
+M=64   N=64   K=64    v2_t128x128  worst-rel-error 7.802e-07  PASS [scalar fallback]
+M=128  N=128  K=8     t128x128     worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t64x64       worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     t128x64      worst-rel-error 2.064e-07  PASS
+M=128  N=128  K=8     v2_t128x128  worst-rel-error 2.064e-07  PASS [scalar fallback]
+M=256  N=384  K=64    t128x128     worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t64x64       worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    t128x64      worst-rel-error 1.181e-06  PASS
+M=256  N=384  K=64    v2_t128x128  worst-rel-error 1.181e-06  PASS [scalar fallback]
+M=132  N=260  K=36    t128x128     worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t64x64       worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    t128x64      worst-rel-error 6.647e-07  PASS
+M=132  N=260  K=36    v2_t128x128  worst-rel-error 6.647e-07  PASS [scalar fallback]
+M=100  N=72   K=52    t128x128     worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t64x64       worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    t128x64      worst-rel-error 9.207e-07  PASS
+M=100  N=72   K=52    v2_t128x128  worst-rel-error 9.207e-07  PASS [scalar fallback]
+M=4    N=4    K=4     t128x128     worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t64x64       worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     t128x64      worst-rel-error 3.800e-08  PASS
+M=4    N=4    K=4     v2_t128x128  worst-rel-error 3.800e-08  PASS [scalar fallback]
+M=129  N=132  K=12    t128x128     worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t64x64       worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    t128x64      worst-rel-error 2.714e-07  PASS
+M=129  N=132  K=12    v2_t128x128  worst-rel-error 2.714e-07  PASS [scalar fallback]
+M=1    N=4    K=4     t128x128     worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t64x64       worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     t128x64      worst-rel-error 1.092e-08  PASS
+M=1    N=4    K=4     v2_t128x128  worst-rel-error 1.092e-08  PASS [scalar fallback]
+M=300  N=132  K=100   t128x128     worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t64x64       worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   t128x64      worst-rel-error 2.756e-06  PASS
+M=300  N=132  K=100   v2_t128x128  worst-rel-error 2.756e-06  PASS [scalar fallback]
+
+88 runs, 0 failed
+== 3/6 build GPU harnesses for sm_90
+build_cuda exit=0
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(215): warning #20013-D: calling a constexpr __host__ function("get") from a __host__ __device__ function("Conv3dProblemSize") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+        {std::get<0>(padding)[1], std::get<1>(padding)[1],
+         ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(215): warning #20013-D: calling a constexpr __host__ function("get") from a __host__ __device__ function("Conv3dProblemSize") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+        {std::get<0>(padding)[1], std::get<1>(padding)[1],
+                                  ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(216): warning #20013-D: calling a constexpr __host__ function("get") from a __host__ __device__ function("Conv3dProblemSize") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+         std::get<0>(padding)[2], std::get<1>(padding)[2]},
+         ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(216): warning #20013-D: calling a constexpr __host__ function("get") from a __host__ __device__ function("Conv3dProblemSize") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+         std::get<0>(padding)[2], std::get<1>(padding)[2]},
+                                  ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(221): warning #20013-D: calling a constexpr __host__ function("get") from a __host__ __device__ function("Conv3dProblemSize") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      pad_d(std::get<0>(padding)[0]), stride_d(stride[0]), dilation_d(dilation[0])
+            ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(224): warning #20013-D: calling a constexpr __host__ function("get") from a __host__ __device__ function("Conv3dProblemSize") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+        Z = ((D + pad_d + std::get<1>(padding)[0] - T * dilation_d) / stride_d) + 1;
+                          ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(215): warning #20015-D: calling a constexpr __host__ function from a __host__ __device__ function is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+        {std::get<0>(padding)[1], std::get<1>(padding)[1],
+                    ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(215): warning #20015-D: calling a constexpr __host__ function from a __host__ __device__ function is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+        {std::get<0>(padding)[1], std::get<1>(padding)[1],
+                                             ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(216): warning #20015-D: calling a constexpr __host__ function from a __host__ __device__ function is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+         std::get<0>(padding)[2], std::get<1>(padding)[2]},
+                    ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(216): warning #20015-D: calling a constexpr __host__ function from a __host__ __device__ function is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+         std::get<0>(padding)[2], std::get<1>(padding)[2]},
+                                             ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(221): warning #20015-D: calling a constexpr __host__ function from a __host__ __device__ function is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+      pad_d(std::get<0>(padding)[0]), stride_d(stride[0]), dilation_d(dilation[0])
+                       ^
+
+/workspace/cutlass/include/cutlass/conv/conv3d_problem_size.h(224): warning #20015-D: calling a constexpr __host__ function from a __host__ __device__ function is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
+        Z = ((D + pad_d + std::get<1>(padding)[0] - T * dilation_d) / stride_d) + 1;
+                                     ^
+
+build_gemm exit=0
+== 4/6 CUDA harness
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  L2 51200 KiB  runtime 12080  driver 13020
+small-n probes (n = 256, 259, 4096, 4099; one-block grid): 0 plan(s) failed
+n=65536     stream_hand_fused_w1           hand_fused    k=1  ok    median    0.0056 ms  useful    93.1 GB/s
+n=65536     stream_hand_fused_w2           hand_fused    k=1  ok    median    0.0057 ms  useful    92.0 GB/s
+n=65536     stream_hand_fused_w4           hand_fused    k=1  ok    median    0.0056 ms  useful    94.2 GB/s
+n=65536     chain8_unfused_v2              unfused_v2    k=8  ok    median    0.0236 ms  useful    33.3 GB/s
+n=65536     chain8_fused_v2                fused_v2      k=1  ok    median    0.0057 ms  useful   137.3 GB/s
+n=65536     chain8_fused_v1_n65536         fused_v1      k=1  ok    median    0.0060 ms  useful   132.1 GB/s
+n=65536     chain8_hand_unfused            hand_unfused  k=8  ok    median    0.0225 ms  useful    35.0 GB/s
+n=65536     chain8_hand_fused_w1           hand_fused    k=1  ok    median    0.0057 ms  useful   137.3 GB/s
+n=65536     chain8_hand_fused_w2           hand_fused    k=1  ok    median    0.0057 ms  useful   137.3 GB/s
+n=65536     chain8_hand_fused_w4           hand_fused    k=1  ok    median    0.0057 ms  useful   137.3 GB/s
+n=65536     sumchain_unfused_v2            unfused_v2    k=5  ok    median    0.0179 ms  useful    29.3 GB/s
+n=65536     sumchain_fused_v2              fused_v2      k=1  ok    median    0.0077 ms  useful    68.0 GB/s
+n=65536     sumchain_fused_v1_n65536       fused_v1      k=1  ok    median    0.1216 ms  useful     4.3 GB/s
+n=65536     sumchain_hand_unfused          hand_unfused  k=5  ok    median    0.0174 ms  useful    30.1 GB/s
+n=65536     sumchain_hand_fused_w1         hand_fused    k=1  ok    median    0.0075 ms  useful    70.0 GB/s
+n=65536     sumchain_hand_fused_w2         hand_fused    k=1  ok    median    0.0075 ms  useful    70.0 GB/s
+n=65536     sumchain_hand_fused_w4         hand_fused    k=1  ok    median    0.0075 ms  useful    70.0 GB/s
+n=65536     meancenter_unfused_v2          unfused_v2    k=4  ok    median    0.0154 ms  useful    51.1 GB/s
+n=65536     meancenter_fused_v2            fused_v2      k=2  ok    median    0.0103 ms  useful    76.1 GB/s
+n=65536     meancenter_fused_v1_n65536     fused_v1      k=2  ok    median    0.1257 ms  useful     6.3 GB/s
+n=65536     meancenter_hand_unfused        hand_unfused  k=4  ok    median    0.0151 ms  useful    52.1 GB/s
+n=65536     meancenter_hand_fused_w1       hand_fused    k=2  ok    median    0.0111 ms  useful    71.0 GB/s
+n=65536     meancenter_hand_fused_w2       hand_fused    k=2  ok    median    0.0101 ms  useful    77.8 GB/s
+n=65536     meancenter_hand_fused_w4       hand_fused    k=2  ok    median    0.0111 ms  useful    71.0 GB/s
+n=65536     diamond_unfused_v2             unfused_v2    k=8  ok    median    0.0263 ms  useful    29.9 GB/s
+n=65536     diamond_fused_v2               fused_v2      k=3  ok    median    0.0132 ms  useful    59.8 GB/s
+n=65536     diamond_fused_v2_remat         fused_v2_remat k=2  ok    median    0.0102 ms  useful    77.3 GB/s
+n=65536     diamond_fused_v1_n65536        fused_v1      k=3  ok    median    0.1275 ms  useful     6.2 GB/s
+n=65536     diamond_hand_unfused           hand_unfused  k=8  ok    median    0.0245 ms  useful    32.1 GB/s
+n=65536     diamond_hand_fused_w1          hand_fused    k=2  ok    median    0.0099 ms  useful    79.3 GB/s
+n=65536     diamond_hand_fused_w2          hand_fused    k=2  ok    median    0.0108 ms  useful    72.5 GB/s
+n=65536     diamond_hand_fused_w4          hand_fused    k=2  ok    median    0.0099 ms  useful    79.3 GB/s
+n=1048576   stream_hand_fused_w1           hand_fused    k=1  ok    median    0.0076 ms  useful  1110.8 GB/s
+n=1048576   stream_hand_fused_w2           hand_fused    k=1  ok    median    0.0076 ms  useful  1110.8 GB/s
+n=1048576   stream_hand_fused_w4           hand_fused    k=1  ok    median    0.0076 ms  useful  1110.8 GB/s
+n=1048576   chain8_unfused_v2              unfused_v2    k=8  ok    median    0.0366 ms  useful   343.4 GB/s
+n=1048576   chain8_fused_v2                fused_v2      k=1  ok    median    0.0089 ms  useful  1409.4 GB/s
+n=1048576   chain8_fused_v1_n1048576       fused_v1      k=1  ok    median    0.0101 ms  useful  1240.4 GB/s
+n=1048576   chain8_hand_unfused            hand_unfused  k=8  ok    median    0.0424 ms  useful   296.5 GB/s
+n=1048576   chain8_hand_fused_w1           hand_fused    k=1  ok    median    0.0090 ms  useful  1399.3 GB/s
+n=1048576   chain8_hand_fused_w2           hand_fused    k=1  ok    median    0.0088 ms  useful  1424.7 GB/s
+n=1048576   chain8_hand_fused_w4           hand_fused    k=1  ok    median    0.0088 ms  useful  1424.7 GB/s
+n=1048576   sumchain_unfused_v2            unfused_v2    k=5  ok    median    0.0269 ms  useful   311.3 GB/s
+n=1048576   sumchain_fused_v2              fused_v2      k=1  ok    median    0.0103 ms  useful   811.6 GB/s
+n=1048576   sumchain_fused_v1_n1048576     fused_v1      k=1  ok    median    1.8475 ms  useful     4.5 GB/s
+n=1048576   sumchain_hand_unfused          hand_unfused  k=5  ok    median    0.0344 ms  useful   244.1 GB/s
+n=1048576   sumchain_hand_fused_w1         hand_fused    k=1  ok    median    0.0103 ms  useful   816.6 GB/s
+n=1048576   sumchain_hand_fused_w2         hand_fused    k=1  ok    median    0.0102 ms  useful   819.2 GB/s
+n=1048576   sumchain_hand_fused_w4         hand_fused    k=1  ok    median    0.0103 ms  useful   814.1 GB/s
+n=1048576   meancenter_unfused_v2          unfused_v2    k=4  ok    median    0.0187 ms  useful   674.5 GB/s
+n=1048576   meancenter_fused_v2            fused_v2      k=2  ok    median    0.0137 ms  useful   920.9 GB/s
+n=1048576   meancenter_fused_v1_n1048576   fused_v1      k=2  ok    median    1.8562 ms  useful     6.8 GB/s
+n=1048576   meancenter_hand_unfused        hand_unfused  k=4  ok    median    0.0242 ms  useful   520.1 GB/s
+n=1048576   meancenter_hand_fused_w1       hand_fused    k=2  ok    median    0.0144 ms  useful   871.9 GB/s
+n=1048576   meancenter_hand_fused_w2       hand_fused    k=2  ok    median    0.0135 ms  useful   931.8 GB/s
+n=1048576   meancenter_hand_fused_w4       hand_fused    k=2  ok    median    0.0144 ms  useful   871.9 GB/s
+n=1048576   diamond_unfused_v2             unfused_v2    k=8  ok    median    0.0378 ms  useful   333.0 GB/s
+n=1048576   diamond_fused_v2               fused_v2      k=3  ok    median    0.0183 ms  useful   686.2 GB/s
+n=1048576   diamond_fused_v2_remat         fused_v2_remat k=2  ok    median    0.0146 ms  useful   862.3 GB/s
+n=1048576   diamond_fused_v1_n1048576      fused_v1      k=3  ok    median    1.8601 ms  useful     6.8 GB/s
+n=1048576   diamond_hand_unfused           hand_unfused  k=8  ok    median    0.0484 ms  useful   259.9 GB/s
+n=1048576   diamond_hand_fused_w1          hand_fused    k=2  ok    median    0.0134 ms  useful   940.7 GB/s
+n=1048576   diamond_hand_fused_w2          hand_fused    k=2  ok    median    0.0142 ms  useful   883.6 GB/s
+n=1048576   diamond_hand_fused_w4          hand_fused    k=2  ok    median    0.0134 ms  useful   940.7 GB/s
+n=16777216  stream_hand_fused_w1           hand_fused    k=1  ok    median    0.0460 ms  useful  2916.8 GB/s
+n=16777216  stream_hand_fused_w2           hand_fused    k=1  ok    median    0.0466 ms  useful  2878.7 GB/s
+n=16777216  stream_hand_fused_w4           hand_fused    k=1  ok    median    0.0461 ms  useful  2908.7 GB/s
+n=16777216  chain8_unfused_v2              unfused_v2    k=8  ok    median    0.4635 ms  useful   434.4 GB/s
+n=16777216  chain8_fused_v2                fused_v2      k=1  ok    median    0.0654 ms  useful  3079.5 GB/s
+n=16777216  chain8_fused_v1_n16777216      fused_v1      k=1  ok    median    0.0870 ms  useful  2314.7 GB/s
+n=16777216  chain8_hand_unfused            hand_unfused  k=8  ok    median    0.5218 ms  useful   385.8 GB/s
+n=16777216  chain8_hand_fused_w1           hand_fused    k=1  ok    median    0.0655 ms  useful  3075.0 GB/s
+n=16777216  chain8_hand_fused_w2           hand_fused    k=1  ok    median    0.0656 ms  useful  3069.0 GB/s
+n=16777216  chain8_hand_fused_w4           hand_fused    k=1  ok    median    0.0663 ms  useful  3036.4 GB/s
+n=16777216  sumchain_unfused_v2            unfused_v2    k=5  ok    median    0.2888 ms  useful   464.8 GB/s
+n=16777216  sumchain_fused_v2              fused_v2      k=1  ok    median    0.0499 ms  useful  2690.4 GB/s
+n=16777216  sumchain_fused_v1_n16777216    fused_v1      k=1  FAIL  output differs from host reference
+n=16777216  sumchain_hand_unfused          hand_unfused  k=5  ok    median    0.3151 ms  useful   425.9 GB/s
+n=16777216  sumchain_hand_fused_w1         hand_fused    k=1  ok    median    0.0500 ms  useful  2686.9 GB/s
+n=16777216  sumchain_hand_fused_w2         hand_fused    k=1  ok    median    0.0496 ms  useful  2704.3 GB/s
+n=16777216  sumchain_hand_fused_w4         hand_fused    k=1  ok    median    0.0493 ms  useful  2721.8 GB/s
+n=16777216  meancenter_unfused_v2          unfused_v2    k=4  ok    median    0.0780 ms  useful  2579.5 GB/s
+n=16777216  meancenter_fused_v2            fused_v2      k=2  ok    median    0.0732 ms  useful  2748.6 GB/s
+n=16777216  meancenter_fused_v1_n16777216  fused_v1      k=2  ok    median   29.5509 ms  useful     6.8 GB/s
+n=16777216  meancenter_hand_unfused        hand_unfused  k=4  ok    median    0.0900 ms  useful  2235.8 GB/s
+n=16777216  meancenter_hand_fused_w1       hand_fused    k=2  ok    median    0.0737 ms  useful  2730.7 GB/s
+n=16777216  meancenter_hand_fused_w2       hand_fused    k=2  ok    median    0.0733 ms  useful  2746.2 GB/s
+n=16777216  meancenter_hand_fused_w4       hand_fused    k=2  ok    median    0.0738 ms  useful  2728.3 GB/s
+n=16777216  diamond_unfused_v2             unfused_v2    k=8  ok    median    0.3733 ms  useful   539.3 GB/s
+n=16777216  diamond_fused_v2               fused_v2      k=3  ok    median    0.1228 ms  useful  1638.8 GB/s
+n=16777216  diamond_fused_v2_remat         fused_v2_remat k=2  ok    median    0.0726 ms  useful  2774.0 GB/s
+n=16777216  diamond_fused_v1_n16777216     fused_v1      k=3  FAIL  output differs from host reference
+n=16777216  diamond_hand_unfused           hand_unfused  k=8  ok    median    0.4376 ms  useful   460.1 GB/s
+n=16777216  diamond_hand_fused_w1          hand_fused    k=2  ok    median    0.0733 ms  useful  2746.2 GB/s
+n=16777216  diamond_hand_fused_w2          hand_fused    k=2  ok    median    0.0724 ms  useful  2782.6 GB/s
+n=16777216  diamond_hand_fused_w4          hand_fused    k=2  ok    median    0.0730 ms  useful  2757.0 GB/s
+n=67108864  stream_hand_fused_w1           hand_fused    k=1  ok    median    0.1858 ms  useful  2889.6 GB/s
+n=67108864  stream_hand_fused_w2           hand_fused    k=1  ok    median    0.1850 ms  useful  2902.6 GB/s
+n=67108864  stream_hand_fused_w4           hand_fused    k=1  ok    median    0.1845 ms  useful  2909.2 GB/s
+n=67108864  chain8_unfused_v2              unfused_v2    k=8  ok    median    1.8134 ms  useful   444.1 GB/s
+n=67108864  chain8_fused_v2                fused_v2      k=1  ok    median    0.2701 ms  useful  2981.7 GB/s
+n=67108864  chain8_fused_v1_n67108864      fused_v1      k=1  ok    median    0.3349 ms  useful  2404.8 GB/s
+n=67108864  chain8_hand_unfused            hand_unfused  k=8  ok    median    2.0070 ms  useful   401.3 GB/s
+n=67108864  chain8_hand_fused_w1           hand_fused    k=1  ok    median    0.2696 ms  useful  2987.4 GB/s
+n=67108864  chain8_hand_fused_w2           hand_fused    k=1  ok    median    0.2707 ms  useful  2975.4 GB/s
+n=67108864  chain8_hand_fused_w4           hand_fused    k=1  ok    median    0.2696 ms  useful  2987.0 GB/s
+n=67108864  sumchain_unfused_v2            unfused_v2    k=5  ok    median    1.1261 ms  useful   476.8 GB/s
+n=67108864  sumchain_fused_v2              fused_v2      k=1  ok    median    0.1799 ms  useful  2984.2 GB/s
+n=67108864  sumchain_fused_v1_n67108864    fused_v1      k=1  FAIL  output differs from host reference
+n=67108864  sumchain_hand_unfused          hand_unfused  k=5  ok    median    1.1970 ms  useful   448.5 GB/s
+n=67108864  sumchain_hand_fused_w1         hand_fused    k=1  ok    median    0.1788 ms  useful  3003.4 GB/s
+n=67108864  sumchain_hand_fused_w2         hand_fused    k=1  ok    median    0.1783 ms  useful  3011.0 GB/s
+n=67108864  sumchain_hand_fused_w4         hand_fused    k=1  ok    median    0.1772 ms  useful  3029.5 GB/s
+n=67108864  meancenter_unfused_v2          unfused_v2    k=4  ok    median    0.2820 ms  useful  2855.5 GB/s
+n=67108864  meancenter_fused_v2            fused_v2      k=2  ok    median    0.2775 ms  useful  2902.0 GB/s
+n=67108864  meancenter_fused_v1_n67108864  fused_v1      k=2  ok    median  118.2100 ms  useful     6.8 GB/s
+n=67108864  meancenter_hand_unfused        hand_unfused  k=4  ok    median    0.3228 ms  useful  2494.4 GB/s
+n=67108864  meancenter_hand_fused_w1       hand_fused    k=2  ok    median    0.2777 ms  useful  2899.6 GB/s
+n=67108864  meancenter_hand_fused_w2       hand_fused    k=2  ok    median    0.2760 ms  useful  2918.1 GB/s
+n=67108864  meancenter_hand_fused_w4       hand_fused    k=2  ok    median    0.2757 ms  useful  2920.8 GB/s
+n=67108864  diamond_unfused_v2             unfused_v2    k=8  ok    median    1.4364 ms  useful   560.6 GB/s
+n=67108864  diamond_fused_v2               fused_v2      k=3  ok    median    0.4711 ms  useful  1709.5 GB/s
+n=67108864  diamond_fused_v2_remat         fused_v2_remat k=2  ok    median    0.2796 ms  useful  2880.4 GB/s
+n=67108864  diamond_fused_v1_n67108864     fused_v1      k=3  FAIL  output differs from host reference
+n=67108864  diamond_hand_unfused           hand_unfused  k=8  ok    median    1.6765 ms  useful   480.4 GB/s
+n=67108864  diamond_hand_fused_w1          hand_fused    k=2  ok    median    0.2786 ms  useful  2891.0 GB/s
+n=67108864  diamond_hand_fused_w2          hand_fused    k=2  ok    median    0.2765 ms  useful  2912.7 GB/s
+n=67108864  diamond_hand_fused_w4          hand_fused    k=2  ok    median    0.2752 ms  useful  2926.3 GB/s
+
+124 plans timed, 4 failed or skipped; wrote /workspace/hammer/run2/results_cuda.json
+cuda_harness exit=1
+== 5/6 GEMM harness
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132
+ 1024  hammer_t128x128            fp32 ok    median    0.2757 ms     7789.8 GFLOP/s
+ 1024  hammer_t64x64              fp32 ok    median    0.2390 ms     8983.8 GFLOP/s
+ 1024  hammer_t128x64             fp32 ok    median    0.2383 ms     9012.7 GFLOP/s
+ 1024  hammer_v2_t128x128         fp32 ok    median    0.1109 ms    19356.5 GFLOP/s
+ 1024  cublas_sgemm+epilogue      fp32 ok    median    0.0676 ms    31760.0 GFLOP/s
+ 1024  cublas_tf32+epilogue       tf32 ok    median    0.0223 ms    96282.4 GFLOP/s
+ 1024  cublaslt_fp32(fused)       fp32 ok    median    0.0629 ms    34152.1 GFLOP/s
+ 1024  cublaslt_tf32(fused)       tf32 ok    median    0.0181 ms   118357.8 GFLOP/s
+ 1024  cutlass_simt_fp32(fused)   fp32 ok    median    0.1142 ms    18808.5 GFLOP/s
+ 1024  cutlass_tf32(fused)        tf32 ok    median    0.0346 ms    62137.8 GFLOP/s
+ 2048  hammer_t128x128            fp32 ok    median    0.6923 ms    24817.2 GFLOP/s
+ 2048  hammer_t64x64              fp32 ok    median    1.0477 ms    16398.0 GFLOP/s
+ 2048  hammer_t128x64             fp32 ok    median    1.0375 ms    16559.4 GFLOP/s
+ 2048  hammer_v2_t128x128         fp32 ok    median    0.4077 ms    42134.0 GFLOP/s
+ 2048  cublas_sgemm+epilogue      fp32 ok    median    0.3549 ms    48410.4 GFLOP/s
+ 2048  cublas_tf32+epilogue       tf32 ok    median    0.0619 ms   277739.7 GFLOP/s
+ 2048  cublaslt_fp32(fused)       fp32 ok    median    0.3458 ms    49682.7 GFLOP/s
+ 2048  cublaslt_tf32(fused)       tf32 ok    median    0.0516 ms   332840.0 GFLOP/s
+ 2048  cutlass_simt_fp32(fused)   fp32 ok    median    0.4235 ms    40564.5 GFLOP/s
+ 2048  cutlass_tf32(fused)        tf32 ok    median    0.0908 ms   189239.0 GFLOP/s
+ 4096  hammer_t128x128            fp32 ok    median    5.4597 ms    25173.1 GFLOP/s
+ 4096  hammer_t64x64              fp32 ok    median    8.1202 ms    16925.6 GFLOP/s
+ 4096  hammer_t128x64             fp32 ok    median    7.8522 ms    17503.3 GFLOP/s
+ 4096  hammer_v2_t128x128         fp32 ok    median    3.1664 ms    43405.4 GFLOP/s
+ 4096  cublas_sgemm+epilogue      fp32 ok    median    2.6904 ms    51084.3 GFLOP/s
+ 4096  cublas_tf32+epilogue       tf32 ok    median    0.3986 ms   344811.1 GFLOP/s
+ 4096  cublaslt_fp32(fused)       fp32 ok    median    2.6380 ms    52100.6 GFLOP/s
+ 4096  cublaslt_tf32(fused)       tf32 ok    median    0.3488 ms   393997.5 GFLOP/s
+ 4096  cutlass_simt_fp32(fused)   fp32 ok    median    3.3832 ms    40624.0 GFLOP/s
+ 4096  cutlass_tf32(fused)        tf32 ok    median    0.6560 ms   209500.4 GFLOP/s
+
+30 systems timed, 0 failed; wrote /workspace/hammer/run2/results_gemm.json
+gemm_harness exit=0
+== 6/6 Python harness (torch eager / torch.compile / Triton / cuTile)
+n=2048      chain8      torch_eager                  ok   median 0.0212 ms
+n=2048      chain8      torch_compile                ok   median 0.0050 ms
+n=2048      chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0048 ms
+n=2048      chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0052 ms
+n=2048      chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0053 ms
+n=2048      chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0051 ms
+n=2048      chain8      cutile[tile=2048]            ok   median 0.0054 ms
+n=2048      sumchain    torch_eager                  ok   median 0.0144 ms
+n=2048      sumchain    torch_compile                ok   median 0.0052 ms
+n=2048      sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0076 ms
+n=2048      sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0077 ms
+n=2048      sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0079 ms
+n=2048      sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0078 ms
+n=2048      sumchain    cutile[tile=2048]            ok   median 0.0083 ms
+n=2048      meancenter  torch_eager                  ok   median 0.0126 ms
+n=2048      meancenter  torch_compile                ok   median 0.0053 ms
+n=2048      meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0096 ms
+n=2048      meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0098 ms
+n=2048      meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0098 ms
+n=2048      meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0095 ms
+n=2048      meancenter  cutile[tile=2048]            ok   median 0.0107 ms
+n=2048      diamond     torch_eager                  ok   median 0.0227 ms
+n=2048      diamond     torch_compile                ok   median 0.0052 ms
+n=2048      diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0098 ms
+n=2048      diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0096 ms
+n=2048      diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0099 ms
+n=2048      diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0099 ms
+n=2048      diamond     cutile[tile=2048]            ok   median 0.0108 ms
+n=65536     chain8      torch_eager                  ok   median 0.0238 ms
+n=65536     chain8      torch_compile                ok   median 0.0055 ms
+n=65536     chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0055 ms
+n=65536     chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0064 ms
+n=65536     chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0064 ms
+n=65536     chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0071 ms
+n=65536     chain8      cutile[tile=2048]            ok   median 0.0059 ms
+n=65536     sumchain    torch_eager                  ok   median 0.0215 ms
+n=65536     sumchain    torch_compile                ok   median 0.0095 ms
+n=65536     sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0090 ms
+n=65536     sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0088 ms
+n=65536     sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0091 ms
+n=65536     sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0116 ms
+n=65536     sumchain    cutile[tile=2048]            ok   median 0.0096 ms
+n=65536     meancenter  torch_eager                  ok   median 0.0264 ms
+n=65536     meancenter  torch_compile                ok   median 0.0108 ms
+n=65536     meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0110 ms
+n=65536     meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0115 ms
+n=65536     meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0112 ms
+n=65536     meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0120 ms
+n=65536     meancenter  cutile[tile=2048]            ok   median 0.0119 ms
+n=65536     diamond     torch_eager                  ok   median 0.0308 ms
+n=65536     diamond     torch_compile                ok   median 0.0108 ms
+n=65536     diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0109 ms
+n=65536     diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0111 ms
+n=65536     diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0113 ms
+n=65536     diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0122 ms
+n=65536     diamond     cutile[tile=2048]            ok   median 0.0118 ms
+n=1048576   chain8      torch_eager                  ok   median 0.0392 ms
+n=1048576   chain8      torch_compile                ok   median 0.0087 ms
+n=1048576   chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0087 ms
+n=1048576   chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0089 ms
+n=1048576   chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0090 ms
+n=1048576   chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0092 ms
+n=1048576   chain8      cutile[tile=2048]            ok   median 0.0087 ms
+n=1048576   sumchain    torch_eager                  ok   median 0.0280 ms
+n=1048576   sumchain    torch_compile                ok   median 0.0113 ms
+n=1048576   sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0116 ms
+n=1048576   sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0110 ms
+n=1048576   sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0122 ms
+n=1048576   sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0126 ms
+n=1048576   sumchain    cutile[tile=2048]            ok   median 0.0142 ms
+n=1048576   meancenter  torch_eager                  ok   median 0.0227 ms
+n=1048576   meancenter  torch_compile                ok   median 0.0130 ms
+n=1048576   meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0143 ms
+n=1048576   meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0135 ms
+n=1048576   meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0135 ms
+n=1048576   meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0135 ms
+n=1048576   meancenter  cutile[tile=2048]            ok   median 0.0171 ms
+n=1048576   diamond     torch_eager                  ok   median 0.0470 ms
+n=1048576   diamond     torch_compile                ok   median 0.0139 ms
+n=1048576   diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0142 ms
+n=1048576   diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0139 ms
+n=1048576   diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0134 ms
+n=1048576   diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0136 ms
+n=1048576   diamond     cutile[tile=2048]            ok   median 0.0170 ms
+n=16777216  chain8      torch_eager                  ok   median 0.4681 ms
+n=16777216  chain8      torch_compile                ok   median 0.0646 ms
+n=16777216  chain8      triton[BLOCK=1024,warps=4]   ok   median 0.0648 ms
+n=16777216  chain8      triton[BLOCK=2048,warps=4]   ok   median 0.0669 ms
+n=16777216  chain8      triton[BLOCK=4096,warps=8]   ok   median 0.0662 ms
+n=16777216  chain8      triton[BLOCK=8192,warps=8]   ok   median 0.0668 ms
+n=16777216  chain8      cutile[tile=2048]            ok   median 0.0652 ms
+n=16777216  sumchain    torch_eager                  ok   median 0.2870 ms
+n=16777216  sumchain    torch_compile                ok   median 0.0505 ms
+n=16777216  sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.0551 ms
+n=16777216  sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.0531 ms
+n=16777216  sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.0516 ms
+n=16777216  sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.0518 ms
+n=16777216  sumchain    cutile[tile=2048]            ok   median 0.0901 ms
+n=16777216  meancenter  torch_eager                  ok   median 0.0897 ms
+n=16777216  meancenter  torch_compile                ok   median 0.0714 ms
+n=16777216  meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.0827 ms
+n=16777216  meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.0763 ms
+n=16777216  meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.0732 ms
+n=16777216  meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.0735 ms
+n=16777216  meancenter  cutile[tile=2048]            ok   median 0.1216 ms
+n=16777216  diamond     torch_eager                  ok   median 0.4146 ms
+n=16777216  diamond     torch_compile                ok   median 0.0715 ms
+n=16777216  diamond     triton[BLOCK=1024,warps=4]   ok   median 0.0827 ms
+n=16777216  diamond     triton[BLOCK=2048,warps=4]   ok   median 0.0770 ms
+n=16777216  diamond     triton[BLOCK=4096,warps=8]   ok   median 0.0734 ms
+n=16777216  diamond     triton[BLOCK=8192,warps=8]   ok   median 0.0729 ms
+n=16777216  diamond     cutile[tile=2048]            ok   median 0.1228 ms
+n=67108864  chain8      torch_eager                  ok   median 1.7994 ms
+n=67108864  chain8      torch_compile                ok   median 0.2580 ms
+n=67108864  chain8      triton[BLOCK=1024,warps=4]   ok   median 0.2621 ms
+n=67108864  chain8      triton[BLOCK=2048,warps=4]   ok   median 0.2662 ms
+n=67108864  chain8      triton[BLOCK=4096,warps=8]   ok   median 0.2644 ms
+n=67108864  chain8      triton[BLOCK=8192,warps=8]   ok   median 0.2656 ms
+n=67108864  chain8      cutile[tile=2048]            ok   median 0.2623 ms
+n=67108864  sumchain    torch_eager                  ok   median 1.0775 ms
+n=67108864  sumchain    torch_compile                ok   median 0.1804 ms
+n=67108864  sumchain    triton[BLOCK=1024,warps=4]   ok   median 0.1978 ms
+n=67108864  sumchain    triton[BLOCK=2048,warps=4]   ok   median 0.1789 ms
+n=67108864  sumchain    triton[BLOCK=4096,warps=8]   ok   median 0.1775 ms
+n=67108864  sumchain    triton[BLOCK=8192,warps=8]   ok   median 0.1776 ms
+n=67108864  sumchain    cutile[tile=2048]            ok   median 0.3368 ms
+n=67108864  meancenter  torch_eager                  ok   median 0.3116 ms
+n=67108864  meancenter  torch_compile                ok   median 0.2682 ms
+n=67108864  meancenter  triton[BLOCK=1024,warps=4]   ok   median 0.3259 ms
+n=67108864  meancenter  triton[BLOCK=2048,warps=4]   ok   median 0.2752 ms
+n=67108864  meancenter  triton[BLOCK=4096,warps=8]   ok   median 0.2703 ms
+n=67108864  meancenter  triton[BLOCK=8192,warps=8]   ok   median 0.2711 ms
+n=67108864  meancenter  cutile[tile=2048]            ok   median 0.4635 ms
+n=67108864  diamond     torch_eager                  ok   median 1.5590 ms
+n=67108864  diamond     torch_compile                ok   median 0.2699 ms
+n=67108864  diamond     triton[BLOCK=1024,warps=4]   ok   median 0.3255 ms
+n=67108864  diamond     triton[BLOCK=2048,warps=4]   ok   median 0.2756 ms
+n=67108864  diamond     triton[BLOCK=4096,warps=8]   ok   median 0.2703 ms
+n=67108864  diamond     triton[BLOCK=8192,warps=8]   ok   median 0.2701 ms
+n=67108864  diamond     cutile[tile=2048]            ok   median 0.4701 ms
+wrote /workspace/hammer/run2/results_python.json (140 rows, 0 failed)
+python_harness exit=0
+wrote /workspace/hammer/run2/part8_tables.md
+collect exit=0
+
+exit statuses (a non-zero status means some rows failed; the JSON still holds every row):
+build_cuda exit=0
+build_gemm exit=0
+cuda_harness exit=1
+gemm_harness exit=0
+python_harness exit=0
+collect exit=0
+done: /workspace/hammer/run2
