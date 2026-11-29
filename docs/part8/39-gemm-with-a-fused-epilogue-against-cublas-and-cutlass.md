@@ -1,5 +1,14 @@
 # Chapter 39: GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
 
+<!-- hammer:figure:opener-39:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![GEMM with a Fused Epilogue Against cuBLAS and CUTLASS](../images/openers/39.svg?v=5161b6a3763a)](../images/openers/39.svg?v=5161b6a3763a)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-39:end -->
+
 CUDA Hammer's IR has no matrix multiply. This chapter does not pretend otherwise. It measures the one idea from Part 3 that *does* transfer to GEMM, **epilogue fusion**, and it puts a number on the distance between a compiler-generated tiled SGEMM and the libraries a practitioner would call. Claim C7 has no speed pass condition: the expected result is that CUDA Hammer is far behind, and the chapter exists so that the distance is stated rather than avoided.
 
 !!! success "H100 execution — November 28, 2026 (US Eastern)"
@@ -350,6 +359,83 @@ static std::string gemmKernelV2(const std::vector<std::string>& epi, const std::
     return k;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Chapter 42: ONE shape-aware tile, v2_t64x128. Everything of v2 is kept (128-bit loads, padded transposed A tile, conflict-free
+// 4-wide shared-memory reads, register prefetch plus double buffer, ONE barrier per K tile, the same fused epilogue); only the
+// tile changes, from 128x128 to 64x128 (BM = 64, BN = 128, BK = 8). Each of the 256 threads now owns a 4x8 accumulator (rows
+// ty*4..ty*4+3, columns tx*4..+3 and 64+tx*4..+3) instead of 8x8, so the block needs half the A tile: only threads 0..127 load A.
+// The reason for the tile is arithmetic, not a measurement: at 1024^3 a 128x128 tile launches 64 blocks on a 132-SM GPU and a 64x128
+// tile launches 128. The price is a smaller register tile (32 FFMAs per 12 shared-memory operands per K step instead of 64 per 16).
+// Same dispatch rule as v2: K % 4 == 0, N % 4 == 0 and 16-byte aligned operands, otherwise the original scalar t128x128 kernel.
+// ---------------------------------------------------------------------------------------------
+static std::string gemmKernelV2T64(const std::vector<std::string>& epi, const std::string& fin) {
+    const std::string name = "hammer_gemm_v2_t64x128";
+    std::string k;
+    k += "// config v2_t64x128 (Chapter 42): tile 64x128x8, 4x8 per thread, 256 threads/block, only threads 0..127 load A, 128-bit loads, register prefetch + double buffer\n";
+    k += "__global__ void __launch_bounds__(256, 2) " + name + "_vec(const float* __restrict__ A, const float* __restrict__ B, const float* __restrict__ bias, float* __restrict__ C, int M, int N, int K) {\n";
+    k += "    constexpr int BM = 64, BN = 128, BK = 8, PAD = 4;\n";
+    k += "    __shared__ __align__(16) float As[2][BK][BM + PAD];\n    __shared__ __align__(16) float Bs[2][BK][BN];\n";
+    k += "    const int tilesN = (N + BN - 1) / BN;\n";
+    k += "    const int rowBase = (static_cast<int>(blockIdx.x) / tilesN) * BM, colBase = (static_cast<int>(blockIdx.x) % tilesN) * BN;\n";
+    k += "    const int tid = threadIdx.x, tx = tid & 15, ty = tid >> 4;\n";
+    k += "    const bool aLd = tid < 128;                               // the A tile is 64 rows x 2 float4 = 128 loads\n";
+    k += "    const int aRow = (tid >> 1) & 63, aK = (tid & 1) * 4;\n";
+    k += "    const int bRow = tid >> 5, bCol = (tid & 31) * 4;       // B tile: 8 rows x 32 float4\n";
+    k += "    const bool aRowOk = rowBase + aRow < M, bColOk = colBase + bCol < N;\n";
+    k += "    const float* aPtr = A + static_cast<size_t>(aRowOk ? rowBase + aRow : 0) * K + aK;\n";
+    k += "    const float* bPtr = B + static_cast<size_t>(bRow) * N + (bColOk ? colBase + bCol : 0);\n";
+    k += "    float acc[4][8];\n#pragma unroll\n    for (int i = 0; i < 4; ++i)\n#pragma unroll\n        for (int j = 0; j < 8; ++j) acc[i][j] = 0.0f;\n";
+    k += "    const float4 z = make_float4(0.0f, 0.0f, 0.0f, 0.0f);\n";
+    k += "    float4 ra = (aLd && aRowOk && aK < K) ? *reinterpret_cast<const float4*>(aPtr) : z;\n";
+    k += "    float4 rb = (bColOk && bRow < K) ? *reinterpret_cast<const float4*>(bPtr) : z;\n";
+    k += "    if (aLd) { As[0][aK + 0][aRow] = ra.x; As[0][aK + 1][aRow] = ra.y; As[0][aK + 2][aRow] = ra.z; As[0][aK + 3][aRow] = ra.w; }\n";
+    k += "    *reinterpret_cast<float4*>(&Bs[0][bRow][bCol]) = rb;\n    __syncthreads();\n";
+    k += "    const int tiles = (K + BK - 1) / BK;\n    int cur = 0;\n";
+    k += "    for (int t = 0; t < tiles; ++t) {\n";
+    k += "        const bool more = t + 1 < tiles;\n";
+    k += "        if (more) {\n            const int k0 = (t + 1) * BK;\n";
+    k += "            aPtr += BK; bPtr += static_cast<size_t>(BK) * N;   // advance the two operand pointers one K tile (no per-tile index arithmetic)\n";
+    k += "            ra = (aLd && aRowOk && k0 + aK < K) ? *reinterpret_cast<const float4*>(aPtr) : z;\n";
+    k += "            rb = (bColOk && k0 + bRow < K) ? *reinterpret_cast<const float4*>(bPtr) : z;\n        }\n";
+    k += "#pragma unroll\n        for (int kk = 0; kk < BK; ++kk) {\n";
+    k += "            const float4 a0 = *reinterpret_cast<const float4*>(&As[cur][kk][ty * 4]);\n";
+    k += "            const float4 b0 = *reinterpret_cast<const float4*>(&Bs[cur][kk][tx * 4]);\n";
+    k += "            const float4 b1 = *reinterpret_cast<const float4*>(&Bs[cur][kk][64 + tx * 4]);\n";
+    k += "            const float af[4] = {a0.x, a0.y, a0.z, a0.w};\n";
+    k += "            const float bf[8] = {b0.x, b0.y, b0.z, b0.w, b1.x, b1.y, b1.z, b1.w};\n";
+    k += "#pragma unroll\n            for (int i = 0; i < 4; ++i)\n#pragma unroll\n                for (int j = 0; j < 8; ++j) acc[i][j] += af[i] * bf[j];\n        }\n";
+    k += "        if (more) {\n            const int nx = cur ^ 1;\n";
+    k += "            if (aLd) { As[nx][aK + 0][aRow] = ra.x; As[nx][aK + 1][aRow] = ra.y; As[nx][aK + 2][aRow] = ra.z; As[nx][aK + 3][aRow] = ra.w; }\n";
+    k += "            *reinterpret_cast<float4*>(&Bs[nx][bRow][bCol]) = rb;\n            __syncthreads();\n            cur = nx;\n        }\n    }\n";
+    k += "    // ---- fused epilogue, generated from the FusedElementwise node, once per lane of each 128-bit store ----\n";
+    k += "#pragma unroll\n    for (int i = 0; i < 4; ++i) {\n";
+    k += "        const int gr = rowBase + ty * 4 + i;\n        if (gr >= M) continue;\n";
+    k += "#pragma unroll\n        for (int h = 0; h < 2; ++h) {\n";
+    k += "            const int gc = colBase + h * 64 + tx * 4;\n            if (gc >= N) continue;   // N % 4 == 0: the whole float4 is in range\n";
+    k += "            const float4 bv = *reinterpret_cast<const float4*>(bias + gc);\n            float4 o;\n";
+    const char* lanes[4] = {"x", "y", "z", "w"};
+    for (int l = 0; l < 4; ++l) {
+        k += "            {\n";
+        for (const std::string& line : epi) {
+            std::string t = std::regex_replace(line, std::regex("\\baccv\\b"), "acc[i][h * 4 + " + std::to_string(l) + "]");
+            t = std::regex_replace(t, std::regex("bias\\[gc\\]"), std::string("bv.") + lanes[l]);
+            t = std::regex_replace(t, std::regex("\\bep([0-9]+)\\b"), "ep$1_" + std::to_string(l));
+            k += "                " + t + "\n";
+        }
+        std::string f = std::regex_replace(fin, std::regex("\\bep([0-9]+)\\b"), "ep$1_" + std::to_string(l));
+        k += std::string("                o.") + lanes[l] + " = " + f + ";\n            }\n";
+    }
+    k += "            *reinterpret_cast<float4*>(C + static_cast<size_t>(gr) * N + gc) = o;\n        }\n    }\n}\n";
+    k += "// Which kernel the last v2_t64x128 launch used (1 = the 64x128 128-bit kernel, 0 = the original scalar t128x128 kernel).\n";
+    k += "static int hammer_gemm_v2t64_last_path = -1;\n";
+    k += "inline void " + name + "_launch(const float* A, const float* B, const float* bias, float* C, int M, int N, int K, cudaStream_t st) {\n";
+    k += "    const bool aligned = ((reinterpret_cast<std::uintptr_t>(A) | reinterpret_cast<std::uintptr_t>(B) | reinterpret_cast<std::uintptr_t>(bias) | reinterpret_cast<std::uintptr_t>(C)) & 15u) == 0;\n    if (K % 4 == 0 && N % 4 == 0 && aligned) {\n        hammer_gemm_v2t64_last_path = 1;\n";
+    k += "        const long long blocks = static_cast<long long>((M + 63) / 64) * ((N + 127) / 128);\n";
+    k += "        HAMMER_LAUNCH(" + name + "_vec, static_cast<unsigned>(blocks), 256, st, A, B, bias, C, M, N, K);\n    } else {\n";
+    k += "        hammer_gemm_v2t64_last_path = 0;\n        hammer_gemm_t128x128_launch(A, B, bias, C, M, N, K, st);\n    }\n}\n";
+    return k;
+}
+
 int main(int argc, char** argv) {
     std::string outDir = "generated";
     for (int i = 1; i < argc; ++i) {
@@ -373,15 +459,17 @@ int main(int argc, char** argv) {
     src += "#ifndef HAMMER_LAUNCH\n#define HAMMER_LAUNCH(kernel, grid, block, stream, ...) kernel<<<(grid), (block), 0, (stream)>>>(__VA_ARGS__)\n#endif\n\n";
     for (const GemmConfig& c : cfgs) src += gemmKernel(c, epi, fin) + "\n";
     src += gemmKernelV2(epi, fin) + "\n";
+    src += gemmKernelV2T64(epi, fin) + "\n";
     src += "struct HammerGemmConfig { const char* name; void (*launch)(const float*, const float*, const float*, float*, int, int, int, cudaStream_t); int bm, bn, bk, tm, tn; };\n";
     src += "static const HammerGemmConfig hammer_gemm_configs[] = {\n";
     for (const GemmConfig& c : cfgs)
         src += "    {\"" + c.name + "\", hammer_gemm_" + c.name + "_launch, " + std::to_string(c.BM) + ", " + std::to_string(c.BN) + ", " +
                std::to_string(c.BK) + ", " + std::to_string(c.TM) + ", " + std::to_string(c.TN) + "},\n";
     src += "    {\"v2_t128x128\", hammer_gemm_v2_t128x128_launch, 128, 128, 8, 8, 8},\n";
-    src += "};\nstatic const int hammer_gemm_num_configs = " + std::to_string(cfgs.size() + 1) + ";\n";
+    src += "    {\"v2_t64x128\", hammer_gemm_v2_t64x128_launch, 64, 128, 8, 4, 8},\n";
+    src += "};\nstatic const int hammer_gemm_num_configs = " + std::to_string(cfgs.size() + 2) + ";\n";
     std::ofstream(outDir + "/hammer_gemm_generated.cuh") << src;
-    std::printf("wrote %s/hammer_gemm_generated.cuh (%zu configurations)\n", outDir.c_str(), cfgs.size() + 1);
+    std::printf("wrote %s/hammer_gemm_generated.cuh (%zu configurations)\n", outDir.c_str(), cfgs.size() + 2);
     return 0;
 }
 ```
@@ -424,7 +512,9 @@ int main() {
     // Ragged in every way, and the multiples-of-four shapes the 128-bit v2 kernel is selected for (including ragged M, one-row and
     // one-K-tile cases, and a tile boundary exactly on the matrix edge).
     struct Shape3 { int M, N, K; } shapes[] = {{100, 70, 50}, {129, 65, 33}, {64, 64, 64},
-        {128, 128, 8}, {256, 384, 64}, {132, 260, 36}, {100, 72, 52}, {4, 4, 4}, {129, 132, 12}, {1, 4, 4}, {300, 132, 100}};
+        {128, 128, 8}, {256, 384, 64}, {132, 260, 36}, {100, 72, 52}, {4, 4, 4}, {129, 132, 12}, {1, 4, 4}, {300, 132, 100},
+        // Chapter 42 (the 64x128 tile): a block row exactly on the matrix edge, one row past it, a single K tile, and a column tile that is half empty
+        {64, 128, 8}, {65, 128, 8}, {63, 132, 12}, {192, 128, 64}, {130, 260, 36}};
     int runs = 0, failed = 0;
     std::printf("=== Chapter 39 and 41: GEMM CPU-shim correctness run ===\n\n");
     for (int misaligned = 0; misaligned < 2; ++misaligned) {
@@ -448,7 +538,8 @@ int main() {
             std::vector<float> out(C.begin() + kCanary, C.end() - kCanary);
             CheckResult r = checkOutput(out, ref);
             const bool intact = canariesIntact(C) && canariesIntact(A) && canariesIntact(B) && canariesIntact(bias);
-            const char* path = std::string(c.name) == "v2_t128x128" ? (hammer_gemm_v2_last_path == 1 ? " [128-bit kernel]" : " [scalar fallback]") : "";
+            const char* path = std::string(c.name) == "v2_t128x128" ? (hammer_gemm_v2_last_path == 1 ? " [128-bit kernel]" : " [scalar fallback]")
+                             : std::string(c.name) == "v2_t64x128" ? (hammer_gemm_v2t64_last_path == 1 ? " [64x128 128-bit kernel]" : " [scalar fallback]") : "";
             std::printf("M=%-4d N=%-4d K=%-4d  %-12s worst-rel-error %.3e  %s%s%s\n", s.M, s.N, s.K, c.name, r.worstRel,
                         (r.ok && intact) ? "PASS" : "FAIL", intact ? "" : " (a canary was overwritten)", path);
             ++runs; if (!(r.ok && intact)) ++failed;
@@ -486,7 +577,8 @@ int main() {
 //        nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated -DHAMMER_WITH_CUTLASS -I$CUTLASS/include \
 //             113_bench_gemm.cu -lcublas -lcublasLt -o bench_gemm
 //        (omit -DHAMMER_WITH_CUTLASS and the -I to build without CUTLASS)
-// Run:   ./bench_gemm --json results_gemm.json [--sizes 1024,2048,4096] [--reps 20]
+// Run:   ./bench_gemm --json results_gemm.json [--sizes 1024,2048,4096 | --shapes 1024x1024x1024,1x14336x4096] [--reps 20]
+//        --shapes (Chapter 42) takes MxNxK triples and replaces --sizes; the correctness probe and the timing loop are unchanged.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -647,13 +739,23 @@ static std::string jsonEscape(const std::string& s) {
 }
 
 int main(int argc, char** argv) {
-    std::vector<int> sizes = {1024, 2048, 4096};
+    struct ShapeMNK { int M, N, K; };
+    std::vector<ShapeMNK> shapes = {{1024, 1024, 1024}, {2048, 2048, 2048}, {4096, 4096, 4096}};
     int reps = 20, warm = 3;
     std::string jsonPath = "results_gemm.json";
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", a.c_str()); std::exit(2); } return argv[++i]; };
-        if (a == "--sizes") { sizes.clear(); std::stringstream ss(next()); std::string t; while (std::getline(ss, t, ',')) sizes.push_back(std::stoi(t)); }
+        if (a == "--sizes") { shapes.clear(); std::stringstream ss(next()); std::string t; while (std::getline(ss, t, ',')) { const int v = std::stoi(t); shapes.push_back({v, v, v}); } }
+        else if (a == "--shapes") {
+            shapes.clear(); std::stringstream ss(next()); std::string t;
+            while (std::getline(ss, t, ',')) {
+                int m = 0, n = 0, k = 0; char x1 = 0, x2 = 0; std::stringstream ts(t);
+                if (!(ts >> m >> x1 >> n >> x2 >> k) || x1 != 'x' || x2 != 'x' || m <= 0 || n <= 0 || k <= 0 || !ts.eof()) { std::fprintf(stderr, "bad shape '%s' (expected MxNxK)\n", t.c_str()); return 2; }
+                shapes.push_back({m, n, k});
+            }
+            if (shapes.empty()) { std::fprintf(stderr, "--shapes needs at least one MxNxK\n"); return 2; }
+        }
         else if (a == "--reps") reps = std::stoi(next());
         else if (a == "--warmup") warm = std::stoi(next());
         else if (a == "--json") jsonPath = next();
@@ -687,8 +789,9 @@ int main(int argc, char** argv) {
     checkpoint();
     bool firstRow = true; int failures = 0, timed = 0;
 
-    for (int sz : sizes) {
-        const int M = sz, N = sz, K = sz;
+    for (const ShapeMNK& shp : shapes) {
+        const int M = shp.M, N = shp.N, K = shp.K;
+        const std::string label = (M == N && N == K) ? std::to_string(M) : std::to_string(M) + "x" + std::to_string(N) + "x" + std::to_string(K);
         std::vector<float> hA = benchVector(static_cast<long long>(M) * K, 21), hB = benchVector(static_cast<long long>(K) * N, 22), hBias = benchVector(N, 23);
         float *dA, *dB, *dBias, *dC;
         CK(cudaMalloc(&dA, hA.size() * 4)); CK(cudaMalloc(&dB, hB.size() * 4)); CK(cudaMalloc(&dBias, hBias.size() * 4)); CK(cudaMalloc(&dC, static_cast<size_t>(M) * N * 4));
@@ -768,10 +871,10 @@ int main(int argc, char** argv) {
                 double med = ms[ms.size() / 2];
                 js << ", \"median_ms\": " << med << ", \"min_ms\": " << ms.front() << ", \"p10_ms\": " << ms[ms.size() / 10] << ", \"p90_ms\": " << ms[(ms.size() * 9) / 10]
                    << ", \"reps\": " << ms.size() << ", \"gflops\": " << flops / (med * 1e-3) / 1e9;
-                std::printf("%5d  %-26s %-4s ok    median %9.4f ms  %9.1f GFLOP/s\n", sz, s.name.c_str(), s.precision.c_str(), med, flops / (med * 1e-3) / 1e9);
+                std::printf("%-14s %-26s %-4s ok    median %9.4f ms  %9.1f GFLOP/s\n", label.c_str(), s.name.c_str(), s.precision.c_str(), med, flops / (med * 1e-3) / 1e9);
             } else {
                 js << ", \"note\": \"" << jsonEscape(note) << "\"";
-                std::printf("%5d  %-26s %-4s FAIL  %s\n", sz, s.name.c_str(), s.precision.c_str(), note.c_str());
+                std::printf("%-14s %-26s %-4s FAIL  %s\n", label.c_str(), s.name.c_str(), s.precision.c_str(), note.c_str());
             }
             js << "}";
             checkpoint();

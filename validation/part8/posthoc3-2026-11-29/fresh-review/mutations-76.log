@@ -1,0 +1,157 @@
+baseline: 138 plan runs, 0 failed
+baseline: 58 Chapter 42 CPU checks, 0 failed
+
+CAUGHT    v1: final chain8 term is dropped
+          1 substitution(s); 1 of 138 plan runs failed: chain8_fused_v1_n4096@4096
+CAUGHT    unfused_v2: elementwise multiplication is dropped
+          3 substitution(s); 2 of 138 plan runs failed: chain8_unfused_v2@259, chain8_unfused_v2@4099
+CAUGHT    stream: final vector is not written
+          1 substitution(s); 6 of 138 plan runs failed: stream_hand_fused_w1@256, stream_hand_fused_w2@256, stream_hand_fused_w4@256, stream_hand_fused_w1@4096, stream_hand_fused_w2@4096, stream_hand_fused_w4@4096
+CAUGHT    sumchain: every block overwrites the sum instead of atomicAdd
+          2 substitution(s); 3 of 138 plan runs failed: sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
+CAUGHT    sumchain: the reduction contributes nothing
+          2 substitution(s); 4 of 138 plan runs failed: sumchain_fused_v2@256, sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
+CAUGHT    sumchain: every block is counted twice
+          2 substitution(s); 4 of 138 plan runs failed: sumchain_fused_v2@256, sumchain_fused_v2@259, sumchain_fused_v2@4096, sumchain_fused_v2@4099
+CAUGHT    sumchain: the last grid-stride iteration is skipped (vector path)
+          1 substitution(s); 1 of 138 plan runs failed: sumchain_fused_v2@4096
+CAUGHT    sumchain: the ragged tail is skipped (scalar path)
+          1 substitution(s); 1 of 138 plan runs failed: sumchain_fused_v2@4099
+CAUGHT    chain8: the last elementwise term is dropped (vector path)
+          4 substitution(s); 2 of 138 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
+CAUGHT    chain8: the last elementwise term is dropped (scalar path)
+          1 substitution(s); 2 of 138 plan runs failed: chain8_fused_v2@259, chain8_fused_v2@4099
+CAUGHT    chain8: the last vector is skipped
+          1 substitution(s); 2 of 138 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
+CAUGHT    diamond: y = s (the elementwise term t5*b is dropped)
+          1 substitution(s); 4 of 138 plan runs failed: diamond_fused_v2@259, diamond_fused_v2@4099
+CAUGHT    diamond: y = s (the elementwise term is dropped, vector path)
+          4 substitution(s); 4 of 138 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@4096
+CAUGHT    diamond: the sum is dropped
+          2 substitution(s); 8 of 138 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@259, diamond_fused_v2@4096, diamond_fused_v2@4099
+CAUGHT    meancenter: the mean is dropped
+          2 substitution(s); 4 of 138 plan runs failed: meancenter_fused_v2@256, meancenter_fused_v2@259, meancenter_fused_v2@4096, meancenter_fused_v2@4099
+CAUGHT    hand: only lane 1 of the final warp-shuffle reduction writes (wrong lane)
+          1 substitution(s); 60 of 138 plan runs failed: diamond_hand_unfused@256, diamond_hand_fused_w1@256, diamond_hand_fused_w2@256, diamond_hand_fused_w4@256, diamond_hand_fused_rev_w1@256, diamond_hand_fused_rev_w2@256 ...
+CAUGHT    hand: meancenter forgets to subtract the mean (vector path)
+          1 substitution(s); 6 of 138 plan runs failed: meancenter_hand_fused_w1@256, meancenter_hand_fused_w2@256, meancenter_hand_fused_w4@256, meancenter_hand_fused_w1@4096, meancenter_hand_fused_w2@4096, meancenter_hand_fused_w4@4096
+CAUGHT    hand: diamond output drops t5*b
+          2 substitution(s); 12 of 138 plan runs failed: diamond_hand_fused_w1@256, diamond_hand_fused_w2@256, diamond_hand_fused_w4@256, diamond_hand_fused_rev_w1@256, diamond_hand_fused_rev_w2@256, diamond_hand_fused_rev_w4@256 ...
+CAUGHT    hand: diamond output re-reads the first wave on later grid-stride iterations
+          2 substitution(s); 2 of 138 plan runs failed: diamond_hand_fused_w1@4096, diamond_hand_fused_rev_w1@4096
+CAUGHT    diamond: output re-reads the first wave on later grid-stride iterations (vector path)
+          1 substitution(s); 2 of 138 plan runs failed: diamond_fused_v2@4096
+CAUGHT    sumchain: the grid-stride step is doubled (vector path skips every other wave)
+          1 substitution(s); 1 of 138 plan runs failed: sumchain_fused_v2@4096
+CAUGHT    meancenter: the grid-stride step is doubled (vector path skips every other wave)
+          2 substitution(s); 1 of 138 plan runs failed: meancenter_fused_v2@4096
+CAUGHT    diamond: the accumulator is never zeroed before the reduction
+          1 substitution(s); 8 of 138 plan runs failed: diamond_fused_v2@256, diamond_fused_v2@259, diamond_fused_v2@4096, diamond_fused_v2@4099
+CAUGHT    hand: sumchain fused forgets to zero its accumulator
+          1 substitution(s); 12 of 138 plan runs failed: sumchain_hand_fused_w1@256, sumchain_hand_fused_w2@256, sumchain_hand_fused_w4@256, sumchain_hand_fused_w1@259, sumchain_hand_fused_w2@259, sumchain_hand_fused_w4@259 ...
+CAUGHT    chain8: one output element is NaN (scalar path)
+          1 substitution(s); 2 of 138 plan runs failed: chain8_fused_v2@259, chain8_fused_v2@4099
+CAUGHT    chain8: one output element is NaN (vector path)
+          1 substitution(s); 2 of 138 plan runs failed: chain8_fused_v2@256, chain8_fused_v2@4096
+CAUGHT    remat diamond: the recomputed chain in the output kernel loses an add (vector path)
+          1 substitution(s); 6 of 138 plan runs failed: diamond_fused_v2_remat@256, diamond_fused_v2_remat@4096
+CAUGHT    remat diamond: the output kernel re-reads the first wave on later iterations (vector path)
+          1 substitution(s); 3 of 138 plan runs failed: diamond_fused_v2_remat@4096
+CAUGHT    remat diamond: the sum accumulator is never zeroed
+          1 substitution(s); 12 of 138 plan runs failed: diamond_fused_v2_remat@256, diamond_fused_v2_remat@259, diamond_fused_v2_remat@4096, diamond_fused_v2_remat@4099
+CAUGHT    remat diamond: the output drops the reduction result s (vector path)
+          1 substitution(s); 6 of 138 plan runs failed: diamond_fused_v2_remat@256, diamond_fused_v2_remat@4096
+CAUGHT    remat diamond: the recomputed chain in the SUM kernel loses a multiply (scalar path)
+          1 substitution(s); 6 of 138 plan runs failed: diamond_fused_v2_remat@259, diamond_fused_v2_remat@4099
+CAUGHT    remat_rev diamond: the reversed index is off by one (vector path)
+          1 substitution(s); 4 of 138 plan runs failed: diamond_fused_v2_remat_rev@256, diamond_fused_v2_remat_rev@4096
+CAUGHT    remat_rev diamond: the reversed index is off by one (scalar path)
+          1 substitution(s); 4 of 138 plan runs failed: diamond_fused_v2_remat_rev@259, diamond_fused_v2_remat_rev@4099
+CAUGHT    hand_rev diamond: the reversed index is off by one (vector path)
+          1 substitution(s); 6 of 138 plan runs failed: diamond_hand_fused_rev_w1@256, diamond_hand_fused_rev_w2@256, diamond_hand_fused_rev_w4@256, diamond_hand_fused_rev_w1@4096, diamond_hand_fused_rev_w2@4096, diamond_hand_fused_rev_w4@4096
+CAUGHT    hand_rev diamond: the reversed output re-reads the first wave on later iterations (scalar path)
+          1 substitution(s); 3 of 138 plan runs failed: diamond_hand_fused_rev_w1@4099, diamond_hand_fused_rev_w2@4099, diamond_hand_fused_rev_w4@4099
+CAUGHT    gemm v2: the A K-tail guard is dropped on the prefetch
+          1 substitution(s); 6 of 160 plan runs failed: M=132@N=260, M=100@N=72, M=129@N=132, M=300@N=132, M=63@N=132, M=130@N=260
+CAUGHT    gemm v2: the prefetch is stored into the buffer being read
+          2 substitution(s); 18 of 160 plan runs failed: M=64@N=64, M=64@N=64, M=256@N=384, M=256@N=384, M=132@N=260, M=132@N=260 ...
+CAUGHT    gemm v2: the last K tile is skipped
+          2 substitution(s); 18 of 160 plan runs failed: M=64@N=64, M=64@N=64, M=256@N=384, M=256@N=384, M=132@N=260, M=132@N=260 ...
+CAUGHT    gemm v2: the second B sub-tile reads the first
+          2 substitution(s); 22 of 160 plan runs failed: M=128@N=128, M=128@N=128, M=256@N=384, M=256@N=384, M=132@N=260, M=132@N=260 ...
+CAUGHT    gemm v2: the column guard of the epilogue is off by one (writes past C)
+          2 substitution(s); 18 of 160 plan runs failed: M=64@N=64, M=64@N=64, M=132@N=260, M=132@N=260, M=100@N=72, M=100@N=72 ...
+CAUGHT    gemm v2: the epilogue loses its ReLU on lane x
+          2 substitution(s); 26 of 160 plan runs failed: M=64@N=64, M=64@N=64, M=128@N=128, M=128@N=128, M=256@N=384, M=256@N=384 ...
+CAUGHT    remat rule: the strict inequality becomes <= (the tie graph would be cloned)
+          1 substitution(s); generator exit status 1; FAIL k=3, F=2: three uses of a two-input cone must be refused (the boundary k*F == F+1+k): cones=1 (expected 0; FAIL tie, k=2, F=3: t=a*c+d, all inputs full-size, rule says keep (6 < 6 is false): cones=1 (expected 0), wors; FAILED: fusion changed a result
+CAUGHT    remat rule: the F term is dropped from the materialise cost
+          1 substitution(s); generator exit status 1; FAIL k=2, F=2: t=a*c+a feeds sum and y: cones=0 (expected 1), worst difference 0.000000, k=2 F=2 k*F=4 vs F+1+; FAILED: fusion changed a result
+CAUGHT    remat rule: the write-back term is dropped from the materialise cost
+          1 substitution(s); generator exit status 1; FAIL k=2, F=2: t=a*c+a feeds sum and y: cones=0 (expected 1), worst difference 0.000000, k=2 F=2 k*F=4 vs F+1+; FAILED: fusion changed a result
+CAUGHT    remat rule: every candidate is profitable (the rule is bypassed)
+          1 substitution(s); generator exit status 1; FAIL k=3, F=2: three uses of a two-input cone must be refused (the boundary k*F == F+1+k): cones=1 (expected 0; FAIL tie, k=2, F=3: t=a*c+d, all inputs full-size, rule says keep (6 < 6 is false): cones=1 (expected 0), wors; FAIL lose, k=2, F=4: t=a*c+d*e, all inputs full-size, rule says keep (8 < 7 is false): cones=1 (expected 0), w
+CAUGHT    remat rule: forcing also skips the legality checks (the cone-size limit)
+          1 substitution(s); generator exit status 1; FAIL a 33-op cone is over the size limit: refused even when forced: cones=1 (expected 0), worst difference 0.0; FAILED: fusion changed a result
+CAUGHT    remat rule: a Sum may be cloned
+          1 substitution(s); generator exit status 1; FAIL a reduction feeding a cone is a frontier input, never part of the clone: cones=1 (expected 1), worst diff; FAILED: fusion changed a result
+CAUGHT    remat traffic count ignores the output write
+          1 substitution(s); generator exit status 1; FAIL k=2, F=2: t=a*c+a feeds sum and y: cones=1 (expected 1), worst difference 0.000000, k=2 F=2 k*F=4 vs F+1+; FAIL tie, k=2, F=3: t=a*c+d, all inputs full-size, rule says keep (6 < 6 is false): cones=0 (expected 0), wors; FAIL lose, k=2, F=4: t=a*c+d*e, all inputs full-size, rule says keep (8 < 7 is false): cones=0 (expected 0), w
+CAUGHT    gemm t64: every thread stores the A tile (threads 128..255 overwrite it with zeros)
+          1 substitution(s); 14 of 160 plan runs failed: M=64@N=64, M=128@N=128, M=256@N=384, M=132@N=260, M=100@N=72, M=4@N=4 ...
+CAUGHT    gemm t64: the epilogue row map uses the wrong stride (ty * 2)
+          1 substitution(s); 13 of 160 plan runs failed: M=64@N=64, M=128@N=128, M=256@N=384, M=132@N=260, M=100@N=72, M=4@N=4 ...
+CAUGHT    gemm t64: the grid has one block row too few when M is not a multiple of 64
+          1 substitution(s); 3 of 160 plan runs failed: M=129@N=132, M=1@N=4, M=65@N=128
+CAUGHT    gemm t64: the A K-tail guard is dropped on the prefetch
+          1 substitution(s); 6 of 160 plan runs failed: M=132@N=260, M=100@N=72, M=129@N=132, M=300@N=132, M=63@N=132, M=130@N=260
+CAUGHT    gemm t64: two rows of the 4-row register tile use the same A value
+          1 substitution(s); 13 of 160 plan runs failed: M=64@N=64, M=128@N=128, M=256@N=384, M=132@N=260, M=100@N=72, M=4@N=4 ...
+CAUGHT    lt: the transpose flags are swapped
+          1 substitution(s); 1 of 0 plan runs failed: CRASH@rc=-10
+CAUGHT    lt: m and n are swapped in the library call
+          1 substitution(s); 1 of 0 plan runs failed: CRASH@rc=-11
+CAUGHT    lt: the weight and the activation swap operand roles
+          1 substitution(s); 14 of 65 plan runs failed: row-major -> column-major mapping: transa=T, transb=N, m=N, n=M, k=K,, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: rou, dispatcher -> stub (column-major execution) matches the reference: ove, dispatcher -> stub (column-major execution) matches the reference: can ...
+CAUGHT    lt: lda ignores the padded weight stride
+          1 substitution(s); 1 of 65 plan runs failed: padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches
+CAUGHT    lt: ldb ignores the padded activation stride
+          1 substitution(s); 1 of 65 plan runs failed: padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches
+CAUGHT    lt: ldd ignores the padded output stride
+          1 substitution(s); 2 of 65 plan runs failed: padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches, padded leading dimensions: the padding columns of y are never written
+CAUGHT    lt: the plan key drops the operand alignments
+          1 substitution(s); 6 of 65 plan runs failed: a 2-byte-aligned x pointer is a different key from a 256-byte-aligned, a 4-byte-aligned W pointer is a different key, an 8-byte-aligned y pointer is a different key, peek() never creates a plan, and returns the executing plan once it ex, a different workspace allowance is a different key, an unsupported key is cached too: ten calls ask the library once
+CAUGHT    lt: the plan key drops the leading dimensions
+          1 substitution(s); 7 of 65 plan runs failed: a different leading dimension is a different key, a 2-byte-aligned x pointer is a different key from a 256-byte-aligned, a 4-byte-aligned W pointer is a different key, an 8-byte-aligned y pointer is a different key, peek() never creates a plan, and returns the executing plan once it ex, a different workspace allowance is a different key ...
+CAUGHT    lt: the plan key drops the workspace allowance
+          1 substitution(s); 2 of 65 plan runs failed: a different workspace allowance is a different key, an unsupported key is cached too: ten calls ask the library once
+CAUGHT    lt: a plan is created on every call (nothing is cached)
+          1 substitution(s); 10 of 65 plan runs failed: 1000 identical calls create exactly one plan (999 hits), a different leading dimension is a different key, a 2-byte-aligned x pointer is a different key from a 256-byte-aligned, a 4-byte-aligned W pointer is a different key, an 8-byte-aligned y pointer is a different key, peek() never creates a plan, and returns the executing plan once it ex ...
+CAUGHT    lt: a missing algorithm is not cached, so the library is asked again
+          1 substitution(s); 1 of 65 plan runs failed: an unsupported key is cached too: ten calls ask the library once
+CAUGHT    lt: one workspace is shared by every stream
+          1 substitution(s); 4 of 65 plan runs failed: same plan, two streams: two different workspaces, same plan, same stream: the same workspace is reused, destroying the dispatcher frees every workspace, four threads, 2000 calls, one key: exactly one plan, two workspaces (o
+CAUGHT    lt: the workspace is allocated at half the allowance
+          1 substitution(s); 1 of 65 plan runs failed: the workspace allocated and the workspace passed to the library equal
+CAUGHT    lt: the workspace size passed to the library differs from the allowance
+          1 substitution(s); 1 of 65 plan runs failed: the workspace allocated and the workspace passed to the library equal
+CAUGHT    lt: the fallback is never taken
+          1 substitution(s); 1 of 65 plan runs failed: small-alignment shape with the fallback: result matches the reference,
+CAUGHT    lt: the workspaces are never freed
+          1 substitution(s); 1 of 65 plan runs failed: destroying the dispatcher frees every workspace
+CAUGHT    lt: the dispatcher is not thread safe (the cache lock is removed)
+          1 substitution(s); 2 of 65 plan runs failed: four threads, 2000 calls, one key: exactly one plan, two workspaces (o, four threads race on the first call of one key: exactly one plan is cr
+CAUGHT    lt: true alignment looks only at the address, not the row stride
+          1 substitution(s); 2 of 65 plan runs failed: true_alignment: aligned base, stride of 7 elements (14 bytes) -> 2, true_alignment: aligned base, stride of 8 elements (16 bytes) -> 16
+CAUGHT    lt: the checker accepts any error (tolerance made huge)
+          1 substitution(s); 1 of 65 plan runs failed: tolerance is not too loose: an element three BF16 steps off is rejecte
+CAUGHT    lt: the checker skips the bit-exact comparison
+          1 substitution(s); 1 of 65 plan runs failed: checker REJECTS: round-half-away instead of round-to-nearest-even
+CAUGHT    lt: the checker treats a NaN output as a pass
+          1 substitution(s); 1 of 65 plan runs failed: checker REJECTS: row 0 is never written
+CAUGHT    lt: the checker ignores the BF16 overflow-to-infinity rule
+          1 substitution(s); 1 of 65 plan runs failed: checker accepts the correct implementation on all 13 fixtures
+CAUGHT    lt: the reference rounds the exact sum half-away from zero
+          2 substitution(s); 4 of 65 plan runs failed: double -> BF16 equals float -> BF16 on representable ties, checker accepts the correct implementation on all 13 fixtures, checker REJECTS: round-half-away instead of round-to-nearest-even, dispatcher -> stub (column-major execution) matches the reference: rou
+
+76 mutations, 76 caught, 0 missed

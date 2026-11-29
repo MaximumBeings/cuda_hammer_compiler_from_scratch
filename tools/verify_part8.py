@@ -33,7 +33,8 @@ if body(CODE / "hammer_backend_v1.hpp") != lines(CH18, 507, 623):
     errors.append("hammer_backend_v1.hpp differs from lines 507-623 of Chapter 18's 044 listing")
 
 required = ["110_hammer_bench_codegen.cc", "111_bench_cuda.cu", "112_shim_test.cc", "113_bench_gemm.cu", "114_hammer_gemm_codegen.cc",
-            "115_gemm_shim_test.cc", "116_bench_python.py", "117_collect_results.py", "118_mutation_suite.py", "119_gemm_ablation.cu", "119_gemm_ablation.py", "hand_kernels.cuh", "bench_common.hpp",
+            "115_gemm_shim_test.cc", "116_bench_python.py", "117_collect_results.py", "118_mutation_suite.py", "119_gemm_ablation.cu", "119_gemm_ablation.py",
+            "120_lt_gemm_core.hpp", "121_lt_gemm_cublaslt.cuh", "122_bf16_reference.hpp", "123_lt_stub.hpp", "124_lt_self_test.cc", "125_bench_lt_projection.cu", "lt_shapes.hpp", "hand_kernels.cuh", "bench_common.hpp",
             "bench_runtime.hpp", "cuda_shim.hpp", "run_part8_benchmarks.sh"]
 for name in required:
     if not (CODE / name).is_file():
@@ -100,7 +101,7 @@ for page in sorted((ROOT / "docs/part8").glob("*.md")):
     prose = re.sub(r"\b300 microseconds?\b", "SPIN-SETTING", prose)
     for m in re.finditer(r"\b\d+(\.\d+)?\s*(GB/s|TB/s|GiB/s|MB/s|GFLOP/s|TFLOP/s|GFLOPS|TFLOPS|ns|us|µs|μs|ms|milliseconds?|microseconds?|nanoseconds?)(?![\w/])", prose):
         errors.append("%s quotes an unbacked rate/time outside a verified results block: %r" % (page.name, m.group(0)))
-    if not blocks and "RESULTS-PENDING" not in t and page.name[:2] in ("37", "38", "39", "40", "41"):
+    if not blocks and "RESULTS-PENDING" not in t and page.name[:2] in ("37", "38", "39", "40", "41", "42"):
         errors.append(page.name + ": no verified results block or RESULTS-PENDING marker")
 
 if errors:

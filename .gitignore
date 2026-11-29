@@ -15,3 +15,6 @@ _verify_*_bin
 # Raw profiler metadata may contain container credentials; retain privately.
 /validation/part8/results/h100-posthoc2/diagnostics/cublaslt.nsys-rep
 /validation/part8/results/h100-posthoc2/diagnostics/cublaslt.sqlite
+# Publish derived profiler exports; retain raw process-metadata containers privately.
+/validation/part8/results/h100-posthoc3/**/*.nsys-rep
+/validation/part8/results/h100-posthoc3/**/*.sqlite

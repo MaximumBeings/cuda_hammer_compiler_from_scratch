@@ -1,0 +1,11 @@
+baseline: 138 plan runs, 0 failed
+baseline: 65 Chapter 42 CPU checks, 0 failed
+
+CAUGHT    preflight: a failed nonzero workspace allocation reaches the backend
+          1 substitution(s); 2 of 65 plan runs failed: workspace allocation failure returns ERROR without launching, failed workspace allocations are not cached or counted as successful
+CAUGHT    preflight: invalid descriptors and operands are accepted
+          1 substitution(s); 3 of 65 plan runs failed: invalid leading dimension returns ERROR before plan creation, empty dimensions return ERROR before plan creation, null operands return ERROR before plan creation
+CAUGHT    preflight: backend ERROR is counted as an honest refusal
+          1 substitution(s); 1 of 65 plan runs failed: an ERROR with untouched output is not an honest unsupported result
+
+3 mutations, 3 caught, 0 missed

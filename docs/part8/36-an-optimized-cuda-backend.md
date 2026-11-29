@@ -1,5 +1,14 @@
 # Chapter 36: An Optimized CUDA Backend
 
+<!-- hammer:figure:opener-36:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![An Optimized CUDA Backend](../images/openers/36.svg?v=3a1bae99158b)](../images/openers/36.svg?v=3a1bae99158b)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-36:end -->
+
 Chapter 18 introduced itself with an honest sentence: its reductions are "correct, not fastest". Benchmarking that backend against hand-written CUDA would measure the gap between a teaching artifact and an expert, and would say little about the *compiler*. This chapter builds the backend a compiler author would actually ship for the op set CUDA Hammer has, keeps the Chapter 18 backend alongside it for an ablation, and shows how every generated kernel is executed and checked on a CPU before it touches a GPU.
 
 Nothing in the compiler core changes. `hammer_core.hpp` is lines 41-504 of Chapter 18's `044` listing and `hammer_backend_v1.hpp` is lines 507-623 of the same file, copied byte for byte; `tools/verify_part8.py` re-extracts both ranges and fails if either differs. The new code is the v2 emitter in `110_hammer_bench_codegen.cc`.
@@ -961,10 +970,14 @@ struct Plan {
 //   clone iff k * F < F + 1 + k   (so k = 2 allows F <= 2, k >= 3 allows F <= 1), and the cone has <= 32 ops.
 // Legality: Add/Mul/ReLU only; never a Sum, Input or Const; never the output "y"; full-size only.
 // ---------------------------------------------------------------------------------------------
-struct RematStats { int cones = 0, clones = 0; std::string log; };
+struct RematCandidate { std::string name; int uses = 0, F = 0, ops = 0; bool profitable = false, take = false; };
+struct RematStats { int cones = 0, clones = 0; std::string log; std::vector<RematCandidate> cands; };
 
+// force = true skips ONLY the profitability test (the cost rule). Every legality check (Add/Mul/ReLU only, never "y", full-size
+// only, the cone-size limit and the clone budget) still applies, so a forced plan is a plan the rule might have chosen on other
+// shapes, never an illegal one.
 static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long long>& counts, long long N,
-                                     int maxConeOps, RematStats& st) {
+                                     int maxConeOps, RematStats& st, bool force = false) {
     TopoResult topo = topologicalSort(g);
     if (!topo.ok) throw std::runtime_error("remat: graph is not acyclic");
     std::map<int, int> consumers;  // EDGE uses, which is what boundedReductionFusionPass counts
@@ -991,7 +1004,8 @@ static Graph rematerializeCheapCones(const Graph& g, const std::map<int, long lo
         const int k = consumers.at(id);
         const int cost = static_cast<int>(nodes.size()) * (k - 1);
         const bool profitable = k * F < F + 1 + k;
-        const bool take = profitable && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
+        const bool take = (profitable || force) && static_cast<int>(nodes.size()) <= maxConeOps && cost <= cloneBudget;
+        st.cands.push_back({n->debugName, k, F, static_cast<int>(nodes.size()), profitable, take});
         st.log += "  candidate " + n->debugName + ": uses=" + std::to_string(k) + " cone ops=" + std::to_string(nodes.size()) +
                   " full-size inputs F=" + std::to_string(F) + " remat traffic " + std::to_string(k * F) + " vs materialize " +
                   std::to_string(F + 1 + k) + (take ? " -> REMAT\n" : " -> keep\n");
@@ -1123,8 +1137,40 @@ static bool fusionPreservesSemantics(const Workload& w, std::string& report) {
 
 // Self-checks for the rematerialization pass, run at generation time. A held-out set of graphs the pass was NOT
 // designed around, with the decision it must make, and the interpreter comparing every rewritten graph with the
-// original. A wrong decision or a changed answer fails generation.
-struct RematCase { std::string name; int expectCones; std::function<void(Graph&, std::map<std::string, Value>&)> build; };
+// original. A wrong decision or a changed answer fails generation (the generator exits nonzero).
+//
+// Chapter 42 adds the three graphs whose decisions straddle the cost rule's boundary k*F == F+1+k (help, tie, lose), and for each
+// of them the generator's OWN count of floats moved per element by the whole fused plan, with the rewrite (forced recompute) and
+// without it (materialise). planTraffic() is that count: every fused kernel reads each distinct full-size input once and writes its
+// output once if it is full-size; scalars (reduction results) are free.
+static long long planTraffic(const Graph& g, const std::map<int, long long>& counts, long long N) {
+    FusionResult fr = boundedReductionFusionPass(g, counts, 1000000);
+    std::map<int, long long> c;
+    for (const auto& n : fr.graph.nodes()) c[n->id] = counts.at(fr.representativeOldId.at(n->id));
+    long long total = 0;
+    for (const auto& n : fr.graph.nodes()) {
+        if (n->op == OpKind::Input || n->op == OpKind::Const) continue;
+        std::set<int> distinct;
+        for (const Value& in : n->inputs) if (c.at(in.nodeId) == N) distinct.insert(in.nodeId);
+        total += static_cast<long long>(distinct.size()) + (c.at(n->id) == N ? 1 : 0);
+    }
+    return total;
+}
+
+struct RematCase {
+    std::string name; int expectCones;
+    std::function<void(Graph&, std::map<std::string, Value>&)> build;
+    std::vector<std::string> extra = {};   // additional FULL-SIZE inputs (d, e): the tie and lose graphs must have every input full-size
+    std::string root = "";                 // the candidate whose (uses, F) is checked
+    int expectK = -1, expectF = -1;
+    int expectForcedCones = -1;            // cones taken when the profitability test is skipped (legality still applies)
+    int trafficMaterialise = -1, trafficRecompute = -1;   // floats per element for the whole plan, without / with the rewrite
+    // The fused plan of the UNREWRITTEN graph (the "materialise" arm) must also compute the right answer. One case is a documented
+    // exception: hammer_core.hpp's fusion pass gives y = t*t (a materialised node used twice by one consumer) a wrong second operand.
+    // That file is not edited in this chapter; the case asserts the defect is still present, so a future fix shows up as a failure here.
+    bool knownKeepDefect = false;
+    int expectClones = -1;                 // number of cloned nodes in the auto plan (a clone of a reduction would show up here)
+};
 static bool rematSelfChecks(std::string& report) {
     const long long N = 64;
     std::vector<RematCase> cases = {
@@ -1132,25 +1178,50 @@ static bool rematSelfChecks(std::string& report) {
             Value a = v["a"], c = v["c"];
             Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
             Value s = g.addUnary(OpKind::Sum, t, "s");
-            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }},
-        {"k=3, F=2: three uses of a two-input cone must be refused", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            g.addBinary(OpKind::Add, s, g.addBinary(OpKind::Mul, t, c, "y2"), "y"); }, {}, "t", 2, 2, 1, 7, 5},
+        {"k=3, F=2: three uses of a two-input cone must be refused (the boundary k*F == F+1+k)", 0, [](Graph& g, std::map<std::string, Value>& v) {
             Value a = v["a"], c = v["c"];
             Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, a, c, "t1"), a, "t");
             Value s = g.addUnary(OpKind::Sum, t, "s");
             Value u = g.addBinary(OpKind::Mul, t, c, "u");
             Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
-            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }},
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }, {}, "t", 3, 2, 1},
+        {"k=3, F=1: three uses of a one-input cone are recomputed", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value c = v["c"];
+            Value t = g.addUnary(OpKind::ReLU, v["a"], "t");
+            Value s = g.addUnary(OpKind::Sum, t, "s");
+            Value u = g.addBinary(OpKind::Mul, t, c, "u");
+            Value w2 = g.addBinary(OpKind::Add, t, c, "w2");
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Add, s, u, "p"), w2, "y"); }, {}, "t", 3, 1, 1},
+        {"tie, k=2, F=3: t=a*c+d, all inputs full-size, rule says keep (6 < 6 is false)", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, v["a"], v["c"], "t1"), v["d"], "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s"), t, "y"); }, {"d"}, "t", 2, 3, 1, 7, 7},
+        {"lose, k=2, F=4: t=a*c+d*e, all inputs full-size, rule says keep (8 < 7 is false)", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, v["a"], v["c"], "t1"), g.addBinary(OpKind::Mul, v["d"], v["e"], "t2"), "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s"), t, "y"); }, {"d", "e"}, "t", 2, 4, 1, 8, 9},
         {"self-use: y = t*t", 1, [](Graph& g, std::map<std::string, Value>& v) {
             Value a = v["a"], b = v["b"];
             Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, a, "r"), b, "t");
-            g.addBinary(OpKind::Mul, t, t, "y"); }},
+            g.addBinary(OpKind::Mul, t, t, "y"); }, {}, "t", 2, 1, 1, -1, -1, true},
         {"clone-name collision: a live original already owns t_r1", 1, [](Graph& g, std::map<std::string, Value>& v) {
             Value t = g.addUnary(OpKind::ReLU, v["a"], "t");
             Value existing = g.addUnary(OpKind::ReLU, v["a"], "t_r1");
             Value square = g.addBinary(OpKind::Mul, t, t, "square");
             g.addBinary(OpKind::Add, square, existing, "y"); }},
-        {"the cone IS the output: nothing to clone", 0, [](Graph& g, std::map<std::string, Value>& v) {
-            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }},
+        {"the cone IS the output: nothing to clone, even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            g.addUnary(OpKind::ReLU, g.addBinary(OpKind::Mul, v["a"], v["b"], "t"), "y"); }, {}, "", -1, -1, 0},
+        {"a shared REDUCTION is never cloned, even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value s = g.addUnary(OpKind::Sum, v["a"], "s");
+            g.addBinary(OpKind::Add, g.addBinary(OpKind::Mul, v["a"], s, "u"), s, "y"); }, {}, "", -1, -1, 0},
+        {"a 33-op cone is over the size limit: refused even when forced", 0, [](Graph& g, std::map<std::string, Value>& v) {
+            Value t = v["a"];
+            for (int i = 0; i < 33; ++i) t = g.addBinary(OpKind::Add, t, v["c"], "c" + std::to_string(i));
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s"), t, "y"); }, {}, "c32", 2, 2, 0},
+        {"a reduction feeding a cone is a frontier input, never part of the clone", 1, [](Graph& g, std::map<std::string, Value>& v) {
+            Value a = v["a"];
+            Value s0 = g.addUnary(OpKind::Sum, a, "s0");
+            Value t = g.addBinary(OpKind::Mul, a, s0, "t");
+            g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), t, "y"); }, {}, "t", 2, 1, 1, -1, -1, false, 1},
         {"cone feeding two Sums", 1, [](Graph& g, std::map<std::string, Value>& v) {
             Value t = g.addBinary(OpKind::Mul, g.addUnary(OpKind::ReLU, v["a"], "r"), v["b"], "t");
             g.addBinary(OpKind::Add, g.addUnary(OpKind::Sum, t, "s1"), g.addUnary(OpKind::Sum, t, "s2"), "y"); }},
@@ -1168,10 +1239,14 @@ static bool rematSelfChecks(std::string& report) {
         std::map<std::string, Value> in;
         std::map<int, Shape> declared;
         std::map<std::string, std::vector<float>> inputs;
-        for (const char* nm : {"a", "b", "c"}) {
+        std::vector<std::string> names = {"a", "b", "c"};
+        for (const std::string& e : rc.extra) names.push_back(e);
+        std::map<std::string, bool> isVec;
+        for (const std::string& nm : names) {
             Value v = g.addInput(nm);
             in[nm] = v;
-            const bool vec = std::string(nm) != "b";
+            const bool vec = nm != "b";     // b is the scalar input, unless a case does not use it
+            isVec[nm] = vec;
             declared[v.nodeId] = vec ? Shape{{static_cast<int>(N)}} : Shape{};
             std::vector<float> d(vec ? static_cast<size_t>(N) : 1u);
             for (size_t i = 0; i < d.size(); ++i) d[i] = std::sin(0.31f * static_cast<float>(i) + nm[0]) * 0.8f;
@@ -1182,29 +1257,67 @@ static bool rematSelfChecks(std::string& report) {
         std::map<int, Shape> shapes = inferShapes(g, declared);
         std::map<int, long long> counts;
         for (const auto& kv : shapes) counts[kv.first] = numElements(kv.second);
-        RematStats rs;
-        Graph r = rematerializeCheapCones(g, counts, N, 32, rs);
-        std::map<int, Shape> d2;
-        for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
-        std::map<int, Shape> shapes2 = inferShapes(r, d2);
-        std::map<int, long long> counts2;
-        for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
         auto A = evaluateArrays(g, inputs, counts);
-        auto B = evaluateArrays(r, inputs, counts2);
-        FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
-        std::map<int, long long> counts3;
-        for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
-        auto C = evaluateArrays(fr.graph, inputs, counts3);
-        float worst = 0.0f;
-        for (const auto* X : {&B, &C}) {
-            const auto& ya = A.at("y"); const auto& yb = X->at("y");
-            if (ya.size() != yb.size()) { worst = 1e9f; continue; }
-            for (size_t i = 0; i < ya.size(); ++i) worst = std::max(worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
+        // One helper: rewrite (auto or forced), run the interpreter on the rewritten and on the fused rewritten graph, return worst difference.
+        struct Outcome { RematStats rs; float worst; long long traffic; };
+        auto trial = [&](bool force) {
+            Outcome o; o.worst = 0.0f;
+            Graph r = rematerializeCheapCones(g, counts, N, 32, o.rs, force);
+            std::map<int, Shape> d2;
+            for (const auto& n : r.nodes()) if (n->op == OpKind::Input) d2[n->id] = declared.at(in.at(n->debugName).nodeId);
+            std::map<int, Shape> shapes2 = inferShapes(r, d2);
+            std::map<int, long long> counts2;
+            for (const auto& kv : shapes2) counts2[kv.first] = numElements(kv.second);
+            auto B = evaluateArrays(r, inputs, counts2);
+            FusionResult fr = boundedReductionFusionPass(r, counts2, 1000000);
+            std::map<int, long long> counts3;
+            for (const auto& n : fr.graph.nodes()) counts3[n->id] = counts2.at(fr.representativeOldId.at(n->id));
+            auto C = evaluateArrays(fr.graph, inputs, counts3);
+            for (const auto* X : {&B, &C}) {
+                const auto& ya = A.at("y"); const auto& yb = X->at("y");
+                if (ya.size() != yb.size()) { o.worst = 1e9f; continue; }
+                for (size_t i = 0; i < ya.size(); ++i) o.worst = std::max(o.worst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
+            }
+            o.traffic = planTraffic(r, counts2, N);
+            return o;
+        };
+        const Outcome au = trial(false), fo = trial(true);
+        const long long keepTraffic = planTraffic(g, counts, N);
+        float keepWorst = 0.0f;
+        {
+            FusionResult kf = boundedReductionFusionPass(g, counts, 1000000);
+            std::map<int, long long> kc;
+            for (const auto& n : kf.graph.nodes()) kc[n->id] = counts.at(kf.representativeOldId.at(n->id));
+            auto K = evaluateArrays(kf.graph, inputs, kc);
+            const auto& ya = A.at("y"); const auto& yb = K.at("y");
+            if (ya.size() != yb.size()) keepWorst = 1e9f;
+            else for (size_t i = 0; i < ya.size(); ++i) keepWorst = std::max(keepWorst, std::fabs(ya[i] - yb[i]) / (1.0f + std::fabs(ya[i])));
         }
-        const bool right = (rs.cones == rc.expectCones) && worst <= 1e-5f;
+        bool right = (au.rs.cones == rc.expectCones) && au.worst <= 1e-5f && fo.worst <= 1e-5f;
+        std::string detail;
+        if (rc.knownKeepDefect) {
+            detail += " KNOWN DEFECT in hammer_core.hpp: the fused plan WITHOUT the rewrite differs from the graph by " + std::to_string(keepWorst) + ";";
+            if (keepWorst <= 1e-5f) { right = false; detail += " the defect is GONE, update this case;"; }
+        } else if (keepWorst > 1e-5f) { right = false; detail += " the unrewritten fused plan is WRONG (worst " + std::to_string(keepWorst) + ");"; }
+        if (rc.expectForcedCones >= 0 && fo.rs.cones != rc.expectForcedCones) { right = false; detail += " forced cones=" + std::to_string(fo.rs.cones) + " (expected " + std::to_string(rc.expectForcedCones) + ");"; }
+        for (const RematCandidate& cd : fo.rs.cands) if (cd.take && (cd.name == "y" || cd.name == "s")) { right = false; detail += " forced pass took " + cd.name + ";"; }
+        if (rc.expectClones >= 0 && au.rs.clones != rc.expectClones) { right = false; detail += " clones=" + std::to_string(au.rs.clones) + " (expected " + std::to_string(rc.expectClones) + ");"; }
+        if (!rc.root.empty()) {
+            const RematCandidate* cd = nullptr;
+            for (const RematCandidate& x : au.rs.cands) if (x.name == rc.root) cd = &x;
+            if (!cd) { right = false; detail += " no candidate " + rc.root + ";"; }
+            else {
+                detail += " k=" + std::to_string(cd->uses) + " F=" + std::to_string(cd->F) + " k*F=" + std::to_string(cd->uses * cd->F) + " vs F+1+k=" + std::to_string(cd->F + 1 + cd->uses) + ";";
+                if (rc.expectK >= 0 && (cd->uses != rc.expectK || cd->F != rc.expectF)) { right = false; detail += " EXPECTED k=" + std::to_string(rc.expectK) + " F=" + std::to_string(rc.expectF) + ";"; }
+            }
+        }
+        if (rc.trafficMaterialise >= 0) {
+            detail += " plan traffic: materialise " + std::to_string(keepTraffic) + ", recompute " + std::to_string(fo.traffic) + ";";
+            if (keepTraffic != rc.trafficMaterialise || fo.traffic != rc.trafficRecompute) { right = false; detail += " EXPECTED " + std::to_string(rc.trafficMaterialise) + " and " + std::to_string(rc.trafficRecompute) + ";"; }
+        }
         ok = ok && right;
-        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(rs.cones) + " (expected " +
-                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(worst) + "\n";
+        report += std::string("  ") + (right ? "ok   " : "FAIL ") + rc.name + ": cones=" + std::to_string(au.rs.cones) + " (expected " +
+                  std::to_string(rc.expectCones) + "), worst difference " + std::to_string(std::max(au.worst, fo.worst)) + "," + detail + "\n";
     }
     return ok;
 }
@@ -1894,6 +2007,48 @@ MUTATIONS = [
     ("gemm v2: the second B sub-tile reads the first", "hammer_gemm_generated.cuh", r"Bs\[cur\]\[kk\]\[64 \+ tx \* 4\]", "Bs[cur][kk][tx * 4]"),
     ("gemm v2: the column guard of the epilogue is off by one (writes past C)", "hammer_gemm_generated.cuh", r"if \(gc >= N\) continue;", "if (gc > N) continue;"),
     ("gemm v2: the epilogue loses its ReLU on lane x", "hammer_gemm_generated.cuh", r"const float ep1_0 = fmaxf\(0\.0f, ep0_0\);", "const float ep1_0 = ep0_0;"),
+    # ---- Chapter 42: the rematerialization RULE, caught by the generator's own held-out checks (the generator exits nonzero) ----
+    ("remat rule: the strict inequality becomes <= (the tie graph would be cloned)", "110_hammer_bench_codegen.cc", r"const bool profitable = k \* F < F \+ 1 \+ k;", "const bool profitable = k * F <= F + 1 + k;"),
+    ("remat rule: the F term is dropped from the materialise cost", "110_hammer_bench_codegen.cc", r"const bool profitable = k \* F < F \+ 1 \+ k;", "const bool profitable = k * F < 1 + k;"),
+    ("remat rule: the write-back term is dropped from the materialise cost", "110_hammer_bench_codegen.cc", r"const bool profitable = k \* F < F \+ 1 \+ k;", "const bool profitable = k * F < F + k;"),
+    ("remat rule: every candidate is profitable (the rule is bypassed)", "110_hammer_bench_codegen.cc", r"const bool profitable = k \* F < F \+ 1 \+ k;", "const bool profitable = true;"),
+    ("remat rule: forcing also skips the legality checks (the cone-size limit)", "110_hammer_bench_codegen.cc", r"const bool take = \(profitable \|\| force\) && static_cast<int>\(nodes\.size\(\)\) <= maxConeOps && cost <= cloneBudget;", "const bool take = (profitable || force);"),
+    ("remat rule: a Sum may be cloned", "110_hammer_bench_codegen.cc", r"auto isEw = \[&\]\(const Node\* n\) \{ return n->op == OpKind::Add \|\| n->op == OpKind::Mul \|\| n->op == OpKind::ReLU; \};", "auto isEw = [&](const Node* n) { return n->op == OpKind::Add || n->op == OpKind::Mul || n->op == OpKind::ReLU || n->op == OpKind::Sum; };"),
+    ("remat traffic count ignores the output write", "110_hammer_bench_codegen.cc", r"\(c\.at\(n->id\) == N \? 1 : 0\)", "0"),
+    # ---- Chapter 42: the 64x128 tile (v2_t64x128) ----
+    ("gemm t64: every thread stores the A tile (threads 128..255 overwrite it with zeros)", "hammer_gemm_generated.cuh", r"if \(aLd\) \{ As\[0\]", "{ As[0]"),
+    ("gemm t64: the epilogue row map uses the wrong stride (ty * 2)", "hammer_gemm_generated.cuh", r"const int gr = rowBase \+ ty \* 4 \+ i;", "const int gr = rowBase + ty * 2 + i;"),
+    ("gemm t64: the grid has one block row too few when M is not a multiple of 64", "hammer_gemm_generated.cuh", r"\(\(M \+ 63\) / 64\)", "((M + 62) / 64)"),
+    ("gemm t64: the A K-tail guard is dropped on the prefetch", "hammer_gemm_generated.cuh", r"ra = \(aLd && aRowOk && k0 \+ aK < K\) \?", "ra = (aLd && aRowOk) ?"),
+    ("gemm t64: two rows of the 4-row register tile use the same A value", "hammer_gemm_generated.cuh", r"const float af\[4\] = \{a0\.x, a0\.y, a0\.z, a0\.w\};", "const float af[4] = {a0.x, a0.x, a0.z, a0.w};"),
+    # ---- CPU regressions for the independent preflight corrections ----
+    ("preflight: a failed nonzero workspace allocation reaches the backend", "120_lt_gemm_core.hpp", r"if \(\!p && g\.workspace_bytes != 0\) return Status::ERROR;", ""),
+    ("preflight: invalid descriptors and operands are accepted", "120_lt_gemm_core.hpp", r"        if \(g\.M <= 0[^\n]+return Status::ERROR;\n", ""),
+    ("preflight: backend ERROR is counted as an honest refusal", "120_lt_gemm_core.hpp", r"status == Status::UNSUPPORTED && output_untouched", "status != Status::OK && output_untouched"),
+    # ---- Chapter 42: the BF16 projection's tester, mapping and dispatcher (CPU stub, 124_lt_self_test.cc) ----
+    ("lt: the transpose flags are swapped", "120_lt_gemm_core.hpp", r"a\.transa = true;  a\.transb = false;", "a.transa = false; a.transb = true;"),
+    ("lt: m and n are swapped in the library call", "120_lt_gemm_core.hpp", r"a\.m = g\.N; a\.n = g\.M;", "a.m = g.M; a.n = g.N;"),
+    ("lt: the weight and the activation swap operand roles", "120_lt_gemm_core.hpp", r"a\.a = LtArgs::W; a\.b = LtArgs::X;", "a.a = LtArgs::X; a.b = LtArgs::W;"),
+    ("lt: lda ignores the padded weight stride", "120_lt_gemm_core.hpp", r"a\.lda = g\.ldw;", "a.lda = g.K;"),
+    ("lt: ldb ignores the padded activation stride", "120_lt_gemm_core.hpp", r"a\.ldb = g\.ldx;", "a.ldb = g.K;"),
+    ("lt: ldd ignores the padded output stride", "120_lt_gemm_core.hpp", r"a\.ldd = g\.ldy;", "a.ldd = g.N;"),
+    ("lt: the plan key drops the operand alignments", "120_lt_gemm_core.hpp", r"g\.workspace_bytes, al\.x, al\.w, al\.y\};", "g.workspace_bytes, 0, 0, 0};"),
+    ("lt: the plan key drops the leading dimensions", "120_lt_gemm_core.hpp", r"g\.M, g\.N, g\.K, g\.ldx, g\.ldw, g\.ldy, g\.workspace_bytes", "g.M, g.N, g.K, 0, 0, 0, g.workspace_bytes"),
+    ("lt: the plan key drops the workspace allowance", "120_lt_gemm_core.hpp", r"g\.ldy, g\.workspace_bytes, al\.x", "g.ldy, 0, al.x"),
+    ("lt: a plan is created on every call (nothing is cached)", "120_lt_gemm_core.hpp", r"plans_\.emplace\(key, plan\);", ""),
+    ("lt: a missing algorithm is not cached, so the library is asked again", "120_lt_gemm_core.hpp", r"plans_\.emplace\(key, plan\);", "if (plan) plans_.emplace(key, plan);"),
+    ("lt: one workspace is shared by every stream", "120_lt_gemm_core.hpp", r"auto wk = std::make_pair\(key, st\);", "auto wk = std::make_pair(key, Stream());"),
+    ("lt: the workspace is allocated at half the allowance", "120_lt_gemm_core.hpp", r"be_\.alloc_workspace\(g\.workspace_bytes\)", "be_.alloc_workspace(g.workspace_bytes / 2)"),
+    ("lt: the workspace size passed to the library differs from the allowance", "120_lt_gemm_core.hpp", r"x, w, y, ws, g\.workspace_bytes, st\);", "x, w, y, ws, g.workspace_bytes / 2, st);"),
+    ("lt: the fallback is never taken", "120_lt_gemm_core.hpp", r"if \(fallback_\) \{ \{", "if (false) { {"),
+    ("lt: the workspaces are never freed", "120_lt_gemm_core.hpp", r"~Dispatcher\(\) \{ for \(auto& kv : ws_\) be_\.free_workspace\(kv\.second\.first\); \}", "~Dispatcher() {}"),
+    ("lt: the dispatcher is not thread safe (the cache lock is removed)", "120_lt_gemm_core.hpp", r"(Status gemm\(const GemmDesc& g, const void\* x, const void\* w, void\* y, Stream st\) \{[\s\S]*?)std::lock_guard<std::mutex> lock\(mu_\);\n            auto it", r"\1auto it"),
+    ("lt: true alignment looks only at the address, not the row stride", "120_lt_gemm_core.hpp", r"\| static_cast<uintptr_t>\(stride_bytes\)", ""),
+    ("lt: the checker accepts any error (tolerance made huge)", "122_bf16_reference.hpp", r"gamma\(K\) \* static_cast<double>\(R\.S\[i\]\)", "1.0e9"),
+    ("lt: the checker skips the bit-exact comparison", "122_bf16_reference.hpp", r"else if \(exact\) \{", "else if (false) {"),
+    ("lt: the checker treats a NaN output as a pass", "122_bf16_reference.hpp", r"else if \(is_nan_bf16\(o\)\) \{ pass = false;", "else if (is_nan_bf16(o)) { pass = true;"),
+    ("lt: the checker ignores the BF16 overflow-to-infinity rule", "122_bf16_reference.hpp", r"else if \(\(from_double_rne\(ref\) & 0x7FFFu\) == 0x7F80u\) \{", "else if (false) {"),
+    ("lt: the reference rounds the exact sum half-away from zero", "122_bf16_reference.hpp", r"std::nearbyint\(a / q\) \* q;", "std::floor(a / q + 0.5) * q;"),
 ]
 
 
@@ -1915,11 +2070,49 @@ def build_and_run(code, gen, work, test="112_shim_test.cc"):
         if r.returncode != 0:   # the test aborted or was killed by a signal before it could print a summary: an out-of-bounds write that corrupts the heap is a detection too
             return (0, 1, ["CRASH@rc=%d" % r.returncode]), ""
         return None, "no summary line: " + r.stdout[-200:]
-    failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if "FAIL" in ln.split("worst-rel-error")[-1][-60:] or ln.rstrip().endswith("FAIL")]
+    if test.startswith("124"):
+        failed = [ln[:70].strip() for ln in r.stdout.splitlines() if re.search(r"\sFAIL(\s|$)", ln)]
+    else:
+        failed = [ln.split()[0] + "@" + ln.split()[1] for ln in r.stdout.splitlines() if "FAIL" in ln.split("worst-rel-error")[-1][-60:] or ln.rstrip().endswith("FAIL")]
     return (int(m.group(1)), int(m.group(2)), failed), ""
 
 
+def test_for(fname):
+    """Which self-test must notice a mutation of this file."""
+    if fname == "hammer_gemm_generated.cuh":
+        return "115_gemm_shim_test.cc"
+    if re.match(r"12[0-4]_", fname):
+        return "124_lt_self_test.cc"
+    return "112_shim_test.cc"
+
+
+def one_gen(args, name, fname, pat, rep):
+    """Mutate the plan GENERATOR itself: it is caught if the generator's own held-out checks make it exit nonzero."""
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        code = td / "code"
+        shutil.copytree(args.code, code, ignore=shutil.ignore_patterns("*.pyc", "__pycache__"))
+        text = (code / fname).read_text()
+        new, n = re.subn(pat, rep, text)
+        if n == 0:
+            return name, False, "the mutation did not apply (pattern not found): the suite is out of date"
+        (code / fname).write_text(new)
+        exe = td / "gen_mut"
+        c = run(["g++", "-std=c++17", "-O1", "-I" + str(code), str(code / fname), "-o", str(exe)], td)
+        if c.returncode:
+            return name, False, "compile error: " + c.stderr[-300:]
+        out = td / "out"; out.mkdir()
+        try:
+            r = run([str(exe), "--out", str(out), "--v1-sizes", "256,259"], td, timeout=300)
+        except subprocess.TimeoutExpired:
+            return name, True, "%d substitution(s); the generator hung" % n
+        lines = [ln.strip()[:110] for ln in r.stdout.splitlines() if ln.strip().startswith("FAIL")]
+        return name, r.returncode != 0, "%d substitution(s); generator exit status %d; %s" % (n, r.returncode, "; ".join(lines[:3]) or "no FAIL line")
+
+
 def one(args, name, fname, pat, rep):
+    if fname == "110_hammer_bench_codegen.cc":
+        return one_gen(args, name, fname, pat, rep)
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         code, gen = td / "code", td / "gen"
@@ -1931,7 +2124,7 @@ def one(args, name, fname, pat, rep):
         if n == 0:
             return name, False, "the mutation did not apply (pattern not found): the suite is out of date"
         target.write_text(new)
-        res, err = build_and_run(code, gen, td, "115_gemm_shim_test.cc" if fname == "hammer_gemm_generated.cuh" else "112_shim_test.cc")
+        res, err = build_and_run(code, gen, td, test_for(fname))
         if res is None:
             return name, False, err
         runs, failed, which = res
@@ -1951,7 +2144,13 @@ def main():
     if base is None or base[1] != 0:
         print("BASELINE FAILED (the unmutated kernels must pass before a mutation means anything): %s" % (err or base))
         return 2
-    print("baseline: %d plan runs, 0 failed\n" % base[0])
+    print("baseline: %d plan runs, 0 failed" % base[0])
+    with tempfile.TemporaryDirectory() as td:
+        base2, err2 = build_and_run(a.code, a.gen, td, "124_lt_self_test.cc")
+    if base2 is None or base2[1] != 0:
+        print("BASELINE FAILED for 124_lt_self_test.cc: %s" % (err2 or base2))
+        return 2
+    print("baseline: %d Chapter 42 CPU checks, 0 failed\n" % base2[0])
     bad = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         muts = [m for m in MUTATIONS if a.only in m[0]]

@@ -74,7 +74,15 @@ def build():
  for page in sorted((ROOT/'docs').glob('part*/*.md')):
   s=page.read_text();hs=headings(s);m=re.search(r'(\d+)',page.name);n=int(m[1]);h1=next(h for h in hs if h.startswith('# '));title=re.sub(r'^(?:Chapter )?\d+[.:]?\s*','',h1[2:])
   sections=[h for h in hs if re.match(r'^## '+str(n)+r'\.\d+\b',h)]
-  sections=list(dict.fromkeys(sections));assert len(sections)==3,(page,sections)
+  sections=list(dict.fromkeys(sections))
+  if n >= 35:
+   topics=[re.sub(r'^## \d+\.\d+\s*(?:--)?\s*','',x) for x in sections[:3]]
+   if n==42:topics=['One BF16 projection: prefill and decode','One cached library plan, two independent call paths','Correctness and identity before latency claims']
+   asset=opener(f'openers/{n:02}',title,f'CHAPTER {n:02}',topics)
+   page.write_text(inject(s,{h1:embed(page,f'opener-{n}',asset,title,'Chapter roadmap. Execution evidence and open limits are stated separately.')}))
+   records.append(str(asset[0].relative_to(ROOT/'docs')))
+   continue
+  assert len(sections)==3,(page,sections)
   topics=[re.sub(r'^## \d+\.\d+\s*(?:--)?\s*','',x) for x in sections]
   asset=opener(f'openers/{n:02}',title,f'CHAPTER {n:02}',topics)
   blocks={h1:embed(page,f'opener-{n}',asset,title,'Chapter roadmap. Open any diagram for a full-size view.')};records.append(str(asset[0].relative_to(ROOT/'docs')))

@@ -1,5 +1,14 @@
 # Chapter 38: Against Triton, torch.compile and cuTile
 
+<!-- hammer:figure:opener-38:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![Against Triton, torch.compile and cuTile](../images/openers/38.svg?v=d89abc8f1944)](../images/openers/38.svg?v=d89abc8f1944)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-38:end -->
+
 Hand-written CUDA is the ceiling few teams will write by hand. The comparison that decides whether a compiler is worth using is against the *other compilers and DSLs* a team would pick instead: PyTorch's eager mode and `torch.compile`, Triton, and NVIDIA's newer cuTile. Claims C4, C5 and C6 are decided here.
 
 !!! success "H100 execution — November 28, 2026 (US Eastern)"

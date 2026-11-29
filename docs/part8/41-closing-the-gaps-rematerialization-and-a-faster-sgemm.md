@@ -1,5 +1,14 @@
 # Chapter 41: Closing the Gaps: Rematerialization and a Faster SGEMM (Post-Hoc)
 
+<!-- hammer:figure:opener-41:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![Closing the Gaps: Rematerialization and a Faster SGEMM (Post-Hoc)](../images/openers/41.svg?v=024a37672ca4)](../images/openers/41.svg?v=024a37672ca4)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-41:end -->
+
 Chapters 35 through 40 measured CUDA Hammer against hand-written CUDA, Triton, `torch.compile`, cuTile, cuBLAS, cuBLASLt and CUTLASS on an H100, and reported the result as it came. Two things lost, and for both the book had already named the cause. This chapter changes the compiler to remove those two causes, says what it expects to happen, and sets the test that can prove it wrong. **The optimization and C8 are post-hoc: they were designed after the first results. The prediction sections retain their pre-run expectations; the execution results below now test them.** The original claims and captured results in Chapters 35 through 40 keep their original verdicts; source listings and explanations are updated to show the later code.
 
 !!! success "H100 execution — November 28, 2026 (US Eastern)"
@@ -49,7 +58,7 @@ A pass designed after seeing the one workload it changes invites a fair objectio
 
 **It must not change what it was not meant to change.** For `chain8`, `sumchain` and `meancenter` the pass finds no candidate, and the generator verifies that the plan it would emit is character for character the `fused_v2` plan (apart from the plan's name). Only `diamond` gains a new plan, `fused_v2_remat`. The Chapter 37 and 38 rows for the other three workloads are therefore the same code as before, not merely similar code.
 
-**It must decide correctly on graphs it was not designed around.** Seven held-out graphs, each with the decision the cost model requires, are built, rewritten, fused, and compared with the original graph by the book's interpreter:
+**It must decide correctly on graphs it was not designed around.** Seven held-out graphs (Chapter 42 later extends the set to thirteen, adding both sides of the rule's boundary), each with the decision the cost model requires, are built, rewritten, fused, and compared with the original graph by the book's interpreter:
 
 | Held-out graph | Required decision |
 |---|---|

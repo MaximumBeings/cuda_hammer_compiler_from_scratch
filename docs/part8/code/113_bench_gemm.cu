@@ -21,7 +21,8 @@
 //        nvcc -std=c++17 -O3 -arch=sm_90 -I. -Igenerated -DHAMMER_WITH_CUTLASS -I$CUTLASS/include \
 //             113_bench_gemm.cu -lcublas -lcublasLt -o bench_gemm
 //        (omit -DHAMMER_WITH_CUTLASS and the -I to build without CUTLASS)
-// Run:   ./bench_gemm --json results_gemm.json [--sizes 1024,2048,4096] [--reps 20]
+// Run:   ./bench_gemm --json results_gemm.json [--sizes 1024,2048,4096 | --shapes 1024x1024x1024,1x14336x4096] [--reps 20]
+//        --shapes (Chapter 42) takes MxNxK triples and replaces --sizes; the correctness probe and the timing loop are unchanged.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -182,13 +183,23 @@ static std::string jsonEscape(const std::string& s) {
 }
 
 int main(int argc, char** argv) {
-    std::vector<int> sizes = {1024, 2048, 4096};
+    struct ShapeMNK { int M, N, K; };
+    std::vector<ShapeMNK> shapes = {{1024, 1024, 1024}, {2048, 2048, 2048}, {4096, 4096, 4096}};
     int reps = 20, warm = 3;
     std::string jsonPath = "results_gemm.json";
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", a.c_str()); std::exit(2); } return argv[++i]; };
-        if (a == "--sizes") { sizes.clear(); std::stringstream ss(next()); std::string t; while (std::getline(ss, t, ',')) sizes.push_back(std::stoi(t)); }
+        if (a == "--sizes") { shapes.clear(); std::stringstream ss(next()); std::string t; while (std::getline(ss, t, ',')) { const int v = std::stoi(t); shapes.push_back({v, v, v}); } }
+        else if (a == "--shapes") {
+            shapes.clear(); std::stringstream ss(next()); std::string t;
+            while (std::getline(ss, t, ',')) {
+                int m = 0, n = 0, k = 0; char x1 = 0, x2 = 0; std::stringstream ts(t);
+                if (!(ts >> m >> x1 >> n >> x2 >> k) || x1 != 'x' || x2 != 'x' || m <= 0 || n <= 0 || k <= 0 || !ts.eof()) { std::fprintf(stderr, "bad shape '%s' (expected MxNxK)\n", t.c_str()); return 2; }
+                shapes.push_back({m, n, k});
+            }
+            if (shapes.empty()) { std::fprintf(stderr, "--shapes needs at least one MxNxK\n"); return 2; }
+        }
         else if (a == "--reps") reps = std::stoi(next());
         else if (a == "--warmup") warm = std::stoi(next());
         else if (a == "--json") jsonPath = next();
@@ -222,8 +233,9 @@ int main(int argc, char** argv) {
     checkpoint();
     bool firstRow = true; int failures = 0, timed = 0;
 
-    for (int sz : sizes) {
-        const int M = sz, N = sz, K = sz;
+    for (const ShapeMNK& shp : shapes) {
+        const int M = shp.M, N = shp.N, K = shp.K;
+        const std::string label = (M == N && N == K) ? std::to_string(M) : std::to_string(M) + "x" + std::to_string(N) + "x" + std::to_string(K);
         std::vector<float> hA = benchVector(static_cast<long long>(M) * K, 21), hB = benchVector(static_cast<long long>(K) * N, 22), hBias = benchVector(N, 23);
         float *dA, *dB, *dBias, *dC;
         CK(cudaMalloc(&dA, hA.size() * 4)); CK(cudaMalloc(&dB, hB.size() * 4)); CK(cudaMalloc(&dBias, hBias.size() * 4)); CK(cudaMalloc(&dC, static_cast<size_t>(M) * N * 4));
@@ -303,10 +315,10 @@ int main(int argc, char** argv) {
                 double med = ms[ms.size() / 2];
                 js << ", \"median_ms\": " << med << ", \"min_ms\": " << ms.front() << ", \"p10_ms\": " << ms[ms.size() / 10] << ", \"p90_ms\": " << ms[(ms.size() * 9) / 10]
                    << ", \"reps\": " << ms.size() << ", \"gflops\": " << flops / (med * 1e-3) / 1e9;
-                std::printf("%5d  %-26s %-4s ok    median %9.4f ms  %9.1f GFLOP/s\n", sz, s.name.c_str(), s.precision.c_str(), med, flops / (med * 1e-3) / 1e9);
+                std::printf("%-14s %-26s %-4s ok    median %9.4f ms  %9.1f GFLOP/s\n", label.c_str(), s.name.c_str(), s.precision.c_str(), med, flops / (med * 1e-3) / 1e9);
             } else {
                 js << ", \"note\": \"" << jsonEscape(note) << "\"";
-                std::printf("%5d  %-26s %-4s FAIL  %s\n", sz, s.name.c_str(), s.precision.c_str(), note.c_str());
+                std::printf("%-14s %-26s %-4s FAIL  %s\n", label.c_str(), s.name.c_str(), s.precision.c_str(), note.c_str());
             }
             js << "}";
             checkpoint();

@@ -1,5 +1,14 @@
 # Chapter 35: Benchmarking the Moat -- Method and Harness
 
+<!-- hammer:figure:opener-35:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![Benchmarking the Moat -- Method and Harness](../images/openers/35.svg?v=ad7db3371157)](../images/openers/35.svg?v=ad7db3371157)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-35:end -->
+
 Parts 1 through 5 built CUDA Hammer, Part 6 compared its design with XLA, TVM, Triton and TorchInductor, and Part 7 pointed it at four small domain problems. Every one of those chapters argued that fusion and generated code *should* help. None of them measured CUDA Hammer's generated CUDA on a GPU against the systems a practitioner would otherwise use, because Chapter 18's backend was written to be *correct*, and its own text says so. This part does the measuring.
 
 The claim being tested is the one that makes a compiler worth building: **CUDA Hammer's automatic fusion and code generation reach efficiency comparable to, or better than, hand-written CUDA, CUTLASS-class libraries, Triton, torch.compile and cuTile on the workloads its IR can express.** A *moat* is a claim of that kind that a competitor cannot match cheaply. Whether CUDA Hammer has one is an empirical question, and this chapter's job is to fix the method *before* any number exists, so that the answer cannot be bent to fit.
@@ -1089,11 +1098,11 @@ def gemm_tables(g, out):
     out.append("### GEMM + bias + ReLU\n")
     dev = g["device"]
     out.append("- %s, compute capability %s, %s SMs; settings %s\n" % (dev["name"], dev["cc"], dev.get("sms"), json.dumps(g["settings"])))
-    sizes = sorted({r["m"] for r in g["results"]})
-    for m in sizes:
-        rows = [r for r in g["results"] if r["m"] == m]
+    sizes = sorted({(r["m"], r["n"], r["k"]) for r in g["results"]})
+    for (m, n_, k_) in sizes:
+        rows = [r for r in g["results"] if (r["m"], r["n"], r["k"]) == (m, n_, k_)]
         ok = sorted([r for r in rows if r["correct"]], key=lambda r: -r["gflops"])
-        out.append("**M = N = K = %d**\n" % m)
+        out.append(("**M = N = K = %d**\n" % m) if (m == n_ == k_) else ("**M = %d, N = %d, K = %d**\n" % (m, n_, k_)))
         out.append("| system | precision | median ms | GFLOP/s | % of best FP32 | % of best overall |")
         out.append("|---|---|---:|---:|---:|---:|")
         fp32 = [r["gflops"] for r in ok if r["precision"] == "fp32"]
@@ -1242,6 +1251,17 @@ def self_test():
     assert "FAIL (Hammer output incorrect: synthetic hammer wrong)" in text, "a wrong Hammer row must FAIL the claim"
     assert "UNDECIDED (faster, but the p10-p90 ranges overlap" in text, "a faster claim inside the noise must not pass"
     assert "V1-FAILED" in text, "a failing Chapter 18 plan must be labelled, not hidden"
+    # ---- GEMM rows of different SHAPES must be tabled separately, never merged under one square heading (Chapter 42) ----
+    def grow(sys_, m, n, k, gf, fam="hammer", prec="fp32"):
+        return {"system": sys_, "family": fam, "precision": prec, "m": m, "n": n, "k": k, "correct": True, "median_ms": 1.0, "gflops": gf, "tolerance": 1e-4}
+    gem = {"schema": 1, "kind": "gemm", "device": {"name": "SYNTHETIC", "cc": "0.0", "sms": 1}, "settings": {}, "results": [
+        grow("hammer_v2_t128x128", 1024, 1024, 1024, 100.0), grow("cublasLt_fp32", 1024, 1024, 1024, 200.0, "cublasLt"),
+        grow("hammer_v2_t64x128", 1024, 14336, 4096, 150.0), grow("cublasLt_fp32", 1024, 14336, 4096, 300.0, "cublasLt")]}
+    gout = []
+    gemm_tables(gem, gout)
+    gtext = "\n".join(gout)
+    assert "**M = N = K = 1024**" in gtext and "**M = 1024, N = 14336, K = 4096**" in gtext, gtext
+    assert gtext.count("| hammer_v2_t64x128 (post-hoc) |") == 1 and gtext.count("| hammer_v2_t128x128 (post-hoc) |") == 1, "each shape's table lists only its own rows"
     print(text)
     print("\nself-test passed")
 

@@ -50,6 +50,7 @@
     "docs/part8/39-gemm-with-a-fused-epilogue-against-cublas-and-cutlass.md",
     "docs/part8/40-reading-the-results-and-the-limits-of-the-claim.md",
     "docs/part8/41-closing-the-gaps-rematerialization-and-a-faster-sgemm.md",
+    "docs/part8/42-one-projection-two-regimes-one-dtype-the-bf16-stage-0-plan.md",
     "docs/validation-status.md"
   ],
   "sources": [
@@ -172,12 +173,19 @@
     "docs/part8/code/118_mutation_suite.py",
     "docs/part8/code/119_gemm_ablation.cu",
     "docs/part8/code/119_gemm_ablation.py",
+    "docs/part8/code/120_lt_gemm_core.hpp",
+    "docs/part8/code/121_lt_gemm_cublaslt.cuh",
+    "docs/part8/code/122_bf16_reference.hpp",
+    "docs/part8/code/123_lt_stub.hpp",
+    "docs/part8/code/124_lt_self_test.cc",
+    "docs/part8/code/125_bench_lt_projection.cu",
     "docs/part8/code/bench_common.hpp",
     "docs/part8/code/bench_runtime.hpp",
     "docs/part8/code/cuda_shim.hpp",
     "docs/part8/code/hammer_backend_v1.hpp",
     "docs/part8/code/hammer_core.hpp",
     "docs/part8/code/hand_kernels.cuh",
+    "docs/part8/code/lt_shapes.hpp",
     "docs/part8/code/run_part8_benchmarks.sh"
   ],
   "gpu_drivers": {

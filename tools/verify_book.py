@@ -36,8 +36,8 @@ def check(site=None):
   assets=json.loads(manifest.read_text())
   if not isinstance(assets,list) or not assets or len(assets)!=len(set(assets)):
    print('Expected nonempty unique diagram manifest'); return 1
-  if len(assets)!=159:
-   print('Diagram coverage differs from the 159-figure book contract'); return 1
+  if len(assets)!=167:
+   print('Diagram coverage differs from the 167-figure book contract'); return 1
   for asset in assets:
    p=DOCS/asset
    try:

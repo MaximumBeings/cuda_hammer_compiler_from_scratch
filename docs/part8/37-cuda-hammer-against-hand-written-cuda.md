@@ -1,5 +1,14 @@
 # Chapter 37: CUDA Hammer Against Hand-Written CUDA
 
+<!-- hammer:figure:opener-37:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![CUDA Hammer Against Hand-Written CUDA](../images/openers/37.svg?v=b3bae2bb437c)](../images/openers/37.svg?v=b3bae2bb437c)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-37:end -->
+
 This is the chapter where the moat is tested most directly. Hand-written CUDA is the ceiling for every workload in Part 8: if a programmer who knows the memory-traffic model can beat a compiler by a wide margin, then the compiler's value is convenience, not efficiency. Claims C1, C2 and C3 from Section 35.1 are decided here.
 
 !!! success "H100 execution — November 28, 2026 (US Eastern)"

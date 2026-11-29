@@ -1,5 +1,14 @@
 # Chapter 40: Reading the Results, and the Limits of the Claim
 
+<!-- hammer:figure:opener-40:start -->
+<figure class="chapter-figure" markdown="1">
+
+[![Reading the Results, and the Limits of the Claim](../images/openers/40.svg?v=aff580f30bc9)](../images/openers/40.svg?v=aff580f30bc9)
+
+<figcaption>Chapter roadmap. Execution evidence and open limits are stated separately.</figcaption>
+</figure>
+<!-- hammer:figure:opener-40:end -->
+
 Chapters 35 through 39 built the instruments. This chapter says how to read what they will produce: which outcome supports which sentence about CUDA Hammer, which does not, and what the book should change in response. It is written before the data on purpose, so that the interpretation cannot drift toward whatever the data turns out to be.
 
 !!! success "H100 execution — November 28, 2026 (US Eastern)"

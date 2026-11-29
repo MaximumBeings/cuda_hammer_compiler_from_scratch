@@ -60,6 +60,7 @@ Added 2026-11-29. Chapters 35-40 benchmark CUDA Hammer's generated CUDA against 
 - 39. GEMM with a Fused Epilogue Against cuBLAS and CUTLASS
 - 40. Reading the Results, and the Limits of the Claim
 - 41. Closing the Gaps: Rematerialization and a Faster SGEMM (post-hoc; written after the H100 results, not yet run on a GPU)
+- 42. One Projection, Two Regimes, One Dtype: The BF16 Stage-0 Plan (results pending; the CPU stage is done, the GPU harness is compile-checked only)
 
 ## Appendices
 - A. Installation and Setup -- Building CUDA Hammer's Toolchain (DONE, commit 1f4d7c6)
