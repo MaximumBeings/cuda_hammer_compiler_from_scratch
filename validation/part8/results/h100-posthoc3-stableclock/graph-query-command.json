@@ -1,0 +1,8 @@
+{
+  "argv": [
+    "/workspace/hammer/warm_and_query",
+    "query"
+  ],
+  "CUDA_MODULE_LOADING": "EAGER",
+  "after_timing_commit": "5400852dc0f0b6c9221a5057ec22e101675ea578"
+}

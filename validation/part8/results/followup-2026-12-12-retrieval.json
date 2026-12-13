@@ -1,0 +1,10 @@
+{
+  "pod_id": "rvagp8lggskb68",
+  "status_after_stop": "EXITED",
+  "created_at_utc": "2026-12-12T23:34:43.934Z",
+  "hourly_compute_usd": 4.39,
+  "safe_hashes_verified_before_stop": true,
+  "raw_profiler_containers_retrieved": false,
+  "stable_archive_sha256": "92adff5ad64e2579dfeb427acef22a4aa7dd98d85feaebe2fce7e9e17fdf7be1",
+  "nsight_archive_sha256": "bc019410287bfe5f6a35a8f42b858a64b863cb4db62f9408723f959a98ae0369"
+}

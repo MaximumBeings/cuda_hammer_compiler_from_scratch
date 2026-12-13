@@ -1,0 +1,1154 @@
+start,end,name,correlation_id,grid_x,grid_y,grid_z,block_x,block_y,block_z,registers,dynamic_shared
+644491899,644493147,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",155,1,1,1,256,1,1,32,0
+644508187,644509435,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",157,1,1,1,256,1,1,36,0
+644514747,644515963,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",159,1,1,1,256,1,1,32,0
+644521211,644522459,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",161,1,1,1,256,1,1,32,0
+644527195,644528379,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",163,1,1,1,256,1,1,36,0
+644531771,644532955,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",165,1,1,1,256,1,1,32,0
+644539259,644540507,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",167,1,1,1,256,1,1,32,0
+644544795,644546011,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",169,1,1,1,256,1,1,36,0
+644557019,644558267,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",171,1,1,1,256,1,1,32,0
+644561531,644562715,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",172,1,1,1,256,1,1,36,0
+644565339,644566523,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",173,1,1,1,256,1,1,32,0
+644568667,644569883,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",174,1,1,1,256,1,1,32,0
+644572507,644573723,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",175,1,1,1,256,1,1,36,0
+644576891,644578043,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",176,1,1,1,256,1,1,32,0
+644580315,644581563,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",177,1,1,1,256,1,1,32,0
+644584443,644585627,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",178,1,1,1,256,1,1,36,0
+644753691,644755067,"k_chain8_unfused_v2_t1_lane1(const float *, const float *, float *, long long)",219,1,1,1,256,1,1,32,0
+644759515,644761019,"k_chain8_unfused_v2_t2_lane1(const float *, const float *, float *, long long)",221,1,1,1,256,1,1,32,0
+644764219,644765723,"k_chain8_unfused_v2_t3_lane1(const float *, float *, long long)",223,1,1,1,256,1,1,32,0
+644768731,644770171,"k_chain8_unfused_v2_t4_lane1(const float *, const float *, float *, long long)",225,1,1,1,256,1,1,32,0
+644780283,644781755,"k_chain8_unfused_v2_t5_lane1(const float *, const float *, float *, long long)",227,1,1,1,256,1,1,32,0
+644784859,644786619,"k_chain8_unfused_v2_t6_lane1(const float *, float *, long long)",229,1,1,1,256,1,1,32,0
+644790395,644791931,"k_chain8_unfused_v2_t7_lane1(const float *, const float *, float *, long long)",231,1,1,1,256,1,1,32,0
+644795419,644796923,"k_chain8_unfused_v2_y_lane1(const float *, const float *, float *, long long)",233,1,1,1,256,1,1,32,0
+644805563,644806907,"k_chain8_unfused_v2_t1_lane1(const float *, const float *, float *, long long)",235,1,1,1,256,1,1,32,0
+644808763,644810139,"k_chain8_unfused_v2_t2_lane1(const float *, const float *, float *, long long)",236,1,1,1,256,1,1,32,0
+644812411,644813755,"k_chain8_unfused_v2_t3_lane1(const float *, float *, long long)",237,1,1,1,256,1,1,32,0
+644816347,644817691,"k_chain8_unfused_v2_t4_lane1(const float *, const float *, float *, long long)",238,1,1,1,256,1,1,32,0
+644819835,644821211,"k_chain8_unfused_v2_t5_lane1(const float *, const float *, float *, long long)",239,1,1,1,256,1,1,32,0
+644823003,644824347,"k_chain8_unfused_v2_t6_lane1(const float *, float *, long long)",240,1,1,1,256,1,1,32,0
+644826971,644828379,"k_chain8_unfused_v2_t7_lane1(const float *, const float *, float *, long long)",241,1,1,1,256,1,1,32,0
+644830363,644831707,"k_chain8_unfused_v2_y_lane1(const float *, const float *, float *, long long)",242,1,1,1,256,1,1,32,0
+645034364,645035900,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",282,1,1,1,256,1,1,32,0
+645037820,645039644,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",283,1,1,1,256,1,1,36,0
+645042300,645043772,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",284,1,1,1,256,1,1,32,0
+645045436,645046972,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",285,1,1,1,256,1,1,32,0
+645048988,645050652,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",286,1,1,1,256,1,1,36,0
+645053020,645054460,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",287,1,1,1,256,1,1,32,0
+645056636,645058172,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",288,1,1,1,256,1,1,32,0
+645059804,645061468,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",289,1,1,1,256,1,1,36,0
+645070108,645071612,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",291,1,1,1,256,1,1,32,0
+645073564,645075228,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",292,1,1,1,256,1,1,36,0
+645077116,645078588,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",293,1,1,1,256,1,1,32,0
+645080380,645081884,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",294,1,1,1,256,1,1,32,0
+645084316,645085980,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",295,1,1,1,256,1,1,36,0
+645087676,645089116,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",296,1,1,1,256,1,1,32,0
+645091196,645092700,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",297,1,1,1,256,1,1,32,0
+645095132,645096796,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",298,1,1,1,256,1,1,36,0
+645345756,645348028,"k_chain8_unfused_v2_t1_lane1(const float *, const float *, float *, long long)",338,1,1,1,256,1,1,32,0
+645349116,645351388,"k_chain8_unfused_v2_t2_lane1(const float *, const float *, float *, long long)",339,1,1,1,256,1,1,32,0
+645352668,645354684,"k_chain8_unfused_v2_t3_lane1(const float *, float *, long long)",340,1,1,1,256,1,1,32,0
+645356668,645358652,"k_chain8_unfused_v2_t4_lane1(const float *, const float *, float *, long long)",341,1,1,1,256,1,1,32,0
+645360252,645362268,"k_chain8_unfused_v2_t5_lane1(const float *, const float *, float *, long long)",342,1,1,1,256,1,1,32,0
+645363580,645365692,"k_chain8_unfused_v2_t6_lane1(const float *, float *, long long)",343,1,1,1,256,1,1,32,0
+645367740,645369724,"k_chain8_unfused_v2_t7_lane1(const float *, const float *, float *, long long)",344,1,1,1,256,1,1,32,0
+645371132,645373148,"k_chain8_unfused_v2_y_lane1(const float *, const float *, float *, long long)",345,1,1,1,256,1,1,32,0
+645381340,645383324,"k_chain8_unfused_v2_t1_lane1(const float *, const float *, float *, long long)",347,1,1,1,256,1,1,32,0
+645385212,645387196,"k_chain8_unfused_v2_t2_lane1(const float *, const float *, float *, long long)",348,1,1,1,256,1,1,32,0
+645388668,645390684,"k_chain8_unfused_v2_t3_lane1(const float *, float *, long long)",349,1,1,1,256,1,1,32,0
+645392284,645394236,"k_chain8_unfused_v2_t4_lane1(const float *, const float *, float *, long long)",350,1,1,1,256,1,1,32,0
+645395772,645397756,"k_chain8_unfused_v2_t5_lane1(const float *, const float *, float *, long long)",351,1,1,1,256,1,1,32,0
+645399932,645402012,"k_chain8_unfused_v2_t6_lane1(const float *, float *, long long)",352,1,1,1,256,1,1,32,0
+645403036,645405020,"k_chain8_unfused_v2_t7_lane1(const float *, const float *, float *, long long)",353,1,1,1,256,1,1,32,0
+645406588,645408572,"k_chain8_unfused_v2_y_lane1(const float *, const float *, float *, long long)",354,1,1,1,256,1,1,32,0
+645563613,645564893,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",381,1,1,1,256,1,1,39,0
+645573629,645574877,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",383,1,1,1,256,1,1,39,0
+645659229,645660669,"k_chain8_fused_v2_y_lane1(const float *, const float *, const float *, float *, long long)",403,1,1,1,256,1,1,32,0
+645668701,645670109,"k_chain8_fused_v2_y_lane1(const float *, const float *, const float *, float *, long long)",405,1,1,1,256,1,1,32,0
+645790429,645792317,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",424,1,1,1,256,1,1,39,0
+645800445,645802173,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",426,1,1,1,256,1,1,39,0
+645946589,645948925,"k_chain8_fused_v2_y_lane1(const float *, const float *, const float *, float *, long long)",445,1,1,1,256,1,1,32,0
+645957117,645959325,"k_chain8_fused_v2_y_lane1(const float *, const float *, const float *, float *, long long)",447,1,1,1,256,1,1,32,0
+646118525,646119581,"hk_mul(const float *, const float *, float *, long long, int)",480,1,1,1,256,1,1,16,0
+646123229,646124285,"hk_add(const float *, const float *, float *, long long, int)",481,1,1,1,256,1,1,16,0
+646128221,646129277,"hk_relu(const float *, float *, long long)",482,1,1,1,256,1,1,16,0
+646131709,646132765,"hk_mul(const float *, const float *, float *, long long, int)",483,1,1,1,256,1,1,16,0
+646135069,646136125,"hk_add(const float *, const float *, float *, long long, int)",484,1,1,1,256,1,1,16,0
+646139421,646140477,"hk_relu(const float *, float *, long long)",485,1,1,1,256,1,1,16,0
+646142781,646143837,"hk_mul(const float *, const float *, float *, long long, int)",486,1,1,1,256,1,1,16,0
+646146173,646147229,"hk_add(const float *, const float *, float *, long long, int)",487,1,1,1,256,1,1,16,0
+646155230,646156286,"hk_mul(const float *, const float *, float *, long long, int)",489,1,1,1,256,1,1,16,0
+646159358,646160414,"hk_add(const float *, const float *, float *, long long, int)",490,1,1,1,256,1,1,16,0
+646162814,646163870,"hk_relu(const float *, float *, long long)",491,1,1,1,256,1,1,16,0
+646166334,646167390,"hk_mul(const float *, const float *, float *, long long, int)",492,1,1,1,256,1,1,16,0
+646169918,646171006,"hk_add(const float *, const float *, float *, long long, int)",493,1,1,1,256,1,1,16,0
+646173438,646174494,"hk_relu(const float *, float *, long long)",494,1,1,1,256,1,1,16,0
+646176958,646178046,"hk_mul(const float *, const float *, float *, long long, int)",495,1,1,1,256,1,1,16,0
+646180414,646181470,"hk_add(const float *, const float *, float *, long long, int)",496,1,1,1,256,1,1,16,0
+646316574,646317630,"hk_mul(const float *, const float *, float *, long long, int)",536,2,1,1,256,1,1,16,0
+646319934,646321086,"hk_add(const float *, const float *, float *, long long, int)",537,2,1,1,256,1,1,16,0
+646323326,646324478,"hk_relu(const float *, float *, long long)",538,2,1,1,256,1,1,16,0
+646326718,646327838,"hk_mul(const float *, const float *, float *, long long, int)",539,2,1,1,256,1,1,16,0
+646330142,646331230,"hk_add(const float *, const float *, float *, long long, int)",540,2,1,1,256,1,1,16,0
+646333182,646334302,"hk_relu(const float *, float *, long long)",541,2,1,1,256,1,1,16,0
+646336702,646337758,"hk_mul(const float *, const float *, float *, long long, int)",542,2,1,1,256,1,1,16,0
+646340574,646341630,"hk_add(const float *, const float *, float *, long long, int)",543,2,1,1,256,1,1,16,0
+646349566,646350622,"hk_mul(const float *, const float *, float *, long long, int)",545,2,1,1,256,1,1,16,0
+646352958,646354014,"hk_add(const float *, const float *, float *, long long, int)",546,2,1,1,256,1,1,16,0
+646356606,646357662,"hk_relu(const float *, float *, long long)",547,2,1,1,256,1,1,16,0
+646359614,646360638,"hk_mul(const float *, const float *, float *, long long, int)",548,2,1,1,256,1,1,16,0
+646363102,646364158,"hk_add(const float *, const float *, float *, long long, int)",549,2,1,1,256,1,1,16,0
+646366078,646367102,"hk_relu(const float *, float *, long long)",550,2,1,1,256,1,1,16,0
+646369758,646370814,"hk_mul(const float *, const float *, float *, long long, int)",551,2,1,1,256,1,1,16,0
+646373214,646374270,"hk_add(const float *, const float *, float *, long long, int)",552,2,1,1,256,1,1,16,0
+646550398,646551582,"hk_mul(const float *, const float *, float *, long long, int)",592,16,1,1,256,1,1,16,0
+646554238,646555422,"hk_add(const float *, const float *, float *, long long, int)",593,16,1,1,256,1,1,16,0
+646557886,646558974,"hk_relu(const float *, float *, long long)",594,16,1,1,256,1,1,16,0
+646561150,646562206,"hk_mul(const float *, const float *, float *, long long, int)",595,16,1,1,256,1,1,16,0
+646565150,646566206,"hk_add(const float *, const float *, float *, long long, int)",596,16,1,1,256,1,1,16,0
+646568510,646569566,"hk_relu(const float *, float *, long long)",597,16,1,1,256,1,1,16,0
+646572030,646573086,"hk_mul(const float *, const float *, float *, long long, int)",598,16,1,1,256,1,1,16,0
+646575326,646576382,"hk_add(const float *, const float *, float *, long long, int)",599,16,1,1,256,1,1,16,0
+646584926,646585982,"hk_mul(const float *, const float *, float *, long long, int)",601,16,1,1,256,1,1,16,0
+646588126,646589214,"hk_add(const float *, const float *, float *, long long, int)",602,16,1,1,256,1,1,16,0
+646591518,646592574,"hk_relu(const float *, float *, long long)",603,16,1,1,256,1,1,16,0
+646595518,646596574,"hk_mul(const float *, const float *, float *, long long, int)",604,16,1,1,256,1,1,16,0
+646598750,646599838,"hk_add(const float *, const float *, float *, long long, int)",605,16,1,1,256,1,1,16,0
+646602366,646603422,"hk_relu(const float *, float *, long long)",606,16,1,1,256,1,1,16,0
+646608798,646609854,"hk_mul(const float *, const float *, float *, long long, int)",607,16,1,1,256,1,1,16,0
+646611998,646613086,"hk_add(const float *, const float *, float *, long long, int)",608,16,1,1,256,1,1,16,0
+646822527,646823647,"hk_mul(const float *, const float *, float *, long long, int)",648,17,1,1,256,1,1,16,0
+646825823,646826975,"hk_add(const float *, const float *, float *, long long, int)",649,17,1,1,256,1,1,16,0
+646829951,646831007,"hk_relu(const float *, float *, long long)",650,17,1,1,256,1,1,16,0
+646833375,646834431,"hk_mul(const float *, const float *, float *, long long, int)",651,17,1,1,256,1,1,16,0
+646836831,646837919,"hk_add(const float *, const float *, float *, long long, int)",652,17,1,1,256,1,1,16,0
+646840351,646841503,"hk_relu(const float *, float *, long long)",653,17,1,1,256,1,1,16,0
+646843807,646844927,"hk_mul(const float *, const float *, float *, long long, int)",654,17,1,1,256,1,1,16,0
+646846879,646847999,"hk_add(const float *, const float *, float *, long long, int)",655,17,1,1,256,1,1,16,0
+646856031,646857119,"hk_mul(const float *, const float *, float *, long long, int)",657,17,1,1,256,1,1,16,0
+646860287,646861343,"hk_add(const float *, const float *, float *, long long, int)",658,17,1,1,256,1,1,16,0
+646863743,646864799,"hk_relu(const float *, float *, long long)",659,17,1,1,256,1,1,16,0
+646867039,646868095,"hk_mul(const float *, const float *, float *, long long, int)",660,17,1,1,256,1,1,16,0
+646870783,646871839,"hk_add(const float *, const float *, float *, long long, int)",661,17,1,1,256,1,1,16,0
+646874175,646875231,"hk_relu(const float *, float *, long long)",662,17,1,1,256,1,1,16,0
+646877727,646878783,"hk_mul(const float *, const float *, float *, long long, int)",663,17,1,1,256,1,1,16,0
+646881503,646882559,"hk_add(const float *, const float *, float *, long long, int)",664,17,1,1,256,1,1,16,0
+647035711,647036959,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",691,1,1,1,256,1,1,39,0
+647045503,647046751,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",693,1,1,1,256,1,1,39,0
+647129311,647130751,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",713,1,1,1,256,1,1,32,0
+647138879,647140287,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",715,1,1,1,256,1,1,32,0
+647248415,647250271,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",734,1,1,1,256,1,1,39,0
+647258815,647260543,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",736,1,1,1,256,1,1,39,0
+647402623,647404959,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",755,1,1,1,256,1,1,32,0
+647412991,647415231,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",757,1,1,1,256,1,1,32,0
+647531936,647533184,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",776,1,1,1,256,1,1,39,0
+647541248,647542496,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",778,1,1,1,256,1,1,39,0
+647623072,647624480,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",797,1,1,1,256,1,1,32,0
+647632832,647634240,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",799,1,1,1,256,1,1,32,0
+647741504,647743392,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",818,1,1,1,256,1,1,39,0
+647751296,647752960,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",820,1,1,1,256,1,1,39,0
+647911168,647913472,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",839,1,1,1,256,1,1,32,0
+647921504,647923712,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",841,1,1,1,256,1,1,32,0
+648050976,648052224,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",860,1,1,1,256,1,1,39,0
+648060448,648061696,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",862,1,1,1,256,1,1,39,0
+648141921,648143329,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",881,1,1,1,256,1,1,32,0
+648151201,648152609,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",883,1,1,1,256,1,1,32,0
+648261249,648263105,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",902,1,1,1,256,1,1,39,0
+648271041,648272737,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",904,1,1,1,256,1,1,39,0
+648424801,648427137,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",923,1,1,1,256,1,1,32,0
+648435105,648437185,"hk_chain8_1(const float *, const float *, const float *, float *, long long)",925,1,1,1,256,1,1,32,0
+648529953,648531137,"hk_stream_copy4(const float *, float *, long long)",939,1,1,1,256,1,1,32,0
+648539233,648540417,"hk_stream_copy4(const float *, float *, long long)",941,1,1,1,256,1,1,32,0
+648602593,648604065,"hk_stream_copy4(const float *, float *, long long)",952,1,1,1,256,1,1,32,0
+648612737,648614145,"hk_stream_copy4(const float *, float *, long long)",954,1,1,1,256,1,1,32,0
+648679265,648680449,"hk_stream_copy4(const float *, float *, long long)",965,1,1,1,256,1,1,32,0
+648688545,648689729,"hk_stream_copy4(const float *, float *, long long)",967,1,1,1,256,1,1,32,0
+648751970,648753410,"hk_stream_copy4(const float *, float *, long long)",978,1,1,1,256,1,1,32,0
+648761986,648763394,"hk_stream_copy4(const float *, float *, long long)",980,1,1,1,256,1,1,32,0
+648830114,648831298,"hk_stream_copy4(const float *, float *, long long)",991,1,1,1,256,1,1,32,0
+648839522,648840706,"hk_stream_copy4(const float *, float *, long long)",993,1,1,1,256,1,1,32,0
+648901794,648903234,"hk_stream_copy4(const float *, float *, long long)",1004,1,1,1,256,1,1,32,0
+648911906,648913346,"hk_stream_copy4(const float *, float *, long long)",1006,1,1,1,256,1,1,32,0
+659173138,659176594,"hk_stream_copy4(const float *, float *, long long)",1017,1024,1,1,256,1,1,32,0
+659186162,659188850,"hk_stream_copy4(const float *, float *, long long)",1019,1024,1,1,256,1,1,32,0
+665967612,665970332,"hk_stream_copy4(const float *, float *, long long)",1023,1024,1,1,256,1,1,32,0
+665973564,665976252,"hk_stream_copy4(const float *, float *, long long)",1024,1024,1,1,256,1,1,32,0
+665978492,665981148,"hk_stream_copy4(const float *, float *, long long)",1025,1024,1,1,256,1,1,32,0
+665982108,665984796,"hk_stream_copy4(const float *, float *, long long)",1026,1024,1,1,256,1,1,32,0
+665985948,665988668,"hk_stream_copy4(const float *, float *, long long)",1027,1024,1,1,256,1,1,32,0
+665999196,666041788,"flush_read_kernel(const float4 *, long long, float *)",1029,1056,1,1,256,1,1,32,0
+666043132,666343965,spin_kernel(unsigned long long),1030,1,1,1,1,1,1,16,0
+666348253,666351933,"hk_stream_copy4(const float *, float *, long long)",1032,1024,1,1,256,1,1,32,0
+666372573,666409149,"flush_read_kernel(const float4 *, long long, float *)",1036,1056,1,1,256,1,1,32,0
+666411261,666712125,spin_kernel(unsigned long long),1037,1,1,1,1,1,1,16,0
+666716157,666719805,"hk_stream_copy4(const float *, float *, long long)",1039,1024,1,1,256,1,1,32,0
+666735165,666772093,"flush_read_kernel(const float4 *, long long, float *)",1043,1056,1,1,256,1,1,32,0
+666773277,667074142,spin_kernel(unsigned long long),1044,1,1,1,1,1,1,16,0
+667077822,667081566,"hk_stream_copy4(const float *, float *, long long)",1046,1024,1,1,256,1,1,32,0
+667096894,667134302,"flush_read_kernel(const float4 *, long long, float *)",1050,1056,1,1,256,1,1,32,0
+667135678,667436510,spin_kernel(unsigned long long),1051,1,1,1,1,1,1,16,0
+667440478,667444158,"hk_stream_copy4(const float *, float *, long long)",1053,1024,1,1,256,1,1,32,0
+667459454,667496127,"flush_read_kernel(const float4 *, long long, float *)",1057,1056,1,1,256,1,1,32,0
+667497247,667798079,spin_kernel(unsigned long long),1058,1,1,1,1,1,1,16,0
+667802399,667806015,"hk_stream_copy4(const float *, float *, long long)",1060,1024,1,1,256,1,1,32,0
+667821535,667858751,"flush_read_kernel(const float4 *, long long, float *)",1064,1056,1,1,256,1,1,32,0
+667860927,668161792,spin_kernel(unsigned long long),1065,1,1,1,1,1,1,16,0
+668165920,668169568,"hk_stream_copy4(const float *, float *, long long)",1067,1024,1,1,256,1,1,32,0
+668184864,668221664,"flush_read_kernel(const float4 *, long long, float *)",1071,1056,1,1,256,1,1,32,0
+668223008,668523872,spin_kernel(unsigned long long),1072,1,1,1,1,1,1,16,0
+668527488,668531136,"hk_stream_copy4(const float *, float *, long long)",1074,1024,1,1,256,1,1,32,0
+668545984,668582624,"flush_read_kernel(const float4 *, long long, float *)",1078,1056,1,1,256,1,1,32,0
+668584064,668884993,spin_kernel(unsigned long long),1079,1,1,1,1,1,1,16,0
+668889089,668892737,"hk_stream_copy4(const float *, float *, long long)",1081,1024,1,1,256,1,1,32,0
+668907841,668945185,"flush_read_kernel(const float4 *, long long, float *)",1085,1056,1,1,256,1,1,32,0
+668946625,669247457,spin_kernel(unsigned long long),1086,1,1,1,1,1,1,16,0
+669251521,669255201,"hk_stream_copy4(const float *, float *, long long)",1088,1024,1,1,256,1,1,32,0
+669270337,669306945,"flush_read_kernel(const float4 *, long long, float *)",1092,1056,1,1,256,1,1,32,0
+669309057,669609922,spin_kernel(unsigned long long),1093,1,1,1,1,1,1,16,0
+669614082,669617762,"hk_stream_copy4(const float *, float *, long long)",1095,1024,1,1,256,1,1,32,0
+669632770,669669378,"flush_read_kernel(const float4 *, long long, float *)",1099,1056,1,1,256,1,1,32,0
+669670850,669971682,spin_kernel(unsigned long long),1100,1,1,1,1,1,1,16,0
+669975426,669979106,"hk_stream_copy4(const float *, float *, long long)",1102,1024,1,1,256,1,1,32,0
+669994210,670031650,"flush_read_kernel(const float4 *, long long, float *)",1106,1056,1,1,256,1,1,32,0
+670033026,670333859,spin_kernel(unsigned long long),1107,1,1,1,1,1,1,16,0
+670338051,670341699,"hk_stream_copy4(const float *, float *, long long)",1109,1024,1,1,256,1,1,32,0
+670356035,670392771,"flush_read_kernel(const float4 *, long long, float *)",1113,1056,1,1,256,1,1,32,0
+670393923,670694787,spin_kernel(unsigned long long),1114,1,1,1,1,1,1,16,0
+670698851,670702499,"hk_stream_copy4(const float *, float *, long long)",1116,1024,1,1,256,1,1,32,0
+670717188,670754564,"flush_read_kernel(const float4 *, long long, float *)",1120,1056,1,1,256,1,1,32,0
+670756804,671057668,spin_kernel(unsigned long long),1121,1,1,1,1,1,1,16,0
+671061828,671065476,"hk_stream_copy4(const float *, float *, long long)",1123,1024,1,1,256,1,1,32,0
+671079972,671116676,"flush_read_kernel(const float4 *, long long, float *)",1127,1056,1,1,256,1,1,32,0
+671118052,671418885,spin_kernel(unsigned long long),1128,1,1,1,1,1,1,16,0
+671422533,671426181,"hk_stream_copy4(const float *, float *, long long)",1130,1024,1,1,256,1,1,32,0
+671440645,671477381,"flush_read_kernel(const float4 *, long long, float *)",1134,1056,1,1,256,1,1,32,0
+671478821,671779621,spin_kernel(unsigned long long),1135,1,1,1,1,1,1,16,0
+671783685,671787365,"hk_stream_copy4(const float *, float *, long long)",1137,1024,1,1,256,1,1,32,0
+671802565,671840261,"flush_read_kernel(const float4 *, long long, float *)",1141,1056,1,1,256,1,1,32,0
+671841477,672142310,spin_kernel(unsigned long long),1142,1,1,1,1,1,1,16,0
+672146502,672150150,"hk_stream_copy4(const float *, float *, long long)",1144,1024,1,1,256,1,1,32,0
+672168550,672205350,"flush_read_kernel(const float4 *, long long, float *)",1148,1056,1,1,256,1,1,32,0
+672207398,672508262,spin_kernel(unsigned long long),1149,1,1,1,1,1,1,16,0
+672512262,672515942,"hk_stream_copy4(const float *, float *, long long)",1151,1024,1,1,256,1,1,32,0
+672531046,672567814,"flush_read_kernel(const float4 *, long long, float *)",1155,1056,1,1,256,1,1,32,0
+672569318,672870183,spin_kernel(unsigned long long),1156,1,1,1,1,1,1,16,0
+672873863,672877543,"hk_stream_copy4(const float *, float *, long long)",1158,1024,1,1,256,1,1,32,0
+672892903,672929671,"flush_read_kernel(const float4 *, long long, float *)",1162,1056,1,1,256,1,1,32,0
+672930791,673232039,spin_kernel(unsigned long long),1163,1,1,1,1,1,1,16,0
+673236135,673239815,"hk_stream_copy4(const float *, float *, long long)",1165,1024,1,1,256,1,1,32,0
+674415273,674418665,"hk_stream_copy4(const float *, float *, long long)",1177,1024,1,1,256,1,1,32,0
+674428009,674430729,"hk_stream_copy4(const float *, float *, long long)",1179,1024,1,1,256,1,1,32,0
+681019155,681021907,"hk_stream_copy4(const float *, float *, long long)",1183,1024,1,1,256,1,1,32,0
+681030419,681033139,"hk_stream_copy4(const float *, float *, long long)",1184,1024,1,1,256,1,1,32,0
+681041907,681044563,"hk_stream_copy4(const float *, float *, long long)",1185,1024,1,1,256,1,1,32,0
+681057876,681060532,"hk_stream_copy4(const float *, float *, long long)",1186,1024,1,1,256,1,1,32,0
+681063380,681066036,"hk_stream_copy4(const float *, float *, long long)",1187,1024,1,1,256,1,1,32,0
+681077396,681115444,"flush_read_kernel(const float4 *, long long, float *)",1189,1056,1,1,256,1,1,32,0
+681116852,681417716,spin_kernel(unsigned long long),1190,1,1,1,1,1,1,16,0
+681421748,681425428,"hk_stream_copy4(const float *, float *, long long)",1192,1024,1,1,256,1,1,32,0
+681443828,681480436,"flush_read_kernel(const float4 *, long long, float *)",1196,1056,1,1,256,1,1,32,0
+681481652,681782485,spin_kernel(unsigned long long),1197,1,1,1,1,1,1,16,0
+681786581,681790229,"hk_stream_copy4(const float *, float *, long long)",1199,1024,1,1,256,1,1,32,0
+681807285,681843957,"flush_read_kernel(const float4 *, long long, float *)",1203,1056,1,1,256,1,1,32,0
+681846069,682146933,spin_kernel(unsigned long long),1204,1,1,1,1,1,1,16,0
+682150901,682154613,"hk_stream_copy4(const float *, float *, long long)",1206,1024,1,1,256,1,1,32,0
+682174901,682211413,"flush_read_kernel(const float4 *, long long, float *)",1210,1056,1,1,256,1,1,32,0
+682212853,682513718,spin_kernel(unsigned long long),1211,1,1,1,1,1,1,16,0
+682517430,682521078,"hk_stream_copy4(const float *, float *, long long)",1213,1024,1,1,256,1,1,32,0
+682538006,682575478,"flush_read_kernel(const float4 *, long long, float *)",1217,1056,1,1,256,1,1,32,0
+682576630,682877462,spin_kernel(unsigned long long),1218,1,1,1,1,1,1,16,0
+682881622,682885270,"hk_stream_copy4(const float *, float *, long long)",1220,1024,1,1,256,1,1,32,0
+682901782,682938518,"flush_read_kernel(const float4 *, long long, float *)",1224,1056,1,1,256,1,1,32,0
+682939638,683240471,spin_kernel(unsigned long long),1225,1,1,1,1,1,1,16,0
+683244631,683248599,"hk_stream_copy4(const float *, float *, long long)",1227,1024,1,1,256,1,1,32,0
+683265495,683302199,"flush_read_kernel(const float4 *, long long, float *)",1231,1056,1,1,256,1,1,32,0
+683304375,683605239,spin_kernel(unsigned long long),1232,1,1,1,1,1,1,16,0
+683609367,683613079,"hk_stream_copy4(const float *, float *, long long)",1234,1024,1,1,256,1,1,32,0
+683629655,683667096,"flush_read_kernel(const float4 *, long long, float *)",1238,1056,1,1,256,1,1,32,0
+683668472,683969336,spin_kernel(unsigned long long),1239,1,1,1,1,1,1,16,0
+683973048,683976696,"hk_stream_copy4(const float *, float *, long long)",1241,1024,1,1,256,1,1,32,0
+683993432,684030232,"flush_read_kernel(const float4 *, long long, float *)",1245,1056,1,1,256,1,1,32,0
+684031416,684332249,spin_kernel(unsigned long long),1246,1,1,1,1,1,1,16,0
+684336409,684340025,"hk_stream_copy4(const float *, float *, long long)",1248,1024,1,1,256,1,1,32,0
+684356537,684393113,"flush_read_kernel(const float4 *, long long, float *)",1252,1056,1,1,256,1,1,32,0
+684394649,684695481,spin_kernel(unsigned long long),1253,1,1,1,1,1,1,16,0
+684699705,684703353,"hk_stream_copy4(const float *, float *, long long)",1255,1024,1,1,256,1,1,32,0
+684719609,684757145,"flush_read_kernel(const float4 *, long long, float *)",1259,1056,1,1,256,1,1,32,0
+684759257,685060090,spin_kernel(unsigned long long),1260,1,1,1,1,1,1,16,0
+685064090,685067738,"hk_stream_copy4(const float *, float *, long long)",1262,1024,1,1,256,1,1,32,0
+685084602,685121274,"flush_read_kernel(const float4 *, long long, float *)",1266,1056,1,1,256,1,1,32,0
+685122714,685423578,spin_kernel(unsigned long long),1267,1,1,1,1,1,1,16,0
+685427290,685430970,"hk_stream_copy4(const float *, float *, long long)",1269,1024,1,1,256,1,1,32,0
+685447354,685484538,"flush_read_kernel(const float4 *, long long, float *)",1273,1056,1,1,256,1,1,32,0
+685485882,685786715,spin_kernel(unsigned long long),1274,1,1,1,1,1,1,16,0
+685790939,685794619,"hk_stream_copy4(const float *, float *, long long)",1276,1024,1,1,256,1,1,32,0
+685810875,685847611,"flush_read_kernel(const float4 *, long long, float *)",1280,1056,1,1,256,1,1,32,0
+685848987,686149819,spin_kernel(unsigned long long),1281,1,1,1,1,1,1,16,0
+686153883,686157531,"hk_stream_copy4(const float *, float *, long long)",1283,1024,1,1,256,1,1,32,0
+686174587,686211291,"flush_read_kernel(const float4 *, long long, float *)",1287,1056,1,1,256,1,1,32,0
+686213435,686514300,spin_kernel(unsigned long long),1288,1,1,1,1,1,1,16,0
+686518524,686522268,"hk_stream_copy4(const float *, float *, long long)",1290,1024,1,1,256,1,1,32,0
+686538652,686576380,"flush_read_kernel(const float4 *, long long, float *)",1294,1056,1,1,256,1,1,32,0
+686577660,686878493,spin_kernel(unsigned long long),1295,1,1,1,1,1,1,16,0
+686882109,686885757,"hk_stream_copy4(const float *, float *, long long)",1297,1024,1,1,256,1,1,32,0
+686901757,686938525,"flush_read_kernel(const float4 *, long long, float *)",1301,1056,1,1,256,1,1,32,0
+686939741,687240733,spin_kernel(unsigned long long),1302,1,1,1,1,1,1,16,0
+687244765,687248413,"hk_stream_copy4(const float *, float *, long long)",1304,1024,1,1,256,1,1,32,0
+687264285,687300861,"flush_read_kernel(const float4 *, long long, float *)",1308,1056,1,1,256,1,1,32,0
+687302397,687603198,spin_kernel(unsigned long long),1309,1,1,1,1,1,1,16,0
+687607230,687610878,"hk_stream_copy4(const float *, float *, long long)",1311,1024,1,1,256,1,1,32,0
+687627134,687664830,"flush_read_kernel(const float4 *, long long, float *)",1315,1056,1,1,256,1,1,32,0
+687666974,687967806,spin_kernel(unsigned long long),1316,1,1,1,1,1,1,16,0
+687972094,687975806,"hk_stream_copy4(const float *, float *, long long)",1318,1024,1,1,256,1,1,32,0
+687992382,688029086,"flush_read_kernel(const float4 *, long long, float *)",1322,1056,1,1,256,1,1,32,0
+688030526,688331423,spin_kernel(unsigned long long),1323,1,1,1,1,1,1,16,0
+688335071,688338751,"hk_stream_copy4(const float *, float *, long long)",1325,1024,1,1,256,1,1,32,0
+689518529,689521921,"hk_stream_copy4(const float *, float *, long long)",1337,1024,1,1,256,1,1,32,0
+689531265,689533985,"hk_stream_copy4(const float *, float *, long long)",1339,1024,1,1,256,1,1,32,0
+694635625,694638313,"hk_stream_copy4(const float *, float *, long long)",1343,1024,1,1,256,1,1,32,0
+694642633,694645385,"hk_stream_copy4(const float *, float *, long long)",1344,1024,1,1,256,1,1,32,0
+694646377,694649065,"hk_stream_copy4(const float *, float *, long long)",1345,1024,1,1,256,1,1,32,0
+694650089,694652777,"hk_stream_copy4(const float *, float *, long long)",1346,1024,1,1,256,1,1,32,0
+694653801,694656489,"hk_stream_copy4(const float *, float *, long long)",1347,1024,1,1,256,1,1,32,0
+694666121,694704329,"flush_read_kernel(const float4 *, long long, float *)",1349,1056,1,1,256,1,1,32,0
+694705737,695006569,spin_kernel(unsigned long long),1350,1,1,1,1,1,1,16,0
+695010153,695013801,"hk_stream_copy4(const float *, float *, long long)",1352,1024,1,1,256,1,1,32,0
+695031497,695069161,"flush_read_kernel(const float4 *, long long, float *)",1356,1056,1,1,256,1,1,32,0
+695070345,695371146,spin_kernel(unsigned long long),1357,1,1,1,1,1,1,16,0
+695375210,695378858,"hk_stream_copy4(const float *, float *, long long)",1359,1024,1,1,256,1,1,32,0
+695394346,695431018,"flush_read_kernel(const float4 *, long long, float *)",1363,1056,1,1,256,1,1,32,0
+695432234,695733066,spin_kernel(unsigned long long),1364,1,1,1,1,1,1,16,0
+695737194,695740842,"hk_stream_copy4(const float *, float *, long long)",1366,1024,1,1,256,1,1,32,0
+695755722,695793354,"flush_read_kernel(const float4 *, long long, float *)",1370,1056,1,1,256,1,1,32,0
+695795434,696096299,spin_kernel(unsigned long long),1371,1,1,1,1,1,1,16,0
+696100267,696103883,"hk_stream_copy4(const float *, float *, long long)",1373,1024,1,1,256,1,1,32,0
+696119019,696155723,"flush_read_kernel(const float4 *, long long, float *)",1377,1056,1,1,256,1,1,32,0
+696157163,696458027,spin_kernel(unsigned long long),1378,1,1,1,1,1,1,16,0
+696461611,696465227,"hk_stream_copy4(const float *, float *, long long)",1380,1024,1,1,256,1,1,32,0
+696480299,696517131,"flush_read_kernel(const float4 *, long long, float *)",1384,1056,1,1,256,1,1,32,0
+696518507,696819340,spin_kernel(unsigned long long),1385,1,1,1,1,1,1,16,0
+696823436,696827212,"hk_stream_copy4(const float *, float *, long long)",1387,1024,1,1,256,1,1,32,0
+696841900,696879404,"flush_read_kernel(const float4 *, long long, float *)",1391,1056,1,1,256,1,1,32,0
+696880780,697181612,spin_kernel(unsigned long long),1392,1,1,1,1,1,1,16,0
+697185836,697189516,"hk_stream_copy4(const float *, float *, long long)",1394,1024,1,1,256,1,1,32,0
+697204748,697241357,"flush_read_kernel(const float4 *, long long, float *)",1398,1056,1,1,256,1,1,32,0
+697243533,697544429,spin_kernel(unsigned long long),1399,1,1,1,1,1,1,16,0
+697548589,697552237,"hk_stream_copy4(const float *, float *, long long)",1401,1024,1,1,256,1,1,32,0
+697566861,697603501,"flush_read_kernel(const float4 *, long long, float *)",1405,1056,1,1,256,1,1,32,0
+697604653,697905486,spin_kernel(unsigned long long),1406,1,1,1,1,1,1,16,0
+697909038,697912686,"hk_stream_copy4(const float *, float *, long long)",1408,1024,1,1,256,1,1,32,0
+697928526,697965166,"flush_read_kernel(const float4 *, long long, float *)",1412,1056,1,1,256,1,1,32,0
+697966606,698267438,spin_kernel(unsigned long long),1413,1,1,1,1,1,1,16,0
+698271502,698275150,"hk_stream_copy4(const float *, float *, long long)",1415,1024,1,1,256,1,1,32,0
+698290254,698326926,"flush_read_kernel(const float4 *, long long, float *)",1419,1056,1,1,256,1,1,32,0
+698328398,698629231,spin_kernel(unsigned long long),1420,1,1,1,1,1,1,16,0
+698633167,698636815,"hk_stream_copy4(const float *, float *, long long)",1422,1024,1,1,256,1,1,32,0
+698652015,698689583,"flush_read_kernel(const float4 *, long long, float *)",1426,1056,1,1,256,1,1,32,0
+698691695,698992559,spin_kernel(unsigned long long),1427,1,1,1,1,1,1,16,0
+698996559,699000207,"hk_stream_copy4(const float *, float *, long long)",1429,1024,1,1,256,1,1,32,0
+699015119,699051919,"flush_read_kernel(const float4 *, long long, float *)",1433,1056,1,1,256,1,1,32,0
+699053327,699354256,spin_kernel(unsigned long long),1434,1,1,1,1,1,1,16,0
+699357840,699361488,"hk_stream_copy4(const float *, float *, long long)",1436,1024,1,1,256,1,1,32,0
+699376304,699413104,"flush_read_kernel(const float4 *, long long, float *)",1440,1056,1,1,256,1,1,32,0
+699414448,699715280,spin_kernel(unsigned long long),1441,1,1,1,1,1,1,16,0
+699719376,699723088,"hk_stream_copy4(const float *, float *, long long)",1443,1024,1,1,256,1,1,32,0
+699737424,699774992,"flush_read_kernel(const float4 *, long long, float *)",1447,1056,1,1,256,1,1,32,0
+699776368,700077201,spin_kernel(unsigned long long),1448,1,1,1,1,1,1,16,0
+700081265,700084913,"hk_stream_copy4(const float *, float *, long long)",1450,1024,1,1,256,1,1,32,0
+700099889,700136721,"flush_read_kernel(const float4 *, long long, float *)",1454,1056,1,1,256,1,1,32,0
+700138865,700439729,spin_kernel(unsigned long long),1455,1,1,1,1,1,1,16,0
+700443889,700447602,"hk_stream_copy4(const float *, float *, long long)",1457,1024,1,1,256,1,1,32,0
+700462418,700499890,"flush_read_kernel(const float4 *, long long, float *)",1461,1056,1,1,256,1,1,32,0
+700501266,700802130,spin_kernel(unsigned long long),1462,1,1,1,1,1,1,16,0
+700805714,700809362,"hk_stream_copy4(const float *, float *, long long)",1464,1024,1,1,256,1,1,32,0
+700824146,700860818,"flush_read_kernel(const float4 *, long long, float *)",1468,1056,1,1,256,1,1,32,0
+700862034,701162867,spin_kernel(unsigned long long),1469,1,1,1,1,1,1,16,0
+701167059,701170707,"hk_stream_copy4(const float *, float *, long long)",1471,1024,1,1,256,1,1,32,0
+701185395,701222003,"flush_read_kernel(const float4 *, long long, float *)",1475,1056,1,1,256,1,1,32,0
+701223219,701524051,spin_kernel(unsigned long long),1476,1,1,1,1,1,1,16,0
+701528147,701531827,"hk_stream_copy4(const float *, float *, long long)",1478,1024,1,1,256,1,1,32,0
+701547635,701585107,"flush_read_kernel(const float4 *, long long, float *)",1482,1056,1,1,256,1,1,32,0
+701587283,701888148,spin_kernel(unsigned long long),1483,1,1,1,1,1,1,16,0
+701892276,701895956,"hk_stream_copy4(const float *, float *, long long)",1485,1024,1,1,256,1,1,32,0
+721456146,721461074,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1517,1024,1,1,256,1,1,32,0
+721464210,721469202,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1518,792,1,1,256,1,1,36,0
+721470162,721472978,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1519,1024,1,1,256,1,1,32,0
+721473970,721476786,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1520,1024,1,1,256,1,1,32,0
+721477778,721480658,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1521,792,1,1,256,1,1,36,0
+721482610,721485458,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1522,1024,1,1,256,1,1,32,0
+721486898,721489714,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1523,1024,1,1,256,1,1,32,0
+721491634,721494642,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1524,792,1,1,256,1,1,36,0
+721504434,721509074,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1526,1024,1,1,256,1,1,32,0
+721510066,721512978,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1527,792,1,1,256,1,1,36,0
+721514162,721516978,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1528,1024,1,1,256,1,1,32,0
+721518162,721520978,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1529,1024,1,1,256,1,1,32,0
+721521938,721524882,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1530,792,1,1,256,1,1,36,0
+721526098,721528914,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1531,1024,1,1,256,1,1,32,0
+721530162,721533010,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1532,1024,1,1,256,1,1,32,0
+721534002,721536914,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1533,792,1,1,256,1,1,36,0
+728287933,728291741,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1537,1024,1,1,256,1,1,32,0
+728297309,728300093,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1538,792,1,1,256,1,1,36,0
+728302845,728305565,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1539,1024,1,1,256,1,1,32,0
+728307133,728309885,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1540,1024,1,1,256,1,1,32,0
+728312189,728315037,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1541,792,1,1,256,1,1,36,0
+728316829,728319677,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1542,1024,1,1,256,1,1,32,0
+728320797,728323517,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1543,1024,1,1,256,1,1,32,0
+728325021,728327997,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1544,792,1,1,256,1,1,36,0
+728329661,728334333,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1545,1024,1,1,256,1,1,32,0
+728335613,728338557,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1546,792,1,1,256,1,1,36,0
+728339453,728342301,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1547,1024,1,1,256,1,1,32,0
+728343517,728346269,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1548,1024,1,1,256,1,1,32,0
+728347453,728350205,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1549,792,1,1,256,1,1,36,0
+728351389,728354269,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1550,1024,1,1,256,1,1,32,0
+728355517,728358301,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1551,1024,1,1,256,1,1,32,0
+728359549,728362493,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1552,792,1,1,256,1,1,36,0
+728363773,728368445,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1553,1024,1,1,256,1,1,32,0
+728369469,728372285,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1554,792,1,1,256,1,1,36,0
+728373501,728376317,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1555,1024,1,1,256,1,1,32,0
+728377245,728380029,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1556,1024,1,1,256,1,1,32,0
+728381213,728384157,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1557,792,1,1,256,1,1,36,0
+728385341,728388189,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1558,1024,1,1,256,1,1,32,0
+728389437,728392221,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1559,1024,1,1,256,1,1,32,0
+728393213,728396413,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1560,792,1,1,256,1,1,36,0
+728397693,728402269,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1561,1024,1,1,256,1,1,32,0
+728403517,728406365,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1562,792,1,1,256,1,1,36,0
+728407549,728410333,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1563,1024,1,1,256,1,1,32,0
+728411293,728414013,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1564,1024,1,1,256,1,1,32,0
+728415037,728417917,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1565,792,1,1,256,1,1,36,0
+728418877,728421629,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1566,1024,1,1,256,1,1,32,0
+728422909,728425661,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1567,1024,1,1,256,1,1,32,0
+728426653,728429565,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1568,792,1,1,256,1,1,36,0
+728430557,728435165,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1569,1024,1,1,256,1,1,32,0
+728436221,728438973,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1570,792,1,1,256,1,1,36,0
+728439901,728442749,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1571,1024,1,1,256,1,1,32,0
+728443965,728446749,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1572,1024,1,1,256,1,1,32,0
+728447933,728450877,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1573,792,1,1,256,1,1,36,0
+728452093,728454941,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1574,1024,1,1,256,1,1,32,0
+728456221,728458877,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1575,1024,1,1,256,1,1,32,0
+728459869,728463037,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1576,792,1,1,256,1,1,36,0
+728472733,728517245,"flush_read_kernel(const float4 *, long long, float *)",1578,1056,1,1,256,1,1,32,0
+728518429,728819261,spin_kernel(unsigned long long),1579,1,1,1,1,1,1,16,0
+728823389,728827101,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1581,1024,1,1,256,1,1,32,0
+728828317,728832125,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1582,792,1,1,256,1,1,36,0
+728833053,728835741,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1583,1024,1,1,256,1,1,32,0
+728836957,728839677,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1584,1024,1,1,256,1,1,32,0
+728840669,728843453,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1585,792,1,1,256,1,1,36,0
+728845469,728848221,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1586,1024,1,1,256,1,1,32,0
+728850205,728852989,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1587,1024,1,1,256,1,1,32,0
+728853981,728856733,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1588,792,1,1,256,1,1,36,0
+728874333,728919038,"flush_read_kernel(const float4 *, long long, float *)",1592,1056,1,1,256,1,1,32,0
+728920542,729221374,spin_kernel(unsigned long long),1593,1,1,1,1,1,1,16,0
+729226590,729230334,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1595,1024,1,1,256,1,1,32,0
+729231550,729235358,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1596,792,1,1,256,1,1,36,0
+729236350,729239102,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1597,1024,1,1,256,1,1,32,0
+729240094,729242814,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1598,1024,1,1,256,1,1,32,0
+729243870,729246718,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1599,792,1,1,256,1,1,36,0
+729247774,729250590,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1600,1024,1,1,256,1,1,32,0
+729251550,729254334,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1601,1024,1,1,256,1,1,32,0
+729255326,729258334,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1602,792,1,1,256,1,1,36,0
+729273502,729318142,"flush_read_kernel(const float4 *, long long, float *)",1606,1056,1,1,256,1,1,32,0
+729319294,729620127,spin_kernel(unsigned long long),1607,1,1,1,1,1,1,16,0
+729624127,729627871,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1609,1024,1,1,256,1,1,32,0
+729629151,729632991,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1610,792,1,1,256,1,1,36,0
+729634239,729637055,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1611,1024,1,1,256,1,1,32,0
+729638335,729641087,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1612,1024,1,1,256,1,1,32,0
+729642047,729644863,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1613,792,1,1,256,1,1,36,0
+729646879,729649663,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1614,1024,1,1,256,1,1,32,0
+729651679,729654559,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1615,1024,1,1,256,1,1,32,0
+729655743,729658815,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1616,792,1,1,256,1,1,36,0
+729673343,729718207,"flush_read_kernel(const float4 *, long long, float *)",1620,1056,1,1,256,1,1,32,0
+729719391,730020447,spin_kernel(unsigned long long),1621,1,1,1,1,1,1,16,0
+730025695,730029471,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1623,1024,1,1,256,1,1,32,0
+730030719,730034559,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1624,792,1,1,256,1,1,36,0
+730035743,730038495,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1625,1024,1,1,256,1,1,32,0
+730039679,730042431,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1626,1024,1,1,256,1,1,32,0
+730043359,730046271,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1627,792,1,1,256,1,1,36,0
+730047231,730050047,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1628,1024,1,1,256,1,1,32,0
+730051071,730053855,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1629,1024,1,1,256,1,1,32,0
+730054847,730057727,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1630,792,1,1,256,1,1,36,0
+730072799,730117311,"flush_read_kernel(const float4 *, long long, float *)",1634,1056,1,1,256,1,1,32,0
+730118495,730419328,spin_kernel(unsigned long long),1635,1,1,1,1,1,1,16,0
+730423424,730427200,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1637,1024,1,1,256,1,1,32,0
+730428416,730432192,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1638,792,1,1,256,1,1,36,0
+730433152,730435936,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1639,1024,1,1,256,1,1,32,0
+730437152,730439904,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1640,1024,1,1,256,1,1,32,0
+730441152,730443904,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1641,792,1,1,256,1,1,36,0
+730445824,730448672,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1642,1024,1,1,256,1,1,32,0
+730450560,730453376,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1643,1024,1,1,256,1,1,32,0
+730454368,730457152,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1644,792,1,1,256,1,1,36,0
+730471904,730515872,"flush_read_kernel(const float4 *, long long, float *)",1648,1056,1,1,256,1,1,32,0
+730517248,730818080,spin_kernel(unsigned long long),1649,1,1,1,1,1,1,16,0
+730823168,730826945,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1651,1024,1,1,256,1,1,32,0
+730828161,730831937,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1652,792,1,1,256,1,1,36,0
+730832929,730835713,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1653,1024,1,1,256,1,1,32,0
+730836961,730839745,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1654,1024,1,1,256,1,1,32,0
+730840769,730843521,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1655,792,1,1,256,1,1,36,0
+730844513,730847361,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1656,1024,1,1,256,1,1,32,0
+730848577,730851361,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1657,1024,1,1,256,1,1,32,0
+730852289,730855073,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1658,792,1,1,256,1,1,36,0
+730869697,730913537,"flush_read_kernel(const float4 *, long long, float *)",1662,1056,1,1,256,1,1,32,0
+730914913,731215745,spin_kernel(unsigned long long),1663,1,1,1,1,1,1,16,0
+731219937,731223681,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1665,1024,1,1,256,1,1,32,0
+731224705,731228481,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1666,792,1,1,256,1,1,36,0
+731229729,731232577,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1667,1024,1,1,256,1,1,32,0
+731233569,731236289,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1668,1024,1,1,256,1,1,32,0
+731237281,731240161,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1669,792,1,1,256,1,1,36,0
+731242049,731244833,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1670,1024,1,1,256,1,1,32,0
+731245825,731248577,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1671,1024,1,1,256,1,1,32,0
+731249569,731252385,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1672,792,1,1,256,1,1,36,0
+731267105,731311009,"flush_read_kernel(const float4 *, long long, float *)",1676,1056,1,1,256,1,1,32,0
+731312161,731613058,spin_kernel(unsigned long long),1677,1,1,1,1,1,1,16,0
+731618274,731622050,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1679,1024,1,1,256,1,1,32,0
+731623298,731627106,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1680,792,1,1,256,1,1,36,0
+731628322,731631042,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1681,1024,1,1,256,1,1,32,0
+731632034,731634786,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1682,1024,1,1,256,1,1,32,0
+731636002,731638754,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1683,792,1,1,256,1,1,36,0
+731639682,731642498,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1684,1024,1,1,256,1,1,32,0
+731643778,731646626,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1685,1024,1,1,256,1,1,32,0
+731647618,731650402,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1686,792,1,1,256,1,1,36,0
+731664994,731708962,"flush_read_kernel(const float4 *, long long, float *)",1690,1056,1,1,256,1,1,32,0
+731710402,732011234,spin_kernel(unsigned long long),1691,1,1,1,1,1,1,16,0
+732015298,732019042,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1693,1024,1,1,256,1,1,32,0
+732019970,732023778,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1694,792,1,1,256,1,1,36,0
+732024706,732027458,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1695,1024,1,1,256,1,1,32,0
+732028674,732031586,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1696,1024,1,1,256,1,1,32,0
+732032546,732035298,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1697,792,1,1,256,1,1,36,0
+732037346,732040130,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1698,1024,1,1,256,1,1,32,0
+732042146,732044834,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1699,1024,1,1,256,1,1,32,0
+732046082,732049026,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1700,792,1,1,256,1,1,36,0
+732064066,732108034,"flush_read_kernel(const float4 *, long long, float *)",1704,1056,1,1,256,1,1,32,0
+732109442,732410307,spin_kernel(unsigned long long),1705,1,1,1,1,1,1,16,0
+732415523,732419299,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1707,1024,1,1,256,1,1,32,0
+732420515,732424323,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1708,792,1,1,256,1,1,36,0
+732425283,732428003,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1709,1024,1,1,256,1,1,32,0
+732429027,732431747,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1710,1024,1,1,256,1,1,32,0
+732432803,732435555,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1711,792,1,1,256,1,1,36,0
+732436803,732439619,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1712,1024,1,1,256,1,1,32,0
+732440835,732443555,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1713,1024,1,1,256,1,1,32,0
+732444483,732447203,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1714,792,1,1,256,1,1,36,0
+732461891,732505827,"flush_read_kernel(const float4 *, long long, float *)",1718,1056,1,1,256,1,1,32,0
+732506979,732807780,spin_kernel(unsigned long long),1719,1,1,1,1,1,1,16,0
+732811972,732815716,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1721,1024,1,1,256,1,1,32,0
+732816740,732820740,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1722,792,1,1,256,1,1,36,0
+732822020,732824740,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1723,1024,1,1,256,1,1,32,0
+732826148,732828900,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1724,1024,1,1,256,1,1,32,0
+732829860,732832804,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1725,792,1,1,256,1,1,36,0
+732834724,732837508,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1726,1024,1,1,256,1,1,32,0
+732839492,732842244,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1727,1024,1,1,256,1,1,32,0
+732843236,732846212,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1728,792,1,1,256,1,1,36,0
+732861444,732905124,"flush_read_kernel(const float4 *, long long, float *)",1732,1056,1,1,256,1,1,32,0
+732906308,733207172,spin_kernel(unsigned long long),1733,1,1,1,1,1,1,16,0
+733212548,733216292,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1735,1024,1,1,256,1,1,32,0
+733217540,733221348,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1736,792,1,1,256,1,1,36,0
+733222532,733225252,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1737,1024,1,1,256,1,1,32,0
+733226468,733229188,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1738,1024,1,1,256,1,1,32,0
+733230404,733233220,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1739,792,1,1,256,1,1,36,0
+733234436,733237284,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1740,1024,1,1,256,1,1,32,0
+733238532,733241252,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1741,1024,1,1,256,1,1,32,0
+733242532,733245412,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1742,792,1,1,256,1,1,36,0
+733259780,733303716,"flush_read_kernel(const float4 *, long long, float *)",1746,1056,1,1,256,1,1,32,0
+733304900,733605733,spin_kernel(unsigned long long),1747,1,1,1,1,1,1,16,0
+733609861,733613637,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1749,1024,1,1,256,1,1,32,0
+733614821,733618629,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1750,792,1,1,256,1,1,36,0
+733619813,733622565,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1751,1024,1,1,256,1,1,32,0
+733623461,733626245,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1752,1024,1,1,256,1,1,32,0
+733627301,733630021,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1753,792,1,1,256,1,1,36,0
+733632101,733634917,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1754,1024,1,1,256,1,1,32,0
+733636869,733639589,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1755,1024,1,1,256,1,1,32,0
+733640869,733643653,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1756,792,1,1,256,1,1,36,0
+733658213,733702213,"flush_read_kernel(const float4 *, long long, float *)",1760,1056,1,1,256,1,1,32,0
+733703397,734004229,spin_kernel(unsigned long long),1761,1,1,1,1,1,1,16,0
+734009445,734013221,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1763,1024,1,1,256,1,1,32,0
+734014437,734018245,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1764,792,1,1,256,1,1,36,0
+734019237,734022021,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1765,1024,1,1,256,1,1,32,0
+734023269,734026021,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1766,1024,1,1,256,1,1,32,0
+734026981,734029797,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1767,792,1,1,256,1,1,36,0
+734031333,734034149,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1768,1024,1,1,256,1,1,32,0
+734035141,734037893,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1769,1024,1,1,256,1,1,32,0
+734039077,734042213,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1770,792,1,1,256,1,1,36,0
+734057382,734101158,"flush_read_kernel(const float4 *, long long, float *)",1774,1056,1,1,256,1,1,32,0
+734102566,734403366,spin_kernel(unsigned long long),1775,1,1,1,1,1,1,16,0
+734407558,734411334,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1777,1024,1,1,256,1,1,32,0
+734412358,734416166,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1778,792,1,1,256,1,1,36,0
+734417158,734419942,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1779,1024,1,1,256,1,1,32,0
+734420934,734423654,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1780,1024,1,1,256,1,1,32,0
+734424646,734427494,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1781,792,1,1,256,1,1,36,0
+734429414,734432166,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1782,1024,1,1,256,1,1,32,0
+734434214,734436902,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1783,1024,1,1,256,1,1,32,0
+734438118,734441126,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1784,792,1,1,256,1,1,36,0
+734455686,734499366,"flush_read_kernel(const float4 *, long long, float *)",1788,1056,1,1,256,1,1,32,0
+734500806,734801703,spin_kernel(unsigned long long),1789,1,1,1,1,1,1,16,0
+734806919,734810663,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1791,1024,1,1,256,1,1,32,0
+734811911,734815751,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1792,792,1,1,256,1,1,36,0
+734816935,734819687,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1793,1024,1,1,256,1,1,32,0
+734820871,734823591,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1794,1024,1,1,256,1,1,32,0
+734824551,734827399,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1795,792,1,1,256,1,1,36,0
+734828583,734831399,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1796,1024,1,1,256,1,1,32,0
+734832647,734835399,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1797,1024,1,1,256,1,1,32,0
+734836647,734839591,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1798,792,1,1,256,1,1,36,0
+734854823,734898727,"flush_read_kernel(const float4 *, long long, float *)",1802,1056,1,1,256,1,1,32,0
+734900167,735200999,spin_kernel(unsigned long long),1803,1,1,1,1,1,1,16,0
+735205255,735209031,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1805,1024,1,1,256,1,1,32,0
+735209959,735213735,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1806,792,1,1,256,1,1,36,0
+735214695,735217447,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1807,1024,1,1,256,1,1,32,0
+735218631,735221383,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1808,1024,1,1,256,1,1,32,0
+735222631,735225479,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1809,792,1,1,256,1,1,36,0
+735227399,735230183,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1810,1024,1,1,256,1,1,32,0
+735231463,735234151,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1811,1024,1,1,256,1,1,32,0
+735235399,735238247,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1812,792,1,1,256,1,1,36,0
+735253799,735297671,"flush_read_kernel(const float4 *, long long, float *)",1816,1056,1,1,256,1,1,32,0
+735298791,735599656,spin_kernel(unsigned long long),1817,1,1,1,1,1,1,16,0
+735604840,735608616,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1819,1024,1,1,256,1,1,32,0
+735609832,735613608,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1820,792,1,1,256,1,1,36,0
+735614600,735617448,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1821,1024,1,1,256,1,1,32,0
+735618696,735621448,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1822,1024,1,1,256,1,1,32,0
+735622728,735625544,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1823,792,1,1,256,1,1,36,0
+735626792,735629640,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1824,1024,1,1,256,1,1,32,0
+735630824,735633544,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1825,1024,1,1,256,1,1,32,0
+735634728,735637608,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1826,792,1,1,256,1,1,36,0
+735652584,735696488,"flush_read_kernel(const float4 *, long long, float *)",1830,1056,1,1,256,1,1,32,0
+735697896,735998697,spin_kernel(unsigned long long),1831,1,1,1,1,1,1,16,0
+736002889,736006633,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1833,1024,1,1,256,1,1,32,0
+736007657,736011465,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1834,792,1,1,256,1,1,36,0
+736012713,736015465,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1835,1024,1,1,256,1,1,32,0
+736016809,736019657,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1836,1024,1,1,256,1,1,32,0
+736020873,736023689,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1837,792,1,1,256,1,1,36,0
+736025577,736028361,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1838,1024,1,1,256,1,1,32,0
+736030313,736033033,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1839,1024,1,1,256,1,1,32,0
+736034249,736037033,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1840,792,1,1,256,1,1,36,0
+736052681,736096585,"flush_read_kernel(const float4 *, long long, float *)",1844,1056,1,1,256,1,1,32,0
+736097769,736398633,spin_kernel(unsigned long long),1845,1,1,1,1,1,1,16,0
+736403753,736407497,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1847,1024,1,1,256,1,1,32,0
+736408777,736412585,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1848,792,1,1,256,1,1,36,0
+736413769,736416553,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1849,1024,1,1,256,1,1,32,0
+736417769,736420521,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1850,1024,1,1,256,1,1,32,0
+736421737,736424553,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1851,792,1,1,256,1,1,36,0
+736425993,736428777,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1852,1024,1,1,256,1,1,32,0
+736430025,736432777,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1853,1024,1,1,256,1,1,32,0
+736434025,736437033,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1854,792,1,1,256,1,1,36,0
+738690541,738695149,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1881,792,1,1,256,1,1,39,0
+738704877,738707597,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1883,792,1,1,256,1,1,39,0
+743769493,743772245,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1887,792,1,1,256,1,1,39,0
+743779061,743781877,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1888,792,1,1,256,1,1,39,0
+743784565,743787285,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1889,792,1,1,256,1,1,39,0
+743788245,743790965,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1890,792,1,1,256,1,1,39,0
+743792501,743795189,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1891,792,1,1,256,1,1,39,0
+743805813,743846165,"flush_read_kernel(const float4 *, long long, float *)",1893,1056,1,1,256,1,1,32,0
+743847541,744148533,spin_kernel(unsigned long long),1894,1,1,1,1,1,1,16,0
+744152053,744157205,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1896,792,1,1,256,1,1,39,0
+744174389,744210997,"flush_read_kernel(const float4 *, long long, float *)",1900,1056,1,1,256,1,1,32,0
+744212245,744513078,spin_kernel(unsigned long long),1901,1,1,1,1,1,1,16,0
+744517142,744522166,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1903,792,1,1,256,1,1,39,0
+744537334,744574038,"flush_read_kernel(const float4 *, long long, float *)",1907,1056,1,1,256,1,1,32,0
+744575574,744876438,spin_kernel(unsigned long long),1908,1,1,1,1,1,1,16,0
+744880566,744885590,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1910,792,1,1,256,1,1,39,0
+744900598,744937206,"flush_read_kernel(const float4 *, long long, float *)",1914,1056,1,1,256,1,1,32,0
+744939382,745240247,spin_kernel(unsigned long long),1915,1,1,1,1,1,1,16,0
+745244375,745249559,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1917,792,1,1,256,1,1,39,0
+745264503,745301143,"flush_read_kernel(const float4 *, long long, float *)",1921,1056,1,1,256,1,1,32,0
+745302583,745603479,spin_kernel(unsigned long long),1922,1,1,1,1,1,1,16,0
+745607223,745612279,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1924,792,1,1,256,1,1,39,0
+745626999,745664343,"flush_read_kernel(const float4 *, long long, float *)",1928,1056,1,1,256,1,1,32,0
+745665463,745966296,spin_kernel(unsigned long long),1929,1,1,1,1,1,1,16,0
+745970424,745975480,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1931,792,1,1,256,1,1,39,0
+745990456,746027160,"flush_read_kernel(const float4 *, long long, float *)",1935,1056,1,1,256,1,1,32,0
+746028376,746329208,spin_kernel(unsigned long long),1936,1,1,1,1,1,1,16,0
+746333272,746338297,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1938,792,1,1,256,1,1,39,0
+746353113,746389785,"flush_read_kernel(const float4 *, long long, float *)",1942,1056,1,1,256,1,1,32,0
+746392025,746692889,spin_kernel(unsigned long long),1943,1,1,1,1,1,1,16,0
+746697081,746702105,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1945,792,1,1,256,1,1,39,0
+746717017,746754521,"flush_read_kernel(const float4 *, long long, float *)",1949,1056,1,1,256,1,1,32,0
+746755641,747056538,spin_kernel(unsigned long long),1950,1,1,1,1,1,1,16,0
+747060186,747065370,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1952,792,1,1,256,1,1,39,0
+747080442,747117178,"flush_read_kernel(const float4 *, long long, float *)",1956,1056,1,1,256,1,1,32,0
+747118618,747419450,spin_kernel(unsigned long long),1957,1,1,1,1,1,1,16,0
+747423642,747428666,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1959,792,1,1,256,1,1,39,0
+747443770,747480410,"flush_read_kernel(const float4 *, long long, float *)",1963,1056,1,1,256,1,1,32,0
+747482010,747782843,spin_kernel(unsigned long long),1964,1,1,1,1,1,1,16,0
+747786779,747791771,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1966,792,1,1,256,1,1,39,0
+747807131,747844763,"flush_read_kernel(const float4 *, long long, float *)",1970,1056,1,1,256,1,1,32,0
+747847131,748147995,spin_kernel(unsigned long long),1971,1,1,1,1,1,1,16,0
+748151995,748157019,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1973,792,1,1,256,1,1,39,0
+748172539,748209243,"flush_read_kernel(const float4 *, long long, float *)",1977,1056,1,1,256,1,1,32,0
+748210491,748511388,spin_kernel(unsigned long long),1978,1,1,1,1,1,1,16,0
+748515164,748520188,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1980,792,1,1,256,1,1,39,0
+748534972,748572444,"flush_read_kernel(const float4 *, long long, float *)",1984,1056,1,1,256,1,1,32,0
+748573980,748874780,spin_kernel(unsigned long long),1985,1,1,1,1,1,1,16,0
+748878908,748883900,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1987,792,1,1,256,1,1,39,0
+748898620,748935357,"flush_read_kernel(const float4 *, long long, float *)",1991,1056,1,1,256,1,1,32,0
+748936573,749237405,spin_kernel(unsigned long long),1992,1,1,1,1,1,1,16,0
+749241469,749246973,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1994,792,1,1,256,1,1,39,0
+749261629,749298493,"flush_read_kernel(const float4 *, long long, float *)",1998,1056,1,1,256,1,1,32,0
+749300701,749601566,spin_kernel(unsigned long long),1999,1,1,1,1,1,1,16,0
+749605758,749610782,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2001,792,1,1,256,1,1,39,0
+749625630,749663134,"flush_read_kernel(const float4 *, long long, float *)",2005,1056,1,1,256,1,1,32,0
+749664286,749965214,spin_kernel(unsigned long long),2006,1,1,1,1,1,1,16,0
+749968894,749973918,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2008,792,1,1,256,1,1,39,0
+749988990,750025822,"flush_read_kernel(const float4 *, long long, float *)",2012,1056,1,1,256,1,1,32,0
+750027230,750328063,spin_kernel(unsigned long long),2013,1,1,1,1,1,1,16,0
+750332287,750337311,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2015,792,1,1,256,1,1,39,0
+750352159,750389183,"flush_read_kernel(const float4 *, long long, float *)",2019,1056,1,1,256,1,1,32,0
+750390335,750691167,spin_kernel(unsigned long long),2020,1,1,1,1,1,1,16,0
+750695295,750700287,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2022,792,1,1,256,1,1,39,0
+750714783,750752383,"flush_read_kernel(const float4 *, long long, float *)",2026,1056,1,1,256,1,1,32,0
+750754495,751055360,spin_kernel(unsigned long long),2027,1,1,1,1,1,1,16,0
+751059456,751064480,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2029,792,1,1,256,1,1,39,0
+753404995,753410243,"hk_mul(const float *, const float *, float *, long long, int)",2063,4096,1,1,256,1,1,16,0
+753412835,753418147,"hk_add(const float *, const float *, float *, long long, int)",2064,4096,1,1,256,1,1,16,0
+753419331,753422915,"hk_relu(const float *, float *, long long)",2065,4096,1,1,256,1,1,16,0
+753424131,753427747,"hk_mul(const float *, const float *, float *, long long, int)",2066,4096,1,1,256,1,1,16,0
+753428931,753432675,"hk_add(const float *, const float *, float *, long long, int)",2067,4096,1,1,256,1,1,16,0
+753434819,753438403,"hk_relu(const float *, float *, long long)",2068,4096,1,1,256,1,1,16,0
+753439651,753443235,"hk_mul(const float *, const float *, float *, long long, int)",2069,4096,1,1,256,1,1,16,0
+753444227,753448260,"hk_add(const float *, const float *, float *, long long, int)",2070,4096,1,1,256,1,1,16,0
+753457828,753463044,"hk_mul(const float *, const float *, float *, long long, int)",2072,4096,1,1,256,1,1,16,0
+753464292,753468324,"hk_add(const float *, const float *, float *, long long, int)",2073,4096,1,1,256,1,1,16,0
+753469540,753473124,"hk_relu(const float *, float *, long long)",2074,4096,1,1,256,1,1,16,0
+753474308,753477892,"hk_mul(const float *, const float *, float *, long long, int)",2075,4096,1,1,256,1,1,16,0
+753478820,753482916,"hk_add(const float *, const float *, float *, long long, int)",2076,4096,1,1,256,1,1,16,0
+753484132,753487684,"hk_relu(const float *, float *, long long)",2077,4096,1,1,256,1,1,16,0
+753488932,753492548,"hk_mul(const float *, const float *, float *, long long, int)",2078,4096,1,1,256,1,1,16,0
+753493572,753497668,"hk_add(const float *, const float *, float *, long long, int)",2079,4096,1,1,256,1,1,16,0
+758505611,758510699,"hk_mul(const float *, const float *, float *, long long, int)",2083,4096,1,1,256,1,1,16,0
+758513099,758517163,"hk_add(const float *, const float *, float *, long long, int)",2084,4096,1,1,256,1,1,16,0
+758518379,758521931,"hk_relu(const float *, float *, long long)",2085,4096,1,1,256,1,1,16,0
+758523147,758526763,"hk_mul(const float *, const float *, float *, long long, int)",2086,4096,1,1,256,1,1,16,0
+758528011,758532107,"hk_add(const float *, const float *, float *, long long, int)",2087,4096,1,1,256,1,1,16,0
+758533323,758536971,"hk_relu(const float *, float *, long long)",2088,4096,1,1,256,1,1,16,0
+758538219,758541803,"hk_mul(const float *, const float *, float *, long long, int)",2089,4096,1,1,256,1,1,16,0
+758543051,758547051,"hk_add(const float *, const float *, float *, long long, int)",2090,4096,1,1,256,1,1,16,0
+758548299,758553419,"hk_mul(const float *, const float *, float *, long long, int)",2091,4096,1,1,256,1,1,16,0
+758554443,758559051,"hk_add(const float *, const float *, float *, long long, int)",2092,4096,1,1,256,1,1,16,0
+758560235,758563819,"hk_relu(const float *, float *, long long)",2093,4096,1,1,256,1,1,16,0
+758565035,758568683,"hk_mul(const float *, const float *, float *, long long, int)",2094,4096,1,1,256,1,1,16,0
+758570059,758574059,"hk_add(const float *, const float *, float *, long long, int)",2095,4096,1,1,256,1,1,16,0
+758575243,758578827,"hk_relu(const float *, float *, long long)",2096,4096,1,1,256,1,1,16,0
+758579787,758583403,"hk_mul(const float *, const float *, float *, long long, int)",2097,4096,1,1,256,1,1,16,0
+758584651,758588715,"hk_add(const float *, const float *, float *, long long, int)",2098,4096,1,1,256,1,1,16,0
+758589995,758595083,"hk_mul(const float *, const float *, float *, long long, int)",2099,4096,1,1,256,1,1,16,0
+758596075,758600107,"hk_add(const float *, const float *, float *, long long, int)",2100,4096,1,1,256,1,1,16,0
+758601323,758604875,"hk_relu(const float *, float *, long long)",2101,4096,1,1,256,1,1,16,0
+758606091,758609675,"hk_mul(const float *, const float *, float *, long long, int)",2102,4096,1,1,256,1,1,16,0
+758612139,758616267,"hk_add(const float *, const float *, float *, long long, int)",2103,4096,1,1,256,1,1,16,0
+758617195,758620748,"hk_relu(const float *, float *, long long)",2104,4096,1,1,256,1,1,16,0
+758621996,758625612,"hk_mul(const float *, const float *, float *, long long, int)",2105,4096,1,1,256,1,1,16,0
+758627628,758631788,"hk_add(const float *, const float *, float *, long long, int)",2106,4096,1,1,256,1,1,16,0
+758633964,758639212,"hk_mul(const float *, const float *, float *, long long, int)",2107,4096,1,1,256,1,1,16,0
+758640204,758644236,"hk_add(const float *, const float *, float *, long long, int)",2108,4096,1,1,256,1,1,16,0
+758645164,758648716,"hk_relu(const float *, float *, long long)",2109,4096,1,1,256,1,1,16,0
+758650924,758654540,"hk_mul(const float *, const float *, float *, long long, int)",2110,4096,1,1,256,1,1,16,0
+758657068,758661068,"hk_add(const float *, const float *, float *, long long, int)",2111,4096,1,1,256,1,1,16,0
+758662252,758665804,"hk_relu(const float *, float *, long long)",2112,4096,1,1,256,1,1,16,0
+758666796,758670412,"hk_mul(const float *, const float *, float *, long long, int)",2113,4096,1,1,256,1,1,16,0
+758672620,758676716,"hk_add(const float *, const float *, float *, long long, int)",2114,4096,1,1,256,1,1,16,0
+758678956,758684108,"hk_mul(const float *, const float *, float *, long long, int)",2115,4096,1,1,256,1,1,16,0
+758685356,758689420,"hk_add(const float *, const float *, float *, long long, int)",2116,4096,1,1,256,1,1,16,0
+758690380,758693932,"hk_relu(const float *, float *, long long)",2117,4096,1,1,256,1,1,16,0
+758696140,758699724,"hk_mul(const float *, const float *, float *, long long, int)",2118,4096,1,1,256,1,1,16,0
+758702252,758706380,"hk_add(const float *, const float *, float *, long long, int)",2119,4096,1,1,256,1,1,16,0
+758707308,758710892,"hk_relu(const float *, float *, long long)",2120,4096,1,1,256,1,1,16,0
+758711884,758715500,"hk_mul(const float *, const float *, float *, long long, int)",2121,4096,1,1,256,1,1,16,0
+758716492,758720460,"hk_add(const float *, const float *, float *, long long, int)",2122,4096,1,1,256,1,1,16,0
+758729772,758774156,"flush_read_kernel(const float4 *, long long, float *)",2124,1056,1,1,256,1,1,32,0
+758775628,759076428,spin_kernel(unsigned long long),2125,1,1,1,1,1,1,16,0
+759080364,759084588,"hk_mul(const float *, const float *, float *, long long, int)",2127,4096,1,1,256,1,1,16,0
+759085548,759089932,"hk_add(const float *, const float *, float *, long long, int)",2128,4096,1,1,256,1,1,16,0
+759090892,759094412,"hk_relu(const float *, float *, long long)",2129,4096,1,1,256,1,1,16,0
+759095628,759099340,"hk_mul(const float *, const float *, float *, long long, int)",2130,4096,1,1,256,1,1,16,0
+759100684,759104364,"hk_add(const float *, const float *, float *, long long, int)",2131,4096,1,1,256,1,1,16,0
+759106700,759110284,"hk_relu(const float *, float *, long long)",2132,4096,1,1,256,1,1,16,0
+759112236,759115916,"hk_mul(const float *, const float *, float *, long long, int)",2133,4096,1,1,256,1,1,16,0
+759116876,759120908,"hk_add(const float *, const float *, float *, long long, int)",2134,4096,1,1,256,1,1,16,0
+759137164,759181420,"flush_read_kernel(const float4 *, long long, float *)",2138,1056,1,1,256,1,1,32,0
+759182604,759483437,spin_kernel(unsigned long long),2139,1,1,1,1,1,1,16,0
+759488493,759492717,"hk_mul(const float *, const float *, float *, long long, int)",2141,4096,1,1,256,1,1,16,0
+759493709,759498029,"hk_add(const float *, const float *, float *, long long, int)",2142,4096,1,1,256,1,1,16,0
+759499309,759502861,"hk_relu(const float *, float *, long long)",2143,4096,1,1,256,1,1,16,0
+759503853,759507597,"hk_mul(const float *, const float *, float *, long long, int)",2144,4096,1,1,256,1,1,16,0
+759508877,759512525,"hk_add(const float *, const float *, float *, long long, int)",2145,4096,1,1,256,1,1,16,0
+759513773,759517325,"hk_relu(const float *, float *, long long)",2146,4096,1,1,256,1,1,16,0
+759518253,759521837,"hk_mul(const float *, const float *, float *, long long, int)",2147,4096,1,1,256,1,1,16,0
+759523053,759527021,"hk_add(const float *, const float *, float *, long long, int)",2148,4096,1,1,256,1,1,16,0
+759541965,759586349,"flush_read_kernel(const float4 *, long long, float *)",2152,1056,1,1,256,1,1,32,0
+759587469,759888301,spin_kernel(unsigned long long),2153,1,1,1,1,1,1,16,0
+759892525,759896749,"hk_mul(const float *, const float *, float *, long long, int)",2155,4096,1,1,256,1,1,16,0
+759897741,759902125,"hk_add(const float *, const float *, float *, long long, int)",2156,4096,1,1,256,1,1,16,0
+759903149,759906701,"hk_relu(const float *, float *, long long)",2157,4096,1,1,256,1,1,16,0
+759907949,759911694,"hk_mul(const float *, const float *, float *, long long, int)",2158,4096,1,1,256,1,1,16,0
+759912910,759916590,"hk_add(const float *, const float *, float *, long long, int)",2159,4096,1,1,256,1,1,16,0
+759918574,759922126,"hk_relu(const float *, float *, long long)",2160,4096,1,1,256,1,1,16,0
+759924142,759927758,"hk_mul(const float *, const float *, float *, long long, int)",2161,4096,1,1,256,1,1,16,0
+759928974,759932942,"hk_add(const float *, const float *, float *, long long, int)",2162,4096,1,1,256,1,1,16,0
+759948014,759992430,"flush_read_kernel(const float4 *, long long, float *)",2166,1056,1,1,256,1,1,32,0
+759993582,760294478,spin_kernel(unsigned long long),2167,1,1,1,1,1,1,16,0
+760299726,760304110,"hk_mul(const float *, const float *, float *, long long, int)",2169,4096,1,1,256,1,1,16,0
+760305358,760309774,"hk_add(const float *, const float *, float *, long long, int)",2170,4096,1,1,256,1,1,16,0
+760310990,760314542,"hk_relu(const float *, float *, long long)",2171,4096,1,1,256,1,1,16,0
+760315502,760319086,"hk_mul(const float *, const float *, float *, long long, int)",2172,4096,1,1,256,1,1,16,0
+760320302,760324014,"hk_add(const float *, const float *, float *, long long, int)",2173,4096,1,1,256,1,1,16,0
+760325326,760328878,"hk_relu(const float *, float *, long long)",2174,4096,1,1,256,1,1,16,0
+760330126,760333710,"hk_mul(const float *, const float *, float *, long long, int)",2175,4096,1,1,256,1,1,16,0
+760334990,760339086,"hk_add(const float *, const float *, float *, long long, int)",2176,4096,1,1,256,1,1,16,0
+760354062,760398382,"flush_read_kernel(const float4 *, long long, float *)",2180,1056,1,1,256,1,1,32,0
+760399534,760700367,spin_kernel(unsigned long long),2181,1,1,1,1,1,1,16,0
+760704559,760709039,"hk_mul(const float *, const float *, float *, long long, int)",2183,4096,1,1,256,1,1,16,0
+760710223,760714735,"hk_add(const float *, const float *, float *, long long, int)",2184,4096,1,1,256,1,1,16,0
+760715663,760719215,"hk_relu(const float *, float *, long long)",2185,4096,1,1,256,1,1,16,0
+760720175,760723791,"hk_mul(const float *, const float *, float *, long long, int)",2186,4096,1,1,256,1,1,16,0
+760725199,760728879,"hk_add(const float *, const float *, float *, long long, int)",2187,4096,1,1,256,1,1,16,0
+760730991,760734575,"hk_relu(const float *, float *, long long)",2188,4096,1,1,256,1,1,16,0
+760736527,760740143,"hk_mul(const float *, const float *, float *, long long, int)",2189,4096,1,1,256,1,1,16,0
+760741135,760745199,"hk_add(const float *, const float *, float *, long long, int)",2190,4096,1,1,256,1,1,16,0
+760760335,760803727,"flush_read_kernel(const float4 *, long long, float *)",2194,1056,1,1,256,1,1,32,0
+760805103,761105935,spin_kernel(unsigned long long),2195,1,1,1,1,1,1,16,0
+761110959,761115375,"hk_mul(const float *, const float *, float *, long long, int)",2197,4096,1,1,256,1,1,16,0
+761116591,761120975,"hk_add(const float *, const float *, float *, long long, int)",2198,4096,1,1,256,1,1,16,0
+761122223,761125775,"hk_relu(const float *, float *, long long)",2199,4096,1,1,256,1,1,16,0
+761126799,761130415,"hk_mul(const float *, const float *, float *, long long, int)",2200,4096,1,1,256,1,1,16,0
+761131695,761135503,"hk_add(const float *, const float *, float *, long long, int)",2201,4096,1,1,256,1,1,16,0
+761136751,761140367,"hk_relu(const float *, float *, long long)",2202,4096,1,1,256,1,1,16,0
+761141327,761144911,"hk_mul(const float *, const float *, float *, long long, int)",2203,4096,1,1,256,1,1,16,0
+761146095,761150159,"hk_add(const float *, const float *, float *, long long, int)",2204,4096,1,1,256,1,1,16,0
+761165039,761208560,"flush_read_kernel(const float4 *, long long, float *)",2208,1056,1,1,256,1,1,32,0
+761209904,761510768,spin_kernel(unsigned long long),2209,1,1,1,1,1,1,16,0
+761514896,761519312,"hk_mul(const float *, const float *, float *, long long, int)",2211,4096,1,1,256,1,1,16,0
+761520560,761524880,"hk_add(const float *, const float *, float *, long long, int)",2212,4096,1,1,256,1,1,16,0
+761526128,761529680,"hk_relu(const float *, float *, long long)",2213,4096,1,1,256,1,1,16,0
+761530960,761534544,"hk_mul(const float *, const float *, float *, long long, int)",2214,4096,1,1,256,1,1,16,0
+761535824,761539664,"hk_add(const float *, const float *, float *, long long, int)",2215,4096,1,1,256,1,1,16,0
+761541680,761545264,"hk_relu(const float *, float *, long long)",2216,4096,1,1,256,1,1,16,0
+761547248,761550864,"hk_mul(const float *, const float *, float *, long long, int)",2217,4096,1,1,256,1,1,16,0
+761551856,761555920,"hk_add(const float *, const float *, float *, long long, int)",2218,4096,1,1,256,1,1,16,0
+761570384,761613712,"flush_read_kernel(const float4 *, long long, float *)",2222,1056,1,1,256,1,1,32,0
+761614896,761915729,spin_kernel(unsigned long long),2223,1,1,1,1,1,1,16,0
+761920945,761925265,"hk_mul(const float *, const float *, float *, long long, int)",2225,4096,1,1,256,1,1,16,0
+761926513,761930865,"hk_add(const float *, const float *, float *, long long, int)",2226,4096,1,1,256,1,1,16,0
+761932049,761935601,"hk_relu(const float *, float *, long long)",2227,4096,1,1,256,1,1,16,0
+761936785,761940369,"hk_mul(const float *, const float *, float *, long long, int)",2228,4096,1,1,256,1,1,16,0
+761941585,761945297,"hk_add(const float *, const float *, float *, long long, int)",2229,4096,1,1,256,1,1,16,0
+761946641,761950193,"hk_relu(const float *, float *, long long)",2230,4096,1,1,256,1,1,16,0
+761951441,761955025,"hk_mul(const float *, const float *, float *, long long, int)",2231,4096,1,1,256,1,1,16,0
+761956273,761960337,"hk_add(const float *, const float *, float *, long long, int)",2232,4096,1,1,256,1,1,16,0
+761979537,762022993,"flush_read_kernel(const float4 *, long long, float *)",2236,1056,1,1,256,1,1,32,0
+762024145,762324977,spin_kernel(unsigned long long),2237,1,1,1,1,1,1,16,0
+762329041,762333297,"hk_mul(const float *, const float *, float *, long long, int)",2239,4096,1,1,256,1,1,16,0
+762334257,762338577,"hk_add(const float *, const float *, float *, long long, int)",2240,4096,1,1,256,1,1,16,0
+762339761,762343313,"hk_relu(const float *, float *, long long)",2241,4096,1,1,256,1,1,16,0
+762344529,762348113,"hk_mul(const float *, const float *, float *, long long, int)",2242,4096,1,1,256,1,1,16,0
+762349489,762353137,"hk_add(const float *, const float *, float *, long long, int)",2243,4096,1,1,256,1,1,16,0
+762355121,762358705,"hk_relu(const float *, float *, long long)",2244,4096,1,1,256,1,1,16,0
+762360657,762364273,"hk_mul(const float *, const float *, float *, long long, int)",2245,4096,1,1,256,1,1,16,0
+762365297,762369329,"hk_add(const float *, const float *, float *, long long, int)",2246,4096,1,1,256,1,1,16,0
+762383985,762427409,"flush_read_kernel(const float4 *, long long, float *)",2250,1056,1,1,256,1,1,32,0
+762428529,762729362,spin_kernel(unsigned long long),2251,1,1,1,1,1,1,16,0
+762734450,762738898,"hk_mul(const float *, const float *, float *, long long, int)",2253,4096,1,1,256,1,1,16,0
+762739890,762744370,"hk_add(const float *, const float *, float *, long long, int)",2254,4096,1,1,256,1,1,16,0
+762745330,762748882,"hk_relu(const float *, float *, long long)",2255,4096,1,1,256,1,1,16,0
+762750162,762753714,"hk_mul(const float *, const float *, float *, long long, int)",2256,4096,1,1,256,1,1,16,0
+762754962,762758674,"hk_add(const float *, const float *, float *, long long, int)",2257,4096,1,1,256,1,1,16,0
+762759922,762763474,"hk_relu(const float *, float *, long long)",2258,4096,1,1,256,1,1,16,0
+762764402,762768018,"hk_mul(const float *, const float *, float *, long long, int)",2259,4096,1,1,256,1,1,16,0
+762769010,762773106,"hk_add(const float *, const float *, float *, long long, int)",2260,4096,1,1,256,1,1,16,0
+762788050,762831442,"flush_read_kernel(const float4 *, long long, float *)",2264,1056,1,1,256,1,1,32,0
+762832850,763133650,spin_kernel(unsigned long long),2265,1,1,1,1,1,1,16,0
+763137810,763142066,"hk_mul(const float *, const float *, float *, long long, int)",2267,4096,1,1,256,1,1,16,0
+763143315,763147635,"hk_add(const float *, const float *, float *, long long, int)",2268,4096,1,1,256,1,1,16,0
+763148627,763152179,"hk_relu(const float *, float *, long long)",2269,4096,1,1,256,1,1,16,0
+763153427,763157043,"hk_mul(const float *, const float *, float *, long long, int)",2270,4096,1,1,256,1,1,16,0
+763158259,763161907,"hk_add(const float *, const float *, float *, long long, int)",2271,4096,1,1,256,1,1,16,0
+763164147,763167763,"hk_relu(const float *, float *, long long)",2272,4096,1,1,256,1,1,16,0
+763169683,763173267,"hk_mul(const float *, const float *, float *, long long, int)",2273,4096,1,1,256,1,1,16,0
+763174483,763178355,"hk_add(const float *, const float *, float *, long long, int)",2274,4096,1,1,256,1,1,16,0
+763192851,763236371,"flush_read_kernel(const float4 *, long long, float *)",2278,1056,1,1,256,1,1,32,0
+763237555,763538419,spin_kernel(unsigned long long),2279,1,1,1,1,1,1,16,0
+763543635,763547955,"hk_mul(const float *, const float *, float *, long long, int)",2281,4096,1,1,256,1,1,16,0
+763549203,763553651,"hk_add(const float *, const float *, float *, long long, int)",2282,4096,1,1,256,1,1,16,0
+763554643,763558195,"hk_relu(const float *, float *, long long)",2283,4096,1,1,256,1,1,16,0
+763559155,763562739,"hk_mul(const float *, const float *, float *, long long, int)",2284,4096,1,1,256,1,1,16,0
+763563923,763567603,"hk_add(const float *, const float *, float *, long long, int)",2285,4096,1,1,256,1,1,16,0
+763568947,763572499,"hk_relu(const float *, float *, long long)",2286,4096,1,1,256,1,1,16,0
+763573747,763577331,"hk_mul(const float *, const float *, float *, long long, int)",2287,4096,1,1,256,1,1,16,0
+763578611,763582515,"hk_add(const float *, const float *, float *, long long, int)",2288,4096,1,1,256,1,1,16,0
+763597331,763641107,"flush_read_kernel(const float4 *, long long, float *)",2292,1056,1,1,256,1,1,32,0
+763642291,763943124,spin_kernel(unsigned long long),2293,1,1,1,1,1,1,16,0
+763947316,763951636,"hk_mul(const float *, const float *, float *, long long, int)",2295,4096,1,1,256,1,1,16,0
+763952852,763957172,"hk_add(const float *, const float *, float *, long long, int)",2296,4096,1,1,256,1,1,16,0
+763958388,763961940,"hk_relu(const float *, float *, long long)",2297,4096,1,1,256,1,1,16,0
+763962964,763966516,"hk_mul(const float *, const float *, float *, long long, int)",2298,4096,1,1,256,1,1,16,0
+763967796,763971476,"hk_add(const float *, const float *, float *, long long, int)",2299,4096,1,1,256,1,1,16,0
+763973652,763977236,"hk_relu(const float *, float *, long long)",2300,4096,1,1,256,1,1,16,0
+763979188,763982804,"hk_mul(const float *, const float *, float *, long long, int)",2301,4096,1,1,256,1,1,16,0
+763983828,763987924,"hk_add(const float *, const float *, float *, long long, int)",2302,4096,1,1,256,1,1,16,0
+764002804,764046388,"flush_read_kernel(const float4 *, long long, float *)",2306,1056,1,1,256,1,1,32,0
+764047764,764348596,spin_kernel(unsigned long long),2307,1,1,1,1,1,1,16,0
+764353652,764357908,"hk_mul(const float *, const float *, float *, long long, int)",2309,4096,1,1,256,1,1,16,0
+764358868,764363188,"hk_add(const float *, const float *, float *, long long, int)",2310,4096,1,1,256,1,1,16,0
+764364436,764367956,"hk_relu(const float *, float *, long long)",2311,4096,1,1,256,1,1,16,0
+764369236,764372788,"hk_mul(const float *, const float *, float *, long long, int)",2312,4096,1,1,256,1,1,16,0
+764374164,764377844,"hk_add(const float *, const float *, float *, long long, int)",2313,4096,1,1,256,1,1,16,0
+764379092,764382644,"hk_relu(const float *, float *, long long)",2314,4096,1,1,256,1,1,16,0
+764383604,764387188,"hk_mul(const float *, const float *, float *, long long, int)",2315,4096,1,1,256,1,1,16,0
+764388116,764392148,"hk_add(const float *, const float *, float *, long long, int)",2316,4096,1,1,256,1,1,16,0
+764406964,764450837,"flush_read_kernel(const float4 *, long long, float *)",2320,1056,1,1,256,1,1,32,0
+764452021,764752821,spin_kernel(unsigned long long),2321,1,1,1,1,1,1,16,0
+764756917,764761205,"hk_mul(const float *, const float *, float *, long long, int)",2323,4096,1,1,256,1,1,16,0
+764762485,764766901,"hk_add(const float *, const float *, float *, long long, int)",2324,4096,1,1,256,1,1,16,0
+764768149,764771701,"hk_relu(const float *, float *, long long)",2325,4096,1,1,256,1,1,16,0
+764772693,764776277,"hk_mul(const float *, const float *, float *, long long, int)",2326,4096,1,1,256,1,1,16,0
+764777525,764781237,"hk_add(const float *, const float *, float *, long long, int)",2327,4096,1,1,256,1,1,16,0
+764783605,764787157,"hk_relu(const float *, float *, long long)",2328,4096,1,1,256,1,1,16,0
+764789141,764792725,"hk_mul(const float *, const float *, float *, long long, int)",2329,4096,1,1,256,1,1,16,0
+764793941,764797941,"hk_add(const float *, const float *, float *, long long, int)",2330,4096,1,1,256,1,1,16,0
+764812725,764856341,"flush_read_kernel(const float4 *, long long, float *)",2334,1056,1,1,256,1,1,32,0
+764857909,765158806,spin_kernel(unsigned long long),2335,1,1,1,1,1,1,16,0
+765163894,765168406,"hk_mul(const float *, const float *, float *, long long, int)",2337,4096,1,1,256,1,1,16,0
+765169398,765173686,"hk_add(const float *, const float *, float *, long long, int)",2338,4096,1,1,256,1,1,16,0
+765174902,765178454,"hk_relu(const float *, float *, long long)",2339,4096,1,1,256,1,1,16,0
+765179446,765183030,"hk_mul(const float *, const float *, float *, long long, int)",2340,4096,1,1,256,1,1,16,0
+765184246,765188054,"hk_add(const float *, const float *, float *, long long, int)",2341,4096,1,1,256,1,1,16,0
+765189238,765192790,"hk_relu(const float *, float *, long long)",2342,4096,1,1,256,1,1,16,0
+765194038,765197654,"hk_mul(const float *, const float *, float *, long long, int)",2343,4096,1,1,256,1,1,16,0
+765198902,765202934,"hk_add(const float *, const float *, float *, long long, int)",2344,4096,1,1,256,1,1,16,0
+765217686,765261046,"flush_read_kernel(const float4 *, long long, float *)",2348,1056,1,1,256,1,1,32,0
+765262486,765563318,spin_kernel(unsigned long long),2349,1,1,1,1,1,1,16,0
+765567286,765571734,"hk_mul(const float *, const float *, float *, long long, int)",2351,4096,1,1,256,1,1,16,0
+765572694,765577110,"hk_add(const float *, const float *, float *, long long, int)",2352,4096,1,1,256,1,1,16,0
+765578102,765581718,"hk_relu(const float *, float *, long long)",2353,4096,1,1,256,1,1,16,0
+765582934,765586550,"hk_mul(const float *, const float *, float *, long long, int)",2354,4096,1,1,256,1,1,16,0
+765587798,765591446,"hk_add(const float *, const float *, float *, long long, int)",2355,4096,1,1,256,1,1,16,0
+765593782,765597366,"hk_relu(const float *, float *, long long)",2356,4096,1,1,256,1,1,16,0
+765599286,765602902,"hk_mul(const float *, const float *, float *, long long, int)",2357,4096,1,1,256,1,1,16,0
+765603926,765607926,"hk_add(const float *, const float *, float *, long long, int)",2358,4096,1,1,256,1,1,16,0
+765622582,765666006,"flush_read_kernel(const float4 *, long long, float *)",2362,1056,1,1,256,1,1,32,0
+765667382,765968215,spin_kernel(unsigned long long),2363,1,1,1,1,1,1,16,0
+765973303,765977527,"hk_mul(const float *, const float *, float *, long long, int)",2365,4096,1,1,256,1,1,16,0
+765978711,765982999,"hk_add(const float *, const float *, float *, long long, int)",2366,4096,1,1,256,1,1,16,0
+765984247,765987799,"hk_relu(const float *, float *, long long)",2367,4096,1,1,256,1,1,16,0
+765989047,765992631,"hk_mul(const float *, const float *, float *, long long, int)",2368,4096,1,1,256,1,1,16,0
+765994007,765997719,"hk_add(const float *, const float *, float *, long long, int)",2369,4096,1,1,256,1,1,16,0
+765999127,766002679,"hk_relu(const float *, float *, long long)",2370,4096,1,1,256,1,1,16,0
+766003703,766007287,"hk_mul(const float *, const float *, float *, long long, int)",2371,4096,1,1,256,1,1,16,0
+766008471,766012535,"hk_add(const float *, const float *, float *, long long, int)",2372,4096,1,1,256,1,1,16,0
+766027223,766071575,"flush_read_kernel(const float4 *, long long, float *)",2376,1056,1,1,256,1,1,32,0
+766072983,766373815,spin_kernel(unsigned long long),2377,1,1,1,1,1,1,16,0
+766377976,766382392,"hk_mul(const float *, const float *, float *, long long, int)",2379,4096,1,1,256,1,1,16,0
+766383384,766387736,"hk_add(const float *, const float *, float *, long long, int)",2380,4096,1,1,256,1,1,16,0
+766388792,766392312,"hk_relu(const float *, float *, long long)",2381,4096,1,1,256,1,1,16,0
+766393304,766396856,"hk_mul(const float *, const float *, float *, long long, int)",2382,4096,1,1,256,1,1,16,0
+766398136,766401816,"hk_add(const float *, const float *, float *, long long, int)",2383,4096,1,1,256,1,1,16,0
+766403736,766407320,"hk_relu(const float *, float *, long long)",2384,4096,1,1,256,1,1,16,0
+766409336,766412920,"hk_mul(const float *, const float *, float *, long long, int)",2385,4096,1,1,256,1,1,16,0
+766414104,766418072,"hk_add(const float *, const float *, float *, long long, int)",2386,4096,1,1,256,1,1,16,0
+766432504,766476600,"flush_read_kernel(const float4 *, long long, float *)",2390,1056,1,1,256,1,1,32,0
+766477784,766778840,spin_kernel(unsigned long long),2391,1,1,1,1,1,1,16,0
+766784056,766788312,"hk_mul(const float *, const float *, float *, long long, int)",2393,4096,1,1,256,1,1,16,0
+766789304,766793720,"hk_add(const float *, const float *, float *, long long, int)",2394,4096,1,1,256,1,1,16,0
+766794616,766798168,"hk_relu(const float *, float *, long long)",2395,4096,1,1,256,1,1,16,0
+766799096,766802680,"hk_mul(const float *, const float *, float *, long long, int)",2396,4096,1,1,256,1,1,16,0
+766804024,766807704,"hk_add(const float *, const float *, float *, long long, int)",2397,4096,1,1,256,1,1,16,0
+766808920,766812472,"hk_relu(const float *, float *, long long)",2398,4096,1,1,256,1,1,16,0
+766813432,766817048,"hk_mul(const float *, const float *, float *, long long, int)",2399,4096,1,1,256,1,1,16,0
+766818072,766822040,"hk_add(const float *, const float *, float *, long long, int)",2400,4096,1,1,256,1,1,16,0
+769106684,769111260,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2427,792,1,1,256,1,1,39,0
+769121052,769123772,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2429,792,1,1,256,1,1,39,0
+774178596,774181316,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2433,792,1,1,256,1,1,39,0
+774185828,774188548,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2434,792,1,1,256,1,1,39,0
+774189796,774192516,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2435,792,1,1,256,1,1,39,0
+774193476,774196196,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2436,792,1,1,256,1,1,39,0
+774197572,774200388,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2437,792,1,1,256,1,1,39,0
+774209860,774249444,"flush_read_kernel(const float4 *, long long, float *)",2439,1056,1,1,256,1,1,32,0
+774250660,774551524,spin_kernel(unsigned long long),2440,1,1,1,1,1,1,16,0
+774555140,774560164,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2442,792,1,1,256,1,1,39,0
+774576644,774614116,"flush_read_kernel(const float4 *, long long, float *)",2446,1056,1,1,256,1,1,32,0
+774615268,774916101,spin_kernel(unsigned long long),2447,1,1,1,1,1,1,16,0
+774920133,774925125,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2449,792,1,1,256,1,1,39,0
+774940453,774977029,"flush_read_kernel(const float4 *, long long, float *)",2453,1056,1,1,256,1,1,32,0
+774978277,775279077,spin_kernel(unsigned long long),2454,1,1,1,1,1,1,16,0
+775283045,775288069,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2456,792,1,1,256,1,1,39,0
+775303557,775340261,"flush_read_kernel(const float4 *, long long, float *)",2460,1056,1,1,256,1,1,32,0
+775342373,775643334,spin_kernel(unsigned long long),2461,1,1,1,1,1,1,16,0
+775647462,775652518,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2463,792,1,1,256,1,1,39,0
+775668070,775705734,"flush_read_kernel(const float4 *, long long, float *)",2467,1056,1,1,256,1,1,32,0
+775706950,776007814,spin_kernel(unsigned long long),2468,1,1,1,1,1,1,16,0
+776011590,776016582,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2470,792,1,1,256,1,1,39,0
+776032134,776068966,"flush_read_kernel(const float4 *, long long, float *)",2474,1056,1,1,256,1,1,32,0
+776070086,776370951,spin_kernel(unsigned long long),2475,1,1,1,1,1,1,16,0
+776374887,776379943,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2477,792,1,1,256,1,1,39,0
+776394567,776431271,"flush_read_kernel(const float4 *, long long, float *)",2481,1056,1,1,256,1,1,32,0
+776432423,776733256,spin_kernel(unsigned long long),2482,1,1,1,1,1,1,16,0
+776737448,776742472,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2484,792,1,1,256,1,1,39,0
+776757160,776794440,"flush_read_kernel(const float4 *, long long, float *)",2488,1056,1,1,256,1,1,32,0
+776796616,777097480,spin_kernel(unsigned long long),2489,1,1,1,1,1,1,16,0
+777101640,777106696,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2491,792,1,1,256,1,1,39,0
+777121288,777157896,"flush_read_kernel(const float4 *, long long, float *)",2495,1056,1,1,256,1,1,32,0
+777158984,777459849,spin_kernel(unsigned long long),2496,1,1,1,1,1,1,16,0
+777463625,777468649,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2498,792,1,1,256,1,1,39,0
+777483497,777520681,"flush_read_kernel(const float4 *, long long, float *)",2502,1056,1,1,256,1,1,32,0
+777521833,777822665,spin_kernel(unsigned long long),2503,1,1,1,1,1,1,16,0
+777826825,777831817,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2505,792,1,1,256,1,1,39,0
+777846825,777883465,"flush_read_kernel(const float4 *, long long, float *)",2509,1056,1,1,256,1,1,32,0
+777884905,778185738,spin_kernel(unsigned long long),2510,1,1,1,1,1,1,16,0
+778189866,778194890,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2512,792,1,1,256,1,1,39,0
+778209642,778246346,"flush_read_kernel(const float4 *, long long, float *)",2516,1056,1,1,256,1,1,32,0
+778248522,778549386,spin_kernel(unsigned long long),2517,1,1,1,1,1,1,16,0
+778553322,778558474,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2519,792,1,1,256,1,1,39,0
+778573386,778610858,"flush_read_kernel(const float4 *, long long, float *)",2523,1056,1,1,256,1,1,32,0
+778612106,778912971,spin_kernel(unsigned long long),2524,1,1,1,1,1,1,16,0
+778916715,778921707,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2526,792,1,1,256,1,1,39,0
+778937323,778973931,"flush_read_kernel(const float4 *, long long, float *)",2530,1056,1,1,256,1,1,32,0
+778975051,779275883,spin_kernel(unsigned long long),2531,1,1,1,1,1,1,16,0
+779279883,779284907,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2533,792,1,1,256,1,1,39,0
+779299883,779336652,"flush_read_kernel(const float4 *, long long, float *)",2537,1056,1,1,256,1,1,32,0
+779337804,779638636,spin_kernel(unsigned long long),2538,1,1,1,1,1,1,16,0
+779642956,779648012,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2540,792,1,1,256,1,1,39,0
+779662860,779700204,"flush_read_kernel(const float4 *, long long, float *)",2544,1056,1,1,256,1,1,32,0
+779702572,780003437,spin_kernel(unsigned long long),2545,1,1,1,1,1,1,16,0
+780007597,780012621,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2547,792,1,1,256,1,1,39,0
+780027565,780064269,"flush_read_kernel(const float4 *, long long, float *)",2551,1056,1,1,256,1,1,32,0
+780065645,780366509,spin_kernel(unsigned long long),2552,1,1,1,1,1,1,16,0
+780370029,780375021,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2554,792,1,1,256,1,1,39,0
+780390285,780426861,"flush_read_kernel(const float4 *, long long, float *)",2558,1056,1,1,256,1,1,32,0
+780428013,780728974,spin_kernel(unsigned long long),2559,1,1,1,1,1,1,16,0
+780733070,780738126,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2561,792,1,1,256,1,1,39,0
+780752590,780789166,"flush_read_kernel(const float4 *, long long, float *)",2565,1056,1,1,256,1,1,32,0
+780790382,781091822,spin_kernel(unsigned long long),2566,1,1,1,1,1,1,16,0
+781095790,781100846,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2568,792,1,1,256,1,1,39,0
+781115694,781152302,"flush_read_kernel(const float4 *, long long, float *)",2572,1056,1,1,256,1,1,32,0
+781154478,781455311,spin_kernel(unsigned long long),2573,1,1,1,1,1,1,16,0
+781459311,781464335,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2575,792,1,1,256,1,1,39,0
+783149265,783153809,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2595,1024,1,1,256,1,1,39,0
+783163633,783167121,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2597,1024,1,1,256,1,1,39,0
+788158841,788161849,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2601,1024,1,1,256,1,1,39,0
+788165401,788168345,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2602,1024,1,1,256,1,1,39,0
+788169561,788172441,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2603,1024,1,1,256,1,1,39,0
+788173721,788176921,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2604,1024,1,1,256,1,1,39,0
+788178201,788181049,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2605,1024,1,1,256,1,1,39,0
+788190585,788230937,"flush_read_kernel(const float4 *, long long, float *)",2607,1056,1,1,256,1,1,32,0
+788232121,788532954,spin_kernel(unsigned long long),2608,1,1,1,1,1,1,16,0
+788536922,788542010,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2610,1024,1,1,256,1,1,39,0
+788558682,788595258,"flush_read_kernel(const float4 *, long long, float *)",2614,1056,1,1,256,1,1,32,0
+788597370,788898234,spin_kernel(unsigned long long),2615,1,1,1,1,1,1,16,0
+788902298,788907354,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2617,1024,1,1,256,1,1,39,0
+788923578,788960122,"flush_read_kernel(const float4 *, long long, float *)",2621,1056,1,1,256,1,1,32,0
+788961274,789262139,spin_kernel(unsigned long long),2622,1,1,1,1,1,1,16,0
+789265851,789270843,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2624,1024,1,1,256,1,1,39,0
+789286715,789324539,"flush_read_kernel(const float4 *, long long, float *)",2628,1056,1,1,256,1,1,32,0
+789325659,789626523,spin_kernel(unsigned long long),2629,1,1,1,1,1,1,16,0
+789630523,789635483,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2631,1024,1,1,256,1,1,39,0
+789650588,789687356,"flush_read_kernel(const float4 *, long long, float *)",2635,1056,1,1,256,1,1,32,0
+789688860,789989692,spin_kernel(unsigned long long),2636,1,1,1,1,1,1,16,0
+789993692,789998684,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2638,1024,1,1,256,1,1,39,0
+790014268,790050908,"flush_read_kernel(const float4 *, long long, float *)",2642,1056,1,1,256,1,1,32,0
+790053148,790354013,spin_kernel(unsigned long long),2643,1,1,1,1,1,1,16,0
+790358109,790363165,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2645,1024,1,1,256,1,1,39,0
+790378077,790415549,"flush_read_kernel(const float4 *, long long, float *)",2649,1056,1,1,256,1,1,32,0
+790416957,790717789,spin_kernel(unsigned long long),2650,1,1,1,1,1,1,16,0
+790721405,790726429,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2652,1024,1,1,256,1,1,39,0
+790741309,790777949,"flush_read_kernel(const float4 *, long long, float *)",2656,1056,1,1,256,1,1,32,0
+790779133,791079966,spin_kernel(unsigned long long),2657,1,1,1,1,1,1,16,0
+791083966,791089022,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2659,1024,1,1,256,1,1,39,0
+791103998,791141374,"flush_read_kernel(const float4 *, long long, float *)",2663,1056,1,1,256,1,1,32,0
+791142814,791443646,spin_kernel(unsigned long long),2664,1,1,1,1,1,1,16,0
+791447678,791452702,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2666,1024,1,1,256,1,1,39,0
+791467422,791504190,"flush_read_kernel(const float4 *, long long, float *)",2670,1056,1,1,256,1,1,32,0
+791506334,791807615,spin_kernel(unsigned long long),2671,1,1,1,1,1,1,16,0
+791811807,791816895,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2673,1024,1,1,256,1,1,39,0
+791831711,791868223,"flush_read_kernel(const float4 *, long long, float *)",2677,1056,1,1,256,1,1,32,0
+791869439,792170303,spin_kernel(unsigned long long),2678,1,1,1,1,1,1,16,0
+792174015,792179071,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2680,1024,1,1,256,1,1,39,0
+792193727,792231168,"flush_read_kernel(const float4 *, long long, float *)",2684,1056,1,1,256,1,1,32,0
+792232288,792533088,spin_kernel(unsigned long long),2685,1,1,1,1,1,1,16,0
+792537152,792542176,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2687,1024,1,1,256,1,1,39,0
+792556768,792593440,"flush_read_kernel(const float4 *, long long, float *)",2691,1056,1,1,256,1,1,32,0
+792594816,792895681,spin_kernel(unsigned long long),2692,1,1,1,1,1,1,16,0
+792899873,792904897,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2694,1024,1,1,256,1,1,39,0
+792920001,792956641,"flush_read_kernel(const float4 *, long long, float *)",2698,1056,1,1,256,1,1,32,0
+792958849,793259713,spin_kernel(unsigned long long),2699,1,1,1,1,1,1,16,0
+793263905,793268929,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2701,1024,1,1,256,1,1,39,0
+793284065,793321633,"flush_read_kernel(const float4 *, long long, float *)",2705,1056,1,1,256,1,1,32,0
+793323009,793623970,spin_kernel(unsigned long long),2706,1,1,1,1,1,1,16,0
+793627586,793632610,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2708,1024,1,1,256,1,1,39,0
+793647650,793684578,"flush_read_kernel(const float4 *, long long, float *)",2712,1056,1,1,256,1,1,32,0
+793685986,793986818,spin_kernel(unsigned long long),2713,1,1,1,1,1,1,16,0
+793990946,793995970,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2715,1024,1,1,256,1,1,39,0
+794010818,794047490,"flush_read_kernel(const float4 *, long long, float *)",2719,1056,1,1,256,1,1,32,0
+794048738,794349539,spin_kernel(unsigned long long),2720,1,1,1,1,1,1,16,0
+794353507,794358435,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2722,1024,1,1,256,1,1,39,0
+794373251,794409955,"flush_read_kernel(const float4 *, long long, float *)",2726,1056,1,1,256,1,1,32,0
+794412067,794712931,spin_kernel(unsigned long long),2727,1,1,1,1,1,1,16,0
+794716963,794721955,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2729,1024,1,1,256,1,1,39,0
+794736579,794773283,"flush_read_kernel(const float4 *, long long, float *)",2733,1056,1,1,256,1,1,32,0
+794774851,795075716,spin_kernel(unsigned long long),2734,1,1,1,1,1,1,16,0
+795079556,795084548,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2736,1024,1,1,256,1,1,39,0
+795099748,795137508,"flush_read_kernel(const float4 *, long long, float *)",2740,1056,1,1,256,1,1,32,0
+795138788,795439620,spin_kernel(unsigned long long),2741,1,1,1,1,1,1,16,0
+795443716,795448708,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2743,1024,1,1,256,1,1,39,0
+797162919,797167495,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2763,1024,1,1,256,1,1,39,0
+797177127,797180711,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2765,1024,1,1,256,1,1,39,0
+802170223,802173391,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2769,1024,1,1,256,1,1,39,0
+802175791,802178927,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2770,1024,1,1,256,1,1,39,0
+802180303,802183183,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2771,1024,1,1,256,1,1,39,0
+802184111,802187055,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2772,1024,1,1,256,1,1,39,0
+802189423,802192271,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2773,1024,1,1,256,1,1,39,0
+802201999,802242415,"flush_read_kernel(const float4 *, long long, float *)",2775,1056,1,1,256,1,1,32,0
+802243855,802544719,spin_kernel(unsigned long long),2776,1,1,1,1,1,1,16,0
+802548367,802553391,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2778,1024,1,1,256,1,1,39,0
+802570447,802607152,"flush_read_kernel(const float4 *, long long, float *)",2782,1056,1,1,256,1,1,32,0
+802608528,802909360,spin_kernel(unsigned long long),2783,1,1,1,1,1,1,16,0
+802913488,802918544,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2785,1024,1,1,256,1,1,39,0
+802934000,802971056,"flush_read_kernel(const float4 *, long long, float *)",2789,1056,1,1,256,1,1,32,0
+802972208,803273073,spin_kernel(unsigned long long),2790,1,1,1,1,1,1,16,0
+803277073,803282129,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2792,1024,1,1,256,1,1,39,0
+803297617,803335217,"flush_read_kernel(const float4 *, long long, float *)",2796,1056,1,1,256,1,1,32,0
+803337361,803638257,spin_kernel(unsigned long long),2797,1,1,1,1,1,1,16,0
+803642481,803647505,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2799,1024,1,1,256,1,1,39,0
+803662641,803699441,"flush_read_kernel(const float4 *, long long, float *)",2803,1056,1,1,256,1,1,32,0
+803700561,804001650,spin_kernel(unsigned long long),2804,1,1,1,1,1,1,16,0
+804005138,804010194,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2806,1024,1,1,256,1,1,39,0
+804027250,804063954,"flush_read_kernel(const float4 *, long long, float *)",2810,1056,1,1,256,1,1,32,0
+804065138,804366002,spin_kernel(unsigned long long),2811,1,1,1,1,1,1,16,0
+804370002,804374994,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2813,1024,1,1,256,1,1,39,0
+804389554,804426866,"flush_read_kernel(const float4 *, long long, float *)",2817,1056,1,1,256,1,1,32,0
+804428018,804728851,spin_kernel(unsigned long long),2818,1,1,1,1,1,1,16,0
+804732787,804737811,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2820,1024,1,1,256,1,1,39,0
+804752371,804788915,"flush_read_kernel(const float4 *, long long, float *)",2824,1056,1,1,256,1,1,32,0
+804791027,805091859,spin_kernel(unsigned long long),2825,1,1,1,1,1,1,16,0
+805095987,805100979,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2827,1024,1,1,256,1,1,39,0
+805116115,805153747,"flush_read_kernel(const float4 *, long long, float *)",2831,1056,1,1,256,1,1,32,0
+805154931,805455796,spin_kernel(unsigned long long),2832,1,1,1,1,1,1,16,0
+805459348,805464372,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2834,1024,1,1,256,1,1,39,0
+805479156,805515860,"flush_read_kernel(const float4 *, long long, float *)",2838,1056,1,1,256,1,1,32,0
+805517236,805818069,spin_kernel(unsigned long long),2839,1,1,1,1,1,1,16,0
+805822197,805827221,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2841,1024,1,1,256,1,1,39,0
+805842165,805878869,"flush_read_kernel(const float4 *, long long, float *)",2845,1056,1,1,256,1,1,32,0
+805879989,806180821,spin_kernel(unsigned long long),2846,1,1,1,1,1,1,16,0
+806184917,806190037,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2848,1024,1,1,256,1,1,39,0
+806204789,806242197,"flush_read_kernel(const float4 *, long long, float *)",2852,1056,1,1,256,1,1,32,0
+806244405,806545270,spin_kernel(unsigned long long),2853,1,1,1,1,1,1,16,0
+806549654,806554678,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2855,1024,1,1,256,1,1,39,0
+806569366,806606070,"flush_read_kernel(const float4 *, long long, float *)",2859,1056,1,1,256,1,1,32,0
+806607190,806908118,spin_kernel(unsigned long long),2860,1,1,1,1,1,1,16,0
+806911766,806916790,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2862,1024,1,1,256,1,1,39,0
+806932246,806968758,"flush_read_kernel(const float4 *, long long, float *)",2866,1056,1,1,256,1,1,32,0
+806969910,807270743,spin_kernel(unsigned long long),2867,1,1,1,1,1,1,16,0
+807274999,807280055,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2869,1024,1,1,256,1,1,39,0
+807294775,807332183,"flush_read_kernel(const float4 *, long long, float *)",2873,1056,1,1,256,1,1,32,0
+807333335,807634199,spin_kernel(unsigned long long),2874,1,1,1,1,1,1,16,0
+807638231,807643223,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2876,1024,1,1,256,1,1,39,0
+807658007,807694743,"flush_read_kernel(const float4 *, long long, float *)",2880,1056,1,1,256,1,1,32,0
+807696855,807997720,spin_kernel(unsigned long long),2881,1,1,1,1,1,1,16,0
+808001752,808006744,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2883,1024,1,1,256,1,1,39,0
+808021688,808059384,"flush_read_kernel(const float4 *, long long, float *)",2887,1056,1,1,256,1,1,32,0
+808060536,808361400,spin_kernel(unsigned long long),2888,1,1,1,1,1,1,16,0
+808365144,808370104,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2890,1024,1,1,256,1,1,39,0
+808384824,808421593,"flush_read_kernel(const float4 *, long long, float *)",2894,1056,1,1,256,1,1,32,0
+808422713,808723545,spin_kernel(unsigned long long),2895,1,1,1,1,1,1,16,0
+808727609,808732729,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2897,1024,1,1,256,1,1,39,0
+808746937,808783577,"flush_read_kernel(const float4 *, long long, float *)",2901,1056,1,1,256,1,1,32,0
+808784953,809085818,spin_kernel(unsigned long long),2902,1,1,1,1,1,1,16,0
+809089882,809094874,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2904,1024,1,1,256,1,1,39,0
+809109498,809146778,"flush_read_kernel(const float4 *, long long, float *)",2908,1056,1,1,256,1,1,32,0
+809148954,809449850,spin_kernel(unsigned long long),2909,1,1,1,1,1,1,16,0
+809454010,809459034,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2911,1024,1,1,256,1,1,39,0

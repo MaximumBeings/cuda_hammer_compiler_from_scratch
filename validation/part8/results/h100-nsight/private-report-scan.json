@@ -1,0 +1,68 @@
+[
+  {
+    "file": "nsys_chain8.nsys-rep",
+    "bytes": 173474,
+    "sha256": "343c77cf61345740b4b4829343253371fe1ea3993cecc9acb6feb89bc18b17a3",
+    "broad_grep_matches": {
+      "key": 5,
+      "runpod": 1
+    },
+    "credential_pattern_matches": 1,
+    "published": false
+  },
+  {
+    "file": "nsys_chain8.sqlite",
+    "bytes": 745472,
+    "sha256": "4fe46d9404be4e22835b19c9381aca5e18a96c782d4263828cee3fcde43a2c32",
+    "broad_grep_matches": {
+      "key": 50,
+      "runpod": 60
+    },
+    "credential_pattern_matches": 6,
+    "published": false
+  },
+  {
+    "file": "nsys_diamond.nsys-rep",
+    "bytes": 253650,
+    "sha256": "33cabbe0139a93b71e44ae4b7228d294db4fc1ed94363a7794a58b47a32d76a6",
+    "broad_grep_matches": {
+      "key": 5,
+      "runpod": 1
+    },
+    "credential_pattern_matches": 1,
+    "published": false
+  },
+  {
+    "file": "nsys_diamond.sqlite",
+    "bytes": 954368,
+    "sha256": "3ad0d5a3618059ac2ddbf1faac95d08809eb4e88294ad4d94f6f2a46ed2a6846",
+    "broad_grep_matches": {
+      "key": 49,
+      "runpod": 50
+    },
+    "credential_pattern_matches": 5,
+    "published": false
+  },
+  {
+    "file": "nsys_lt_identity.nsys-rep",
+    "bytes": 182643,
+    "sha256": "507048cad51cf2c52c1ad7c143ceff35cf737e84db04bc9b74131f82d26499e2",
+    "broad_grep_matches": {
+      "key": 5,
+      "runpod": 1
+    },
+    "credential_pattern_matches": 1,
+    "published": false
+  },
+  {
+    "file": "nsys_lt_identity.sqlite",
+    "bytes": 811008,
+    "sha256": "a64cb527234f95c9a77f0b444325a7b5722efa170aa4b11f5f08ed8c9a34627d",
+    "broad_grep_matches": {
+      "key": 50,
+      "runpod": 60
+    },
+    "credential_pattern_matches": 6,
+    "published": false
+  }
+]

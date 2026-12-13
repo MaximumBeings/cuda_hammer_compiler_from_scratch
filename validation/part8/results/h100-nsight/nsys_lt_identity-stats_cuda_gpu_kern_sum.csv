@@ -1,0 +1,4 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+78.0,603201,2,301600.5,301600.5,299424,303777,3078.0,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT
+11.2,86464,2,43232.0,43232.0,41920,44544,1855.4,nvjet_tst_64x8_64x16_2x1_v_bz_TNT
+10.9,83936,2,41968.0,41968.0,41632,42304,475.2,nvjet_tst_64x16_64x16_2x1_v_bz_TNT

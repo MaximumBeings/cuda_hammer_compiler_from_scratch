@@ -1,0 +1,5 @@
+native_control node=0 runtime_status=0 runtime_message=no error
+native_control node=0 driver_query=SUCCESS grid=1,1,1 block=1,1,1 smem=0
+cublaslt_P1 node=0 nonkernel_type=2
+cublaslt_P1 node=1 runtime_status=98 runtime_message=invalid device function
+cublaslt_P1 node=1 driver_query=SUCCESS grid=2,66,1 block=384,1,1 smem=213188

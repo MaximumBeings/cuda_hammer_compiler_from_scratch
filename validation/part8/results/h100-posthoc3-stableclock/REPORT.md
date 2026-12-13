@@ -83,3 +83,9 @@ Each entry is void / used; groups are never pooled.
 ## Retrieval before profiling
 
 All 103 captured file hashes and the initial safe archive SHA256 `0f4a55767f01e94452e7c5ea6b4fa9503f404664a8ebe8260c351a90ccdf28c5` were verified locally before this timing record was committed. No Nsight tool had run. The larger repetitions resolved the earlier missing-sample limitation for A6 in these runs; they did not change its evaluator, semantic limitations or historical UNDECIDED records. The FP32 incumbent still includes ReLU, unlike the plain BF16 projection.
+
+## Subsequent graph-query probe and retrieval
+
+After the timing-evidence commit, the native runtime query returned status 0. The cuBLASLt runtime query returned status 98 (`invalid device function`), while driver queries succeeded for both. The existing driver-query adapter already handles this behavior; no benchmark harness repair was needed. Exact output is in `graph-query-probe.log`.
+
+Final retrieval verified 108 capture hashes. The original 103-file stage-1 manifest is retained as `checksums-stage1.json`; its original scan metadata is retained as `safe-scan-stage1.json`. The final `safe-scan.json` was regenerated to cover the appended evidence; all original raw captures remain byte-identical. Both archives were safely retrieved and checked before the pod returned EXITED.

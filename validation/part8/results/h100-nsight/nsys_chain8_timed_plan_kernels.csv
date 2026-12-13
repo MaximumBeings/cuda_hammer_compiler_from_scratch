@@ -1,0 +1,461 @@
+start,end,name,correlation_id,grid_x,grid_y,grid_z,block_x,block_y,block_z,registers,dynamic_shared,plan,workload,repetition,stage,n
+666348253,666351933,"hk_stream_copy4(const float *, float *, long long)",1032,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,0,0,1048576
+666716157,666719805,"hk_stream_copy4(const float *, float *, long long)",1039,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,1,0,1048576
+667077822,667081566,"hk_stream_copy4(const float *, float *, long long)",1046,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,2,0,1048576
+667440478,667444158,"hk_stream_copy4(const float *, float *, long long)",1053,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,3,0,1048576
+667802399,667806015,"hk_stream_copy4(const float *, float *, long long)",1060,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,4,0,1048576
+668165920,668169568,"hk_stream_copy4(const float *, float *, long long)",1067,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,5,0,1048576
+668527488,668531136,"hk_stream_copy4(const float *, float *, long long)",1074,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,6,0,1048576
+668889089,668892737,"hk_stream_copy4(const float *, float *, long long)",1081,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,7,0,1048576
+669251521,669255201,"hk_stream_copy4(const float *, float *, long long)",1088,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,8,0,1048576
+669614082,669617762,"hk_stream_copy4(const float *, float *, long long)",1095,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,9,0,1048576
+669975426,669979106,"hk_stream_copy4(const float *, float *, long long)",1102,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,10,0,1048576
+670338051,670341699,"hk_stream_copy4(const float *, float *, long long)",1109,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,11,0,1048576
+670698851,670702499,"hk_stream_copy4(const float *, float *, long long)",1116,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,12,0,1048576
+671061828,671065476,"hk_stream_copy4(const float *, float *, long long)",1123,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,13,0,1048576
+671422533,671426181,"hk_stream_copy4(const float *, float *, long long)",1130,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,14,0,1048576
+671783685,671787365,"hk_stream_copy4(const float *, float *, long long)",1137,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,15,0,1048576
+672146502,672150150,"hk_stream_copy4(const float *, float *, long long)",1144,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,16,0,1048576
+672512262,672515942,"hk_stream_copy4(const float *, float *, long long)",1151,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,17,0,1048576
+672873863,672877543,"hk_stream_copy4(const float *, float *, long long)",1158,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,18,0,1048576
+673236135,673239815,"hk_stream_copy4(const float *, float *, long long)",1165,1024,1,1,256,1,1,32,0,stream_hand_fused_w1,stream,19,0,1048576
+681421748,681425428,"hk_stream_copy4(const float *, float *, long long)",1192,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,0,0,1048576
+681786581,681790229,"hk_stream_copy4(const float *, float *, long long)",1199,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,1,0,1048576
+682150901,682154613,"hk_stream_copy4(const float *, float *, long long)",1206,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,2,0,1048576
+682517430,682521078,"hk_stream_copy4(const float *, float *, long long)",1213,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,3,0,1048576
+682881622,682885270,"hk_stream_copy4(const float *, float *, long long)",1220,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,4,0,1048576
+683244631,683248599,"hk_stream_copy4(const float *, float *, long long)",1227,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,5,0,1048576
+683609367,683613079,"hk_stream_copy4(const float *, float *, long long)",1234,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,6,0,1048576
+683973048,683976696,"hk_stream_copy4(const float *, float *, long long)",1241,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,7,0,1048576
+684336409,684340025,"hk_stream_copy4(const float *, float *, long long)",1248,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,8,0,1048576
+684699705,684703353,"hk_stream_copy4(const float *, float *, long long)",1255,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,9,0,1048576
+685064090,685067738,"hk_stream_copy4(const float *, float *, long long)",1262,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,10,0,1048576
+685427290,685430970,"hk_stream_copy4(const float *, float *, long long)",1269,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,11,0,1048576
+685790939,685794619,"hk_stream_copy4(const float *, float *, long long)",1276,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,12,0,1048576
+686153883,686157531,"hk_stream_copy4(const float *, float *, long long)",1283,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,13,0,1048576
+686518524,686522268,"hk_stream_copy4(const float *, float *, long long)",1290,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,14,0,1048576
+686882109,686885757,"hk_stream_copy4(const float *, float *, long long)",1297,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,15,0,1048576
+687244765,687248413,"hk_stream_copy4(const float *, float *, long long)",1304,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,16,0,1048576
+687607230,687610878,"hk_stream_copy4(const float *, float *, long long)",1311,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,17,0,1048576
+687972094,687975806,"hk_stream_copy4(const float *, float *, long long)",1318,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,18,0,1048576
+688335071,688338751,"hk_stream_copy4(const float *, float *, long long)",1325,1024,1,1,256,1,1,32,0,stream_hand_fused_w2,stream,19,0,1048576
+695010153,695013801,"hk_stream_copy4(const float *, float *, long long)",1352,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,0,0,1048576
+695375210,695378858,"hk_stream_copy4(const float *, float *, long long)",1359,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,1,0,1048576
+695737194,695740842,"hk_stream_copy4(const float *, float *, long long)",1366,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,2,0,1048576
+696100267,696103883,"hk_stream_copy4(const float *, float *, long long)",1373,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,3,0,1048576
+696461611,696465227,"hk_stream_copy4(const float *, float *, long long)",1380,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,4,0,1048576
+696823436,696827212,"hk_stream_copy4(const float *, float *, long long)",1387,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,5,0,1048576
+697185836,697189516,"hk_stream_copy4(const float *, float *, long long)",1394,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,6,0,1048576
+697548589,697552237,"hk_stream_copy4(const float *, float *, long long)",1401,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,7,0,1048576
+697909038,697912686,"hk_stream_copy4(const float *, float *, long long)",1408,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,8,0,1048576
+698271502,698275150,"hk_stream_copy4(const float *, float *, long long)",1415,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,9,0,1048576
+698633167,698636815,"hk_stream_copy4(const float *, float *, long long)",1422,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,10,0,1048576
+698996559,699000207,"hk_stream_copy4(const float *, float *, long long)",1429,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,11,0,1048576
+699357840,699361488,"hk_stream_copy4(const float *, float *, long long)",1436,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,12,0,1048576
+699719376,699723088,"hk_stream_copy4(const float *, float *, long long)",1443,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,13,0,1048576
+700081265,700084913,"hk_stream_copy4(const float *, float *, long long)",1450,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,14,0,1048576
+700443889,700447602,"hk_stream_copy4(const float *, float *, long long)",1457,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,15,0,1048576
+700805714,700809362,"hk_stream_copy4(const float *, float *, long long)",1464,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,16,0,1048576
+701167059,701170707,"hk_stream_copy4(const float *, float *, long long)",1471,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,17,0,1048576
+701528147,701531827,"hk_stream_copy4(const float *, float *, long long)",1478,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,18,0,1048576
+701892276,701895956,"hk_stream_copy4(const float *, float *, long long)",1485,1024,1,1,256,1,1,32,0,stream_hand_fused_w4,stream,19,0,1048576
+728823389,728827101,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1581,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,0,0,1048576
+728828317,728832125,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1582,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,0,1,1048576
+728833053,728835741,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1583,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,0,2,1048576
+728836957,728839677,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1584,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,0,3,1048576
+728840669,728843453,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1585,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,0,4,1048576
+728845469,728848221,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1586,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,0,5,1048576
+728850205,728852989,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1587,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,0,6,1048576
+728853981,728856733,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1588,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,0,7,1048576
+729226590,729230334,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1595,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,1,0,1048576
+729231550,729235358,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1596,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,1,1,1048576
+729236350,729239102,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1597,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,1,2,1048576
+729240094,729242814,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1598,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,1,3,1048576
+729243870,729246718,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1599,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,1,4,1048576
+729247774,729250590,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1600,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,1,5,1048576
+729251550,729254334,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1601,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,1,6,1048576
+729255326,729258334,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1602,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,1,7,1048576
+729624127,729627871,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1609,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,2,0,1048576
+729629151,729632991,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1610,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,2,1,1048576
+729634239,729637055,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1611,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,2,2,1048576
+729638335,729641087,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1612,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,2,3,1048576
+729642047,729644863,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1613,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,2,4,1048576
+729646879,729649663,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1614,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,2,5,1048576
+729651679,729654559,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1615,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,2,6,1048576
+729655743,729658815,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1616,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,2,7,1048576
+730025695,730029471,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1623,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,3,0,1048576
+730030719,730034559,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1624,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,3,1,1048576
+730035743,730038495,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1625,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,3,2,1048576
+730039679,730042431,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1626,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,3,3,1048576
+730043359,730046271,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1627,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,3,4,1048576
+730047231,730050047,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1628,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,3,5,1048576
+730051071,730053855,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1629,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,3,6,1048576
+730054847,730057727,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1630,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,3,7,1048576
+730423424,730427200,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1637,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,4,0,1048576
+730428416,730432192,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1638,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,4,1,1048576
+730433152,730435936,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1639,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,4,2,1048576
+730437152,730439904,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1640,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,4,3,1048576
+730441152,730443904,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1641,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,4,4,1048576
+730445824,730448672,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1642,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,4,5,1048576
+730450560,730453376,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1643,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,4,6,1048576
+730454368,730457152,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1644,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,4,7,1048576
+730823168,730826945,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1651,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,5,0,1048576
+730828161,730831937,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1652,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,5,1,1048576
+730832929,730835713,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1653,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,5,2,1048576
+730836961,730839745,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1654,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,5,3,1048576
+730840769,730843521,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1655,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,5,4,1048576
+730844513,730847361,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1656,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,5,5,1048576
+730848577,730851361,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1657,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,5,6,1048576
+730852289,730855073,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1658,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,5,7,1048576
+731219937,731223681,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1665,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,6,0,1048576
+731224705,731228481,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1666,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,6,1,1048576
+731229729,731232577,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1667,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,6,2,1048576
+731233569,731236289,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1668,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,6,3,1048576
+731237281,731240161,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1669,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,6,4,1048576
+731242049,731244833,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1670,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,6,5,1048576
+731245825,731248577,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1671,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,6,6,1048576
+731249569,731252385,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1672,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,6,7,1048576
+731618274,731622050,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1679,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,7,0,1048576
+731623298,731627106,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1680,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,7,1,1048576
+731628322,731631042,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1681,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,7,2,1048576
+731632034,731634786,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1682,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,7,3,1048576
+731636002,731638754,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1683,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,7,4,1048576
+731639682,731642498,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1684,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,7,5,1048576
+731643778,731646626,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1685,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,7,6,1048576
+731647618,731650402,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1686,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,7,7,1048576
+732015298,732019042,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1693,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,8,0,1048576
+732019970,732023778,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1694,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,8,1,1048576
+732024706,732027458,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1695,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,8,2,1048576
+732028674,732031586,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1696,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,8,3,1048576
+732032546,732035298,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1697,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,8,4,1048576
+732037346,732040130,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1698,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,8,5,1048576
+732042146,732044834,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1699,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,8,6,1048576
+732046082,732049026,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1700,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,8,7,1048576
+732415523,732419299,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1707,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,9,0,1048576
+732420515,732424323,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1708,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,9,1,1048576
+732425283,732428003,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1709,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,9,2,1048576
+732429027,732431747,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1710,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,9,3,1048576
+732432803,732435555,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1711,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,9,4,1048576
+732436803,732439619,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1712,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,9,5,1048576
+732440835,732443555,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1713,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,9,6,1048576
+732444483,732447203,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1714,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,9,7,1048576
+732811972,732815716,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1721,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,10,0,1048576
+732816740,732820740,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1722,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,10,1,1048576
+732822020,732824740,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1723,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,10,2,1048576
+732826148,732828900,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1724,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,10,3,1048576
+732829860,732832804,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1725,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,10,4,1048576
+732834724,732837508,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1726,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,10,5,1048576
+732839492,732842244,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1727,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,10,6,1048576
+732843236,732846212,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1728,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,10,7,1048576
+733212548,733216292,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1735,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,11,0,1048576
+733217540,733221348,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1736,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,11,1,1048576
+733222532,733225252,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1737,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,11,2,1048576
+733226468,733229188,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1738,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,11,3,1048576
+733230404,733233220,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1739,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,11,4,1048576
+733234436,733237284,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1740,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,11,5,1048576
+733238532,733241252,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1741,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,11,6,1048576
+733242532,733245412,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1742,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,11,7,1048576
+733609861,733613637,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1749,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,12,0,1048576
+733614821,733618629,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1750,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,12,1,1048576
+733619813,733622565,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1751,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,12,2,1048576
+733623461,733626245,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1752,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,12,3,1048576
+733627301,733630021,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1753,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,12,4,1048576
+733632101,733634917,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1754,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,12,5,1048576
+733636869,733639589,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1755,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,12,6,1048576
+733640869,733643653,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1756,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,12,7,1048576
+734009445,734013221,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1763,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,13,0,1048576
+734014437,734018245,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1764,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,13,1,1048576
+734019237,734022021,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1765,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,13,2,1048576
+734023269,734026021,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1766,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,13,3,1048576
+734026981,734029797,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1767,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,13,4,1048576
+734031333,734034149,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1768,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,13,5,1048576
+734035141,734037893,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1769,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,13,6,1048576
+734039077,734042213,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1770,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,13,7,1048576
+734407558,734411334,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1777,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,14,0,1048576
+734412358,734416166,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1778,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,14,1,1048576
+734417158,734419942,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1779,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,14,2,1048576
+734420934,734423654,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1780,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,14,3,1048576
+734424646,734427494,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1781,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,14,4,1048576
+734429414,734432166,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1782,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,14,5,1048576
+734434214,734436902,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1783,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,14,6,1048576
+734438118,734441126,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1784,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,14,7,1048576
+734806919,734810663,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1791,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,15,0,1048576
+734811911,734815751,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1792,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,15,1,1048576
+734816935,734819687,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1793,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,15,2,1048576
+734820871,734823591,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1794,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,15,3,1048576
+734824551,734827399,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1795,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,15,4,1048576
+734828583,734831399,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1796,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,15,5,1048576
+734832647,734835399,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1797,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,15,6,1048576
+734836647,734839591,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1798,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,15,7,1048576
+735205255,735209031,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1805,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,16,0,1048576
+735209959,735213735,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1806,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,16,1,1048576
+735214695,735217447,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1807,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,16,2,1048576
+735218631,735221383,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1808,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,16,3,1048576
+735222631,735225479,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1809,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,16,4,1048576
+735227399,735230183,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1810,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,16,5,1048576
+735231463,735234151,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1811,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,16,6,1048576
+735235399,735238247,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1812,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,16,7,1048576
+735604840,735608616,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1819,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,17,0,1048576
+735609832,735613608,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1820,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,17,1,1048576
+735614600,735617448,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1821,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,17,2,1048576
+735618696,735621448,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1822,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,17,3,1048576
+735622728,735625544,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1823,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,17,4,1048576
+735626792,735629640,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1824,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,17,5,1048576
+735630824,735633544,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1825,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,17,6,1048576
+735634728,735637608,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1826,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,17,7,1048576
+736002889,736006633,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1833,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,18,0,1048576
+736007657,736011465,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1834,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,18,1,1048576
+736012713,736015465,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1835,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,18,2,1048576
+736016809,736019657,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1836,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,18,3,1048576
+736020873,736023689,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1837,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,18,4,1048576
+736025577,736028361,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1838,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,18,5,1048576
+736030313,736033033,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1839,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,18,6,1048576
+736034249,736037033,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1840,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,18,7,1048576
+736403753,736407497,"k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)",1847,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,19,0,1048576
+736408777,736412585,"k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)",1848,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,19,1,1048576
+736413769,736416553,"k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)",1849,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,19,2,1048576
+736417769,736420521,"k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)",1850,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,19,3,1048576
+736421737,736424553,"k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)",1851,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,19,4,1048576
+736425993,736428777,"k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)",1852,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,19,5,1048576
+736430025,736432777,"k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)",1853,1024,1,1,256,1,1,32,0,chain8_unfused_v2,chain8,19,6,1048576
+736434025,736437033,"k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)",1854,792,1,1,256,1,1,36,0,chain8_unfused_v2,chain8,19,7,1048576
+744152053,744157205,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1896,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,0,0,1048576
+744517142,744522166,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1903,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,1,0,1048576
+744880566,744885590,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1910,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,2,0,1048576
+745244375,745249559,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1917,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,3,0,1048576
+745607223,745612279,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1924,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,4,0,1048576
+745970424,745975480,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1931,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,5,0,1048576
+746333272,746338297,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1938,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,6,0,1048576
+746697081,746702105,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1945,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,7,0,1048576
+747060186,747065370,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1952,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,8,0,1048576
+747423642,747428666,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1959,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,9,0,1048576
+747786779,747791771,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1966,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,10,0,1048576
+748151995,748157019,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1973,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,11,0,1048576
+748515164,748520188,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1980,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,12,0,1048576
+748878908,748883900,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1987,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,13,0,1048576
+749241469,749246973,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",1994,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,14,0,1048576
+749605758,749610782,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2001,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,15,0,1048576
+749968894,749973918,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2008,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,16,0,1048576
+750332287,750337311,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2015,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,17,0,1048576
+750695295,750700287,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2022,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,18,0,1048576
+751059456,751064480,"k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)",2029,792,1,1,256,1,1,39,0,chain8_fused_v2,chain8,19,0,1048576
+759080364,759084588,"hk_mul(const float *, const float *, float *, long long, int)",2127,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,0,1048576
+759085548,759089932,"hk_add(const float *, const float *, float *, long long, int)",2128,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,1,1048576
+759090892,759094412,"hk_relu(const float *, float *, long long)",2129,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,2,1048576
+759095628,759099340,"hk_mul(const float *, const float *, float *, long long, int)",2130,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,3,1048576
+759100684,759104364,"hk_add(const float *, const float *, float *, long long, int)",2131,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,4,1048576
+759106700,759110284,"hk_relu(const float *, float *, long long)",2132,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,5,1048576
+759112236,759115916,"hk_mul(const float *, const float *, float *, long long, int)",2133,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,6,1048576
+759116876,759120908,"hk_add(const float *, const float *, float *, long long, int)",2134,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,0,7,1048576
+759488493,759492717,"hk_mul(const float *, const float *, float *, long long, int)",2141,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,0,1048576
+759493709,759498029,"hk_add(const float *, const float *, float *, long long, int)",2142,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,1,1048576
+759499309,759502861,"hk_relu(const float *, float *, long long)",2143,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,2,1048576
+759503853,759507597,"hk_mul(const float *, const float *, float *, long long, int)",2144,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,3,1048576
+759508877,759512525,"hk_add(const float *, const float *, float *, long long, int)",2145,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,4,1048576
+759513773,759517325,"hk_relu(const float *, float *, long long)",2146,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,5,1048576
+759518253,759521837,"hk_mul(const float *, const float *, float *, long long, int)",2147,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,6,1048576
+759523053,759527021,"hk_add(const float *, const float *, float *, long long, int)",2148,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,1,7,1048576
+759892525,759896749,"hk_mul(const float *, const float *, float *, long long, int)",2155,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,0,1048576
+759897741,759902125,"hk_add(const float *, const float *, float *, long long, int)",2156,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,1,1048576
+759903149,759906701,"hk_relu(const float *, float *, long long)",2157,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,2,1048576
+759907949,759911694,"hk_mul(const float *, const float *, float *, long long, int)",2158,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,3,1048576
+759912910,759916590,"hk_add(const float *, const float *, float *, long long, int)",2159,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,4,1048576
+759918574,759922126,"hk_relu(const float *, float *, long long)",2160,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,5,1048576
+759924142,759927758,"hk_mul(const float *, const float *, float *, long long, int)",2161,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,6,1048576
+759928974,759932942,"hk_add(const float *, const float *, float *, long long, int)",2162,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,2,7,1048576
+760299726,760304110,"hk_mul(const float *, const float *, float *, long long, int)",2169,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,0,1048576
+760305358,760309774,"hk_add(const float *, const float *, float *, long long, int)",2170,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,1,1048576
+760310990,760314542,"hk_relu(const float *, float *, long long)",2171,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,2,1048576
+760315502,760319086,"hk_mul(const float *, const float *, float *, long long, int)",2172,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,3,1048576
+760320302,760324014,"hk_add(const float *, const float *, float *, long long, int)",2173,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,4,1048576
+760325326,760328878,"hk_relu(const float *, float *, long long)",2174,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,5,1048576
+760330126,760333710,"hk_mul(const float *, const float *, float *, long long, int)",2175,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,6,1048576
+760334990,760339086,"hk_add(const float *, const float *, float *, long long, int)",2176,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,3,7,1048576
+760704559,760709039,"hk_mul(const float *, const float *, float *, long long, int)",2183,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,0,1048576
+760710223,760714735,"hk_add(const float *, const float *, float *, long long, int)",2184,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,1,1048576
+760715663,760719215,"hk_relu(const float *, float *, long long)",2185,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,2,1048576
+760720175,760723791,"hk_mul(const float *, const float *, float *, long long, int)",2186,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,3,1048576
+760725199,760728879,"hk_add(const float *, const float *, float *, long long, int)",2187,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,4,1048576
+760730991,760734575,"hk_relu(const float *, float *, long long)",2188,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,5,1048576
+760736527,760740143,"hk_mul(const float *, const float *, float *, long long, int)",2189,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,6,1048576
+760741135,760745199,"hk_add(const float *, const float *, float *, long long, int)",2190,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,4,7,1048576
+761110959,761115375,"hk_mul(const float *, const float *, float *, long long, int)",2197,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,0,1048576
+761116591,761120975,"hk_add(const float *, const float *, float *, long long, int)",2198,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,1,1048576
+761122223,761125775,"hk_relu(const float *, float *, long long)",2199,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,2,1048576
+761126799,761130415,"hk_mul(const float *, const float *, float *, long long, int)",2200,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,3,1048576
+761131695,761135503,"hk_add(const float *, const float *, float *, long long, int)",2201,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,4,1048576
+761136751,761140367,"hk_relu(const float *, float *, long long)",2202,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,5,1048576
+761141327,761144911,"hk_mul(const float *, const float *, float *, long long, int)",2203,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,6,1048576
+761146095,761150159,"hk_add(const float *, const float *, float *, long long, int)",2204,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,5,7,1048576
+761514896,761519312,"hk_mul(const float *, const float *, float *, long long, int)",2211,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,0,1048576
+761520560,761524880,"hk_add(const float *, const float *, float *, long long, int)",2212,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,1,1048576
+761526128,761529680,"hk_relu(const float *, float *, long long)",2213,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,2,1048576
+761530960,761534544,"hk_mul(const float *, const float *, float *, long long, int)",2214,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,3,1048576
+761535824,761539664,"hk_add(const float *, const float *, float *, long long, int)",2215,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,4,1048576
+761541680,761545264,"hk_relu(const float *, float *, long long)",2216,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,5,1048576
+761547248,761550864,"hk_mul(const float *, const float *, float *, long long, int)",2217,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,6,1048576
+761551856,761555920,"hk_add(const float *, const float *, float *, long long, int)",2218,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,6,7,1048576
+761920945,761925265,"hk_mul(const float *, const float *, float *, long long, int)",2225,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,0,1048576
+761926513,761930865,"hk_add(const float *, const float *, float *, long long, int)",2226,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,1,1048576
+761932049,761935601,"hk_relu(const float *, float *, long long)",2227,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,2,1048576
+761936785,761940369,"hk_mul(const float *, const float *, float *, long long, int)",2228,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,3,1048576
+761941585,761945297,"hk_add(const float *, const float *, float *, long long, int)",2229,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,4,1048576
+761946641,761950193,"hk_relu(const float *, float *, long long)",2230,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,5,1048576
+761951441,761955025,"hk_mul(const float *, const float *, float *, long long, int)",2231,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,6,1048576
+761956273,761960337,"hk_add(const float *, const float *, float *, long long, int)",2232,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,7,7,1048576
+762329041,762333297,"hk_mul(const float *, const float *, float *, long long, int)",2239,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,0,1048576
+762334257,762338577,"hk_add(const float *, const float *, float *, long long, int)",2240,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,1,1048576
+762339761,762343313,"hk_relu(const float *, float *, long long)",2241,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,2,1048576
+762344529,762348113,"hk_mul(const float *, const float *, float *, long long, int)",2242,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,3,1048576
+762349489,762353137,"hk_add(const float *, const float *, float *, long long, int)",2243,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,4,1048576
+762355121,762358705,"hk_relu(const float *, float *, long long)",2244,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,5,1048576
+762360657,762364273,"hk_mul(const float *, const float *, float *, long long, int)",2245,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,6,1048576
+762365297,762369329,"hk_add(const float *, const float *, float *, long long, int)",2246,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,8,7,1048576
+762734450,762738898,"hk_mul(const float *, const float *, float *, long long, int)",2253,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,0,1048576
+762739890,762744370,"hk_add(const float *, const float *, float *, long long, int)",2254,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,1,1048576
+762745330,762748882,"hk_relu(const float *, float *, long long)",2255,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,2,1048576
+762750162,762753714,"hk_mul(const float *, const float *, float *, long long, int)",2256,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,3,1048576
+762754962,762758674,"hk_add(const float *, const float *, float *, long long, int)",2257,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,4,1048576
+762759922,762763474,"hk_relu(const float *, float *, long long)",2258,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,5,1048576
+762764402,762768018,"hk_mul(const float *, const float *, float *, long long, int)",2259,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,6,1048576
+762769010,762773106,"hk_add(const float *, const float *, float *, long long, int)",2260,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,9,7,1048576
+763137810,763142066,"hk_mul(const float *, const float *, float *, long long, int)",2267,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,0,1048576
+763143315,763147635,"hk_add(const float *, const float *, float *, long long, int)",2268,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,1,1048576
+763148627,763152179,"hk_relu(const float *, float *, long long)",2269,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,2,1048576
+763153427,763157043,"hk_mul(const float *, const float *, float *, long long, int)",2270,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,3,1048576
+763158259,763161907,"hk_add(const float *, const float *, float *, long long, int)",2271,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,4,1048576
+763164147,763167763,"hk_relu(const float *, float *, long long)",2272,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,5,1048576
+763169683,763173267,"hk_mul(const float *, const float *, float *, long long, int)",2273,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,6,1048576
+763174483,763178355,"hk_add(const float *, const float *, float *, long long, int)",2274,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,10,7,1048576
+763543635,763547955,"hk_mul(const float *, const float *, float *, long long, int)",2281,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,0,1048576
+763549203,763553651,"hk_add(const float *, const float *, float *, long long, int)",2282,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,1,1048576
+763554643,763558195,"hk_relu(const float *, float *, long long)",2283,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,2,1048576
+763559155,763562739,"hk_mul(const float *, const float *, float *, long long, int)",2284,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,3,1048576
+763563923,763567603,"hk_add(const float *, const float *, float *, long long, int)",2285,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,4,1048576
+763568947,763572499,"hk_relu(const float *, float *, long long)",2286,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,5,1048576
+763573747,763577331,"hk_mul(const float *, const float *, float *, long long, int)",2287,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,6,1048576
+763578611,763582515,"hk_add(const float *, const float *, float *, long long, int)",2288,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,11,7,1048576
+763947316,763951636,"hk_mul(const float *, const float *, float *, long long, int)",2295,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,0,1048576
+763952852,763957172,"hk_add(const float *, const float *, float *, long long, int)",2296,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,1,1048576
+763958388,763961940,"hk_relu(const float *, float *, long long)",2297,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,2,1048576
+763962964,763966516,"hk_mul(const float *, const float *, float *, long long, int)",2298,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,3,1048576
+763967796,763971476,"hk_add(const float *, const float *, float *, long long, int)",2299,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,4,1048576
+763973652,763977236,"hk_relu(const float *, float *, long long)",2300,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,5,1048576
+763979188,763982804,"hk_mul(const float *, const float *, float *, long long, int)",2301,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,6,1048576
+763983828,763987924,"hk_add(const float *, const float *, float *, long long, int)",2302,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,12,7,1048576
+764353652,764357908,"hk_mul(const float *, const float *, float *, long long, int)",2309,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,0,1048576
+764358868,764363188,"hk_add(const float *, const float *, float *, long long, int)",2310,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,1,1048576
+764364436,764367956,"hk_relu(const float *, float *, long long)",2311,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,2,1048576
+764369236,764372788,"hk_mul(const float *, const float *, float *, long long, int)",2312,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,3,1048576
+764374164,764377844,"hk_add(const float *, const float *, float *, long long, int)",2313,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,4,1048576
+764379092,764382644,"hk_relu(const float *, float *, long long)",2314,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,5,1048576
+764383604,764387188,"hk_mul(const float *, const float *, float *, long long, int)",2315,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,6,1048576
+764388116,764392148,"hk_add(const float *, const float *, float *, long long, int)",2316,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,13,7,1048576
+764756917,764761205,"hk_mul(const float *, const float *, float *, long long, int)",2323,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,0,1048576
+764762485,764766901,"hk_add(const float *, const float *, float *, long long, int)",2324,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,1,1048576
+764768149,764771701,"hk_relu(const float *, float *, long long)",2325,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,2,1048576
+764772693,764776277,"hk_mul(const float *, const float *, float *, long long, int)",2326,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,3,1048576
+764777525,764781237,"hk_add(const float *, const float *, float *, long long, int)",2327,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,4,1048576
+764783605,764787157,"hk_relu(const float *, float *, long long)",2328,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,5,1048576
+764789141,764792725,"hk_mul(const float *, const float *, float *, long long, int)",2329,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,6,1048576
+764793941,764797941,"hk_add(const float *, const float *, float *, long long, int)",2330,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,14,7,1048576
+765163894,765168406,"hk_mul(const float *, const float *, float *, long long, int)",2337,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,0,1048576
+765169398,765173686,"hk_add(const float *, const float *, float *, long long, int)",2338,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,1,1048576
+765174902,765178454,"hk_relu(const float *, float *, long long)",2339,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,2,1048576
+765179446,765183030,"hk_mul(const float *, const float *, float *, long long, int)",2340,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,3,1048576
+765184246,765188054,"hk_add(const float *, const float *, float *, long long, int)",2341,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,4,1048576
+765189238,765192790,"hk_relu(const float *, float *, long long)",2342,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,5,1048576
+765194038,765197654,"hk_mul(const float *, const float *, float *, long long, int)",2343,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,6,1048576
+765198902,765202934,"hk_add(const float *, const float *, float *, long long, int)",2344,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,15,7,1048576
+765567286,765571734,"hk_mul(const float *, const float *, float *, long long, int)",2351,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,0,1048576
+765572694,765577110,"hk_add(const float *, const float *, float *, long long, int)",2352,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,1,1048576
+765578102,765581718,"hk_relu(const float *, float *, long long)",2353,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,2,1048576
+765582934,765586550,"hk_mul(const float *, const float *, float *, long long, int)",2354,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,3,1048576
+765587798,765591446,"hk_add(const float *, const float *, float *, long long, int)",2355,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,4,1048576
+765593782,765597366,"hk_relu(const float *, float *, long long)",2356,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,5,1048576
+765599286,765602902,"hk_mul(const float *, const float *, float *, long long, int)",2357,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,6,1048576
+765603926,765607926,"hk_add(const float *, const float *, float *, long long, int)",2358,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,16,7,1048576
+765973303,765977527,"hk_mul(const float *, const float *, float *, long long, int)",2365,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,0,1048576
+765978711,765982999,"hk_add(const float *, const float *, float *, long long, int)",2366,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,1,1048576
+765984247,765987799,"hk_relu(const float *, float *, long long)",2367,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,2,1048576
+765989047,765992631,"hk_mul(const float *, const float *, float *, long long, int)",2368,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,3,1048576
+765994007,765997719,"hk_add(const float *, const float *, float *, long long, int)",2369,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,4,1048576
+765999127,766002679,"hk_relu(const float *, float *, long long)",2370,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,5,1048576
+766003703,766007287,"hk_mul(const float *, const float *, float *, long long, int)",2371,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,6,1048576
+766008471,766012535,"hk_add(const float *, const float *, float *, long long, int)",2372,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,17,7,1048576
+766377976,766382392,"hk_mul(const float *, const float *, float *, long long, int)",2379,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,0,1048576
+766383384,766387736,"hk_add(const float *, const float *, float *, long long, int)",2380,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,1,1048576
+766388792,766392312,"hk_relu(const float *, float *, long long)",2381,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,2,1048576
+766393304,766396856,"hk_mul(const float *, const float *, float *, long long, int)",2382,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,3,1048576
+766398136,766401816,"hk_add(const float *, const float *, float *, long long, int)",2383,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,4,1048576
+766403736,766407320,"hk_relu(const float *, float *, long long)",2384,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,5,1048576
+766409336,766412920,"hk_mul(const float *, const float *, float *, long long, int)",2385,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,6,1048576
+766414104,766418072,"hk_add(const float *, const float *, float *, long long, int)",2386,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,18,7,1048576
+766784056,766788312,"hk_mul(const float *, const float *, float *, long long, int)",2393,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,0,1048576
+766789304,766793720,"hk_add(const float *, const float *, float *, long long, int)",2394,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,1,1048576
+766794616,766798168,"hk_relu(const float *, float *, long long)",2395,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,2,1048576
+766799096,766802680,"hk_mul(const float *, const float *, float *, long long, int)",2396,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,3,1048576
+766804024,766807704,"hk_add(const float *, const float *, float *, long long, int)",2397,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,4,1048576
+766808920,766812472,"hk_relu(const float *, float *, long long)",2398,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,5,1048576
+766813432,766817048,"hk_mul(const float *, const float *, float *, long long, int)",2399,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,6,1048576
+766818072,766822040,"hk_add(const float *, const float *, float *, long long, int)",2400,4096,1,1,256,1,1,16,0,chain8_hand_unfused,chain8,19,7,1048576
+774555140,774560164,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2442,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,0,0,1048576
+774920133,774925125,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2449,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,1,0,1048576
+775283045,775288069,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2456,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,2,0,1048576
+775647462,775652518,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2463,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,3,0,1048576
+776011590,776016582,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2470,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,4,0,1048576
+776374887,776379943,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2477,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,5,0,1048576
+776737448,776742472,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2484,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,6,0,1048576
+777101640,777106696,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2491,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,7,0,1048576
+777463625,777468649,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2498,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,8,0,1048576
+777826825,777831817,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2505,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,9,0,1048576
+778189866,778194890,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2512,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,10,0,1048576
+778553322,778558474,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2519,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,11,0,1048576
+778916715,778921707,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2526,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,12,0,1048576
+779279883,779284907,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2533,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,13,0,1048576
+779642956,779648012,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2540,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,14,0,1048576
+780007597,780012621,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2547,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,15,0,1048576
+780370029,780375021,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2554,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,16,0,1048576
+780733070,780738126,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2561,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,17,0,1048576
+781095790,781100846,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2568,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,18,0,1048576
+781459311,781464335,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2575,792,1,1,256,1,1,39,0,chain8_hand_fused_w1,chain8,19,0,1048576
+788536922,788542010,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2610,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,0,0,1048576
+788902298,788907354,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2617,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,1,0,1048576
+789265851,789270843,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2624,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,2,0,1048576
+789630523,789635483,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2631,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,3,0,1048576
+789993692,789998684,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2638,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,4,0,1048576
+790358109,790363165,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2645,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,5,0,1048576
+790721405,790726429,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2652,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,6,0,1048576
+791083966,791089022,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2659,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,7,0,1048576
+791447678,791452702,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2666,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,8,0,1048576
+791811807,791816895,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2673,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,9,0,1048576
+792174015,792179071,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2680,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,10,0,1048576
+792537152,792542176,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2687,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,11,0,1048576
+792899873,792904897,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2694,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,12,0,1048576
+793263905,793268929,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2701,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,13,0,1048576
+793627586,793632610,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2708,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,14,0,1048576
+793990946,793995970,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2715,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,15,0,1048576
+794353507,794358435,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2722,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,16,0,1048576
+794716963,794721955,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2729,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,17,0,1048576
+795079556,795084548,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2736,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,18,0,1048576
+795443716,795448708,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2743,1024,1,1,256,1,1,39,0,chain8_hand_fused_w2,chain8,19,0,1048576
+802548367,802553391,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2778,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,0,0,1048576
+802913488,802918544,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2785,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,1,0,1048576
+803277073,803282129,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2792,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,2,0,1048576
+803642481,803647505,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2799,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,3,0,1048576
+804005138,804010194,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2806,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,4,0,1048576
+804370002,804374994,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2813,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,5,0,1048576
+804732787,804737811,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2820,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,6,0,1048576
+805095987,805100979,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2827,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,7,0,1048576
+805459348,805464372,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2834,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,8,0,1048576
+805822197,805827221,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2841,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,9,0,1048576
+806184917,806190037,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2848,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,10,0,1048576
+806549654,806554678,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2855,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,11,0,1048576
+806911766,806916790,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2862,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,12,0,1048576
+807274999,807280055,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2869,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,13,0,1048576
+807638231,807643223,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2876,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,14,0,1048576
+808001752,808006744,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2883,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,15,0,1048576
+808365144,808370104,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2890,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,16,0,1048576
+808727609,808732729,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2897,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,17,0,1048576
+809089882,809094874,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2904,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,18,0,1048576
+809454010,809459034,"hk_chain8_4(const float *, const float *, const float *, float *, long long)",2911,1024,1,1,256,1,1,39,0,chain8_hand_fused_w4,chain8,19,0,1048576

@@ -1,0 +1,7 @@
+range,start,end,name
+identity/P1/hammer,4395272433,4395576210,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT
+identity/P1/direct,4395580498,4395879922,nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT
+identity/D1/hammer,4486206921,4486251465,nvjet_tst_64x8_64x16_2x1_v_bz_TNT
+identity/D1/direct,4486252713,4486294633,nvjet_tst_64x8_64x16_2x1_v_bz_TNT
+identity/D2/hammer,4488297293,4488339597,nvjet_tst_64x16_64x16_2x1_v_bz_TNT
+identity/D2/direct,4488341005,4488382637,nvjet_tst_64x16_64x16_2x1_v_bz_TNT

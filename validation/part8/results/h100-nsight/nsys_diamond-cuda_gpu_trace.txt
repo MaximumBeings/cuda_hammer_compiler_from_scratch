@@ -1,0 +1,2 @@
+Processing [/workspace/hammer/private-profiles/nsys_diamond.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/cuda_gpu_trace.py] to [/workspace/hammer/repo/validation/part8/results/h100-nsight/nsys_diamond-stats_cuda_gpu_trace.csv]... PROCESSED
+

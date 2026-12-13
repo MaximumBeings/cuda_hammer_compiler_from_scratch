@@ -1,0 +1,7 @@
+{
+  "scope": "whole captured GPU activity span, including setup, probes, warmups, CPU reference gaps and deliberate flush/spin kernels; not an unprofiled performance claim",
+  "duration_ns": 383473856,
+  "all_gpu_activity_busy_ns": 117239075,
+  "all_gpu_activity_idle_fraction": 0.6942710091819141,
+  "kernel_only_idle_fraction": 0.9979826499567157
+}

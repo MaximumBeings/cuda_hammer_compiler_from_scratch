@@ -1,0 +1,2 @@
+Processing [/workspace/hammer/private-profiles/nsys_diamond.sqlite] with [/opt/nvidia/nsight-systems/2025.6.3/host-linux-x64/reports/osrt_sum.py] to [/workspace/hammer/repo/validation/part8/results/h100-nsight/nsys_diamond-stats_osrt_sum.csv]... PROCESSED
+

@@ -1,0 +1,198 @@
+{
+  "scope": "whole captured GPU activity span, including setup, probes, warmups, CPU reference gaps and deliberate flush/spin kernels; not an unprofiled performance claim",
+  "duration_ns": 165500544,
+  "all_gpu_activity_busy_ns": 69991852,
+  "all_gpu_activity_idle_fraction": 0.5770898976622094,
+  "kernel_only_idle_fraction": 0.6156170580321476,
+  "plans": [
+    {
+      "plan": "stream_hand_fused_w1",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_stream_copy4(const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 357057,
+        "median_ns": 358592,
+        "max_ns": 364224
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "stream_hand_fused_w2",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_stream_copy4(const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 358817,
+        "median_ns": 359969,
+        "max_ns": 362817
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "stream_hand_fused_w4",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_stream_copy4(const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 356801,
+        "median_ns": 358209,
+        "max_ns": 361409
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "chain8_unfused_v2",
+      "n": 1048576,
+      "kernel_names": {
+        "k_chain8_unfused_v2_t1_lane4(const float *, const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_t2_lane4(const float *, const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_t3_lane4(const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_t4_lane4(const float *, const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_t5_lane4(const float *, const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_t6_lane4(const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_t7_lane4(const float *, const float *, float *, long long)": 20,
+        "k_chain8_unfused_v2_y_lane4(const float *, const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 140,
+        "min_ns": 896,
+        "median_ns": 1216.0,
+        "max_ns": 2080
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 364449,
+        "median_ns": 365793,
+        "max_ns": 369857
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "chain8_fused_v2",
+      "n": 1048576,
+      "kernel_names": {
+        "k_chain8_fused_v2_y_lane4(const float *, const float *, const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 357569,
+        "median_ns": 358272,
+        "max_ns": 360224
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "chain8_hand_unfused",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_mul(const float *, const float *, float *, long long, int)": 60,
+        "hk_add(const float *, const float *, float *, long long, int)": 60,
+        "hk_relu(const float *, float *, long long)": 40
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 140,
+        "min_ns": 896,
+        "median_ns": 1216.0,
+        "max_ns": 2368
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 364352,
+        "median_ns": 365441,
+        "max_ns": 368704
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "chain8_hand_fused_w1",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_chain8_4(const float *, const float *, const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 356929,
+        "median_ns": 358176,
+        "max_ns": 359969
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "chain8_hand_fused_w2",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_chain8_4(const float *, const float *, const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 357120,
+        "median_ns": 358497,
+        "max_ns": 360288
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    },
+    {
+      "plan": "chain8_hand_fused_w4",
+      "n": 1048576,
+      "kernel_names": {
+        "hk_chain8_4(const float *, const float *, const float *, float *, long long)": 20
+      },
+      "within_invocation_kernel_gaps": {
+        "count": 0,
+        "min_ns": null,
+        "median_ns": null,
+        "max_ns": null
+      },
+      "between_invocation_kernel_gaps": {
+        "count": 19,
+        "min_ns": 357088,
+        "median_ns": 358209,
+        "max_ns": 360352
+      },
+      "between_invocation_warning": "includes intentional flush/spin and possible other activity; not GPU idle or a pure host-launch latency"
+    }
+  ]
+}

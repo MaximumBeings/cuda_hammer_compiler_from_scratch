@@ -1,0 +1,21 @@
+==PROF== Connected to process 2548 (/workspace/hammer/bench_cuda_li)
+==ERROR== ERR_NVGPUCTRPERM - The user does not have permission to access NVIDIA GPU Performance Counters on the target device 0. For instructions on enabling permissions and to get more information see https://developer.nvidia.com/ERR_NVGPUCTRPERM
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  L2 51200 KiB  runtime 12080  driver 13020
+small-n probes (n = 256, 259, 4096, 4099; one-block grid): 0 plan(s) failed
+n=16777216  stream_hand_fused_w1           hand_fused    k=1  ok    median    0.0462 ms  useful  2902.6 GB/s
+n=16777216  stream_hand_fused_w2           hand_fused    k=1  ok    median    0.0468 ms  useful  2868.9 GB/s
+n=16777216  stream_hand_fused_w4           hand_fused    k=1  ok    median    0.0460 ms  useful  2916.8 GB/s
+n=16777216  diamond_unfused_v2             unfused_v2    k=8  ok    median    0.3724 ms  useful   540.7 GB/s
+n=16777216  diamond_fused_v2               fused_v2      k=3  ok    median    0.3630 ms  useful   554.6 GB/s
+n=16777216  diamond_fused_v2_remat         fused_v2_remat k=2  ok    median    0.0726 ms  useful  2774.0 GB/s
+n=16777216  diamond_fused_v2_remat_rev     fused_v2_remat_rev k=2  ok    median    0.0722 ms  useful  2788.8 GB/s
+n=16777216  diamond_hand_unfused           hand_unfused  k=8  ok    median    0.4362 ms  useful   461.6 GB/s
+n=16777216  diamond_hand_fused_w1          hand_fused    k=2  ok    median    0.0724 ms  useful  2778.9 GB/s
+n=16777216  diamond_hand_fused_w2          hand_fused    k=2  ok    median    0.0723 ms  useful  2783.8 GB/s
+n=16777216  diamond_hand_fused_w4          hand_fused    k=2  ok    median    0.0721 ms  useful  2791.2 GB/s
+n=16777216  diamond_hand_fused_rev_w1      hand_fused_rev k=2  ok    median    0.0710 ms  useful  2835.3 GB/s
+n=16777216  diamond_hand_fused_rev_w2      hand_fused_rev k=2  ok    median    0.0706 ms  useful  2850.7 GB/s
+n=16777216  diamond_hand_fused_rev_w4      hand_fused_rev k=2  ok    median    0.0697 ms  useful  2888.6 GB/s
+
+14 plans timed, 0 failed or skipped; wrote /workspace/hammer/repo/validation/part8/results/h100-nsight/fused_diamond-ncu-application.json
+==PROF== Disconnected from process 2548
