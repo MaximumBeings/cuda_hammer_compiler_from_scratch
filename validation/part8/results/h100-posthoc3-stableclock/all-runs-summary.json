@@ -1,0 +1,2434 @@
+{
+  "run_conditions": {
+    "base_commit": "7e97b26973517578a0741b60d7c6cd6ca5f5b846",
+    "pinned_cpu": 3,
+    "runs_planned": 5,
+    "reps": 1600,
+    "host_groups": 600,
+    "nsight_profiler_runs_before_timing": false,
+    "persistence_enable_exit": 0,
+    "graphics_lock_exit": 4,
+    "graphics_clock_requested_mhz": 1350,
+    "complete": true,
+    "finished_utc": "2026-12-13T00:02:47Z"
+  },
+  "phase_a_algorithms": [
+    {
+      "shape": "P1",
+      "m": 2048,
+      "bitwise_equal": true,
+      "algo_equal": true,
+      "kernel_sequence_equal": true,
+      "captures_ok": true,
+      "kernels_hammer": 1,
+      "kernels_direct": 1,
+      "graph_nodes_hammer": 2,
+      "graph_nodes_direct": 2,
+      "algo_hammer": {
+        "id": 66,
+        "tile": 24,
+        "stages": 35,
+        "splitk": 1,
+        "reduction": 0,
+        "swizzle": 0,
+        "custom": 7,
+        "inner_shape": 0,
+        "cluster_shape": 5,
+        "workspace_bytes": 4
+      },
+      "algo_direct": {
+        "id": 66,
+        "tile": 24,
+        "stages": 35,
+        "splitk": 1,
+        "reduction": 0,
+        "swizzle": 0,
+        "custom": 7,
+        "inner_shape": 0,
+        "cluster_shape": 5,
+        "workspace_bytes": 4
+      }
+    },
+    {
+      "shape": "D1",
+      "m": 1,
+      "bitwise_equal": true,
+      "algo_equal": true,
+      "kernel_sequence_equal": true,
+      "captures_ok": true,
+      "kernels_hammer": 1,
+      "kernels_direct": 1,
+      "graph_nodes_hammer": 1,
+      "graph_nodes_direct": 1,
+      "algo_hammer": {
+        "id": 66,
+        "tile": 10,
+        "stages": 35,
+        "splitk": 1,
+        "reduction": 0,
+        "swizzle": 0,
+        "custom": 1,
+        "inner_shape": 0,
+        "cluster_shape": 3,
+        "workspace_bytes": 0
+      },
+      "algo_direct": {
+        "id": 66,
+        "tile": 10,
+        "stages": 35,
+        "splitk": 1,
+        "reduction": 0,
+        "swizzle": 0,
+        "custom": 1,
+        "inner_shape": 0,
+        "cluster_shape": 3,
+        "workspace_bytes": 0
+      }
+    },
+    {
+      "shape": "D2",
+      "m": 16,
+      "bitwise_equal": true,
+      "algo_equal": true,
+      "kernel_sequence_equal": true,
+      "captures_ok": true,
+      "kernels_hammer": 1,
+      "kernels_direct": 1,
+      "graph_nodes_hammer": 1,
+      "graph_nodes_direct": 1,
+      "algo_hammer": {
+        "id": 66,
+        "tile": 312,
+        "stages": 35,
+        "splitk": 1,
+        "reduction": 0,
+        "swizzle": 0,
+        "custom": 1,
+        "inner_shape": 0,
+        "cluster_shape": 3,
+        "workspace_bytes": 0
+      },
+      "algo_direct": {
+        "id": 66,
+        "tile": 312,
+        "stages": 35,
+        "splitk": 1,
+        "reduction": 0,
+        "swizzle": 0,
+        "custom": 1,
+        "inner_shape": 0,
+        "cluster_shape": 3,
+        "workspace_bytes": 0
+      }
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "verdicts": {
+        "A1": [
+          "PASS",
+          "all served fixtures and the three registered shapes pass; rounding hypothesis (nearest-even store, FP32 partial sums): TESTED_PASS; 0 aligned fixtures refused"
+        ],
+        "A2": [
+          "PASS",
+          "bitwise, whole-algorithm and kernel-sequence identity in 2 process(es); nsys kernel names: MANUAL"
+        ],
+        "A3": [
+          "PASS",
+          "plans equal keys in every process; nothing created inside a capture"
+        ],
+        "A7": [
+          "PASS",
+          "graph replay equals eager, nothing created under capture; two-stream workspace sharing NOT EXERCISED (the chosen algorithm needs no workspace)"
+        ],
+        "A8": [
+          "PASS",
+          "no silent wrong outputs, no errors"
+        ],
+        "A4": [
+          "UNDECIDED",
+          "a batch's SM clock drifted by more than 5 percent"
+        ],
+        "A5": [
+          "PASS",
+          "D1: PASS (upper bounds [0.14186477661132812, 0.14232254028320312, 0.1351318359375]); D2: PASS (upper bounds [0.11203193664550781, 0.12163162231445312, 0.11032485961914062])"
+        ],
+        "A6": [
+          "PASS",
+          "P1 PASS, D1 PASS, D2 PASS; the incumbent's error is in the JSON (relu reference; elements that carry information are counted)"
+        ]
+      },
+      "algorithms_equal_to_phase_a": true,
+      "workspace_race_exercised": false,
+      "windows": [
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 24,
+          "min_mhz": 1230.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.3787878787878788,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 32.87878787878788,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 24,
+          "min_mhz": 1440.0,
+          "max_mhz": 1530.0,
+          "variation_fraction": 0.058823529411764705,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 0.8823529411764702,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 24,
+          "min_mhz": 1485.0,
+          "max_mhz": 1515.0,
+          "variation_fraction": 0.019801980198019802,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1500.0,
+          "max_mhz": 1965.0,
+          "variation_fraction": 0.2366412213740458,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 18.664122137404583,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 3,
+          "min_mhz": 1965.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.007575757575757576,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 269,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 588,
+              "groups_void": 12
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 583,
+              "groups_void": 17
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 586,
+              "groups_void": 14
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 586,
+              "groups_void": 14
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 588,
+              "groups_void": 12
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 593,
+              "groups_void": 7
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 272,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 594,
+              "groups_void": 6
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 592,
+              "groups_void": 8
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 273,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 589,
+              "groups_void": 11
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 273,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 588,
+              "groups_void": 12
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 590,
+              "groups_void": 10
+            }
+          ]
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "verdicts": {
+        "A1": [
+          "PASS",
+          "all served fixtures and the three registered shapes pass; rounding hypothesis (nearest-even store, FP32 partial sums): TESTED_PASS; 0 aligned fixtures refused"
+        ],
+        "A2": [
+          "PASS",
+          "bitwise, whole-algorithm and kernel-sequence identity in 2 process(es); nsys kernel names: MANUAL"
+        ],
+        "A3": [
+          "PASS",
+          "plans equal keys in every process; nothing created inside a capture"
+        ],
+        "A7": [
+          "PASS",
+          "graph replay equals eager, nothing created under capture; two-stream workspace sharing NOT EXERCISED (the chosen algorithm needs no workspace)"
+        ],
+        "A8": [
+          "PASS",
+          "no silent wrong outputs, no errors"
+        ],
+        "A4": [
+          "UNDECIDED",
+          "a batch's SM clock drifted by more than 5 percent"
+        ],
+        "A5": [
+          "PASS",
+          "D1: PASS (upper bounds [0.09769630432128906, 0.09400749206542969, 0.09205436706542969]); D2: PASS (upper bounds [0.06244468688964844, 0.0644378662109375, 0.06127357482910156])"
+        ],
+        "A6": [
+          "PASS",
+          "P1 PASS, D1 PASS, D2 PASS; the incumbent's error is in the JSON (relu reference; elements that carry information are counted)"
+        ]
+      },
+      "algorithms_equal_to_phase_a": true,
+      "workspace_race_exercised": false,
+      "windows": [
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 24,
+          "min_mhz": 1200.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.3939393939393939,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 34.39393939393939,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 24,
+          "min_mhz": 1440.0,
+          "max_mhz": 1620.0,
+          "variation_fraction": 0.1111111111111111,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 6.11111111111111,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 23,
+          "min_mhz": 1440.0,
+          "max_mhz": 1560.0,
+          "variation_fraction": 0.07692307692307693,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 2.6923076923076925,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1485.0,
+          "max_mhz": 1965.0,
+          "variation_fraction": 0.24427480916030533,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 19.427480916030532,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 3,
+          "min_mhz": 1965.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.007575757575757576,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 590,
+              "groups_void": 10
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 268,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 588,
+              "groups_void": 12
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 595,
+              "groups_void": 5
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 591,
+              "groups_void": 9
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 273,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 596,
+              "groups_void": 4
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 590,
+              "groups_void": 10
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 272,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 591,
+              "groups_void": 9
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 272,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 598,
+              "groups_void": 2
+            }
+          ]
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 5,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 5,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "verdicts": {
+        "A1": [
+          "PASS",
+          "all served fixtures and the three registered shapes pass; rounding hypothesis (nearest-even store, FP32 partial sums): TESTED_PASS; 0 aligned fixtures refused"
+        ],
+        "A2": [
+          "PASS",
+          "bitwise, whole-algorithm and kernel-sequence identity in 2 process(es); nsys kernel names: MANUAL"
+        ],
+        "A3": [
+          "PASS",
+          "plans equal keys in every process; nothing created inside a capture"
+        ],
+        "A7": [
+          "PASS",
+          "graph replay equals eager, nothing created under capture; two-stream workspace sharing NOT EXERCISED (the chosen algorithm needs no workspace)"
+        ],
+        "A8": [
+          "PASS",
+          "no silent wrong outputs, no errors"
+        ],
+        "A4": [
+          "UNDECIDED",
+          "a batch's SM clock drifted by more than 5 percent"
+        ],
+        "A5": [
+          "PASS",
+          "D1: PASS (upper bounds [0.08498382568359375, 0.07297515869140625, 0.07513427734375]); D2: PASS (upper bounds [0.05677223205566406, 0.0682525634765625, 0.06609153747558594])"
+        ],
+        "A6": [
+          "PASS",
+          "P1 PASS, D1 PASS, D2 PASS; the incumbent's error is in the JSON (relu reference; elements that carry information are counted)"
+        ]
+      },
+      "algorithms_equal_to_phase_a": true,
+      "workspace_race_exercised": false,
+      "windows": [
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 24,
+          "min_mhz": 1215.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.38636363636363635,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 33.63636363636363,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 24,
+          "min_mhz": 1440.0,
+          "max_mhz": 1605.0,
+          "variation_fraction": 0.102803738317757,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 5.280373831775701,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 23,
+          "min_mhz": 1470.0,
+          "max_mhz": 1635.0,
+          "variation_fraction": 0.10091743119266056,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 5.091743119266055,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1485.0,
+          "max_mhz": 1965.0,
+          "variation_fraction": 0.24427480916030533,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 19.427480916030532,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 3,
+          "min_mhz": 1965.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.007575757575757576,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 587,
+              "groups_void": 13
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 269,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 594,
+              "groups_void": 6
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 589,
+              "groups_void": 11
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 267,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 589,
+              "groups_void": 11
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 594,
+              "groups_void": 6
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 593,
+              "groups_void": 7
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 589,
+              "groups_void": 11
+            }
+          ]
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        }
+      ]
+    },
+    {
+      "run": 4,
+      "verdicts": {
+        "A1": [
+          "PASS",
+          "all served fixtures and the three registered shapes pass; rounding hypothesis (nearest-even store, FP32 partial sums): TESTED_PASS; 0 aligned fixtures refused"
+        ],
+        "A2": [
+          "PASS",
+          "bitwise, whole-algorithm and kernel-sequence identity in 2 process(es); nsys kernel names: MANUAL"
+        ],
+        "A3": [
+          "PASS",
+          "plans equal keys in every process; nothing created inside a capture"
+        ],
+        "A7": [
+          "PASS",
+          "graph replay equals eager, nothing created under capture; two-stream workspace sharing NOT EXERCISED (the chosen algorithm needs no workspace)"
+        ],
+        "A8": [
+          "PASS",
+          "no silent wrong outputs, no errors"
+        ],
+        "A4": [
+          "UNDECIDED",
+          "a batch's SM clock drifted by more than 5 percent"
+        ],
+        "A5": [
+          "PASS",
+          "D1: PASS (upper bounds [0.12591934204101562, 0.1281452178955078, 0.12812423706054688]); D2: PASS (upper bounds [0.12294578552246094, 0.12543487548828125, 0.1276397705078125])"
+        ],
+        "A6": [
+          "PASS",
+          "P1 PASS, D1 PASS, D2 PASS; the incumbent's error is in the JSON (relu reference; elements that carry information are counted)"
+        ]
+      },
+      "algorithms_equal_to_phase_a": true,
+      "workspace_race_exercised": false,
+      "windows": [
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 23,
+          "min_mhz": 1185.0,
+          "max_mhz": 1650.0,
+          "variation_fraction": 0.2818181818181818,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 23.18181818181818,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 24,
+          "min_mhz": 1440.0,
+          "max_mhz": 1530.0,
+          "variation_fraction": 0.058823529411764705,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 0.8823529411764702,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 24,
+          "min_mhz": 1455.0,
+          "max_mhz": 1560.0,
+          "variation_fraction": 0.0673076923076923,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 1.7307692307692302,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1485.0,
+          "max_mhz": 1965.0,
+          "variation_fraction": 0.24427480916030533,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 19.427480916030532,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1965.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.007575757575757576,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 595,
+              "groups_void": 5
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 591,
+              "groups_void": 9
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 269,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 587,
+              "groups_void": 13
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 588,
+              "groups_void": 12
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 269,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 586,
+              "groups_void": 14
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 588,
+              "groups_void": 12
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 594,
+              "groups_void": 6
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 599,
+              "groups_void": 1
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 271,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 598,
+              "groups_void": 2
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 600,
+              "groups_void": 0
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 598,
+              "groups_void": 2
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 599,
+              "groups_void": 1
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 271,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 598,
+              "groups_void": 2
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 597,
+              "groups_void": 3
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 597,
+              "groups_void": 3
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 597,
+              "groups_void": 3
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 271,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 585,
+              "groups_void": 15
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 594,
+              "groups_void": 6
+            }
+          ]
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 5,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        }
+      ]
+    },
+    {
+      "run": 5,
+      "verdicts": {
+        "A1": [
+          "PASS",
+          "all served fixtures and the three registered shapes pass; rounding hypothesis (nearest-even store, FP32 partial sums): TESTED_PASS; 0 aligned fixtures refused"
+        ],
+        "A2": [
+          "PASS",
+          "bitwise, whole-algorithm and kernel-sequence identity in 2 process(es); nsys kernel names: MANUAL"
+        ],
+        "A3": [
+          "PASS",
+          "plans equal keys in every process; nothing created inside a capture"
+        ],
+        "A7": [
+          "PASS",
+          "graph replay equals eager, nothing created under capture; two-stream workspace sharing NOT EXERCISED (the chosen algorithm needs no workspace)"
+        ],
+        "A8": [
+          "PASS",
+          "no silent wrong outputs, no errors"
+        ],
+        "A4": [
+          "UNDECIDED",
+          "a batch's SM clock drifted by more than 5 percent"
+        ],
+        "A5": [
+          "PASS",
+          "D1: PASS (upper bounds [0.05925559997558594, 0.06291961669921875, 0.06781959533691406]); D2: PASS (upper bounds [0.04728126525878906, 0.05525016784667969, 0.0537261962890625])"
+        ],
+        "A6": [
+          "PASS",
+          "P1 PASS, D1 PASS, D2 PASS; the incumbent's error is in the JSON (relu reference; elements that carry information are counted)"
+        ]
+      },
+      "algorithms_equal_to_phase_a": true,
+      "workspace_race_exercised": false,
+      "windows": [
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 24,
+          "min_mhz": 1290.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.3484848484848485,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 29.84848484848485,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 24,
+          "min_mhz": 1455.0,
+          "max_mhz": 1635.0,
+          "variation_fraction": 0.11009174311926606,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 6.009174311926606,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 24,
+          "min_mhz": 1470.0,
+          "max_mhz": 1515.0,
+          "variation_fraction": 0.0297029702970297,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A4"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1485.0,
+          "max_mhz": 1965.0,
+          "variation_fraction": 0.24427480916030533,
+          "exceeds_five_percent": true,
+          "excess_over_five_percentage_points": 19.427480916030532,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1965.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.007575757575757576,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "latency",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 3,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "context only"
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 268,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 594,
+              "groups_void": 6
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 592,
+              "groups_void": 8
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 267,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 590,
+              "groups_void": 10
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 267,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 586,
+              "groups_void": 14
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 589,
+              "groups_void": 11
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 588,
+              "groups_void": 12
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 595,
+              "groups_void": 5
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 594,
+              "groups_void": 6
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 590,
+              "groups_void": 10
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 270,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 591,
+              "groups_void": 9
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 592,
+              "groups_void": 8
+            }
+          ]
+        },
+        {
+          "phase": "host",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 269,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A5",
+          "groups": [
+            {
+              "label": "hammer_vs_direct",
+              "groups_used": 593,
+              "groups_void": 7
+            },
+            {
+              "label": "null_direct2_vs_direct",
+              "groups_used": 592,
+              "groups_void": 8
+            },
+            {
+              "label": "positive_hammer_plus_500ns",
+              "groups_used": 590,
+              "groups_void": 10
+            },
+            {
+              "label": "positive_hammer_plus_1000ns",
+              "groups_used": 592,
+              "groups_void": 8
+            }
+          ]
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 0,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 1,
+          "samples": 47,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "P1",
+          "batch": 2,
+          "samples": 48,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D1",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 0,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 1,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        },
+        {
+          "phase": "incumbent",
+          "shape": "D2",
+          "batch": 2,
+          "samples": 4,
+          "min_mhz": 1980.0,
+          "max_mhz": 1980.0,
+          "variation_fraction": 0.0,
+          "exceeds_five_percent": false,
+          "excess_over_five_percentage_points": 0.0,
+          "criterion": "A6"
+        }
+      ]
+    }
+  ],
+  "original_verdicts_unchanged": true,
+  "A5_scope": "post-hoc revised protocol only; original registered A5 remains UNDECIDED"
+}

@@ -1,0 +1,13 @@
+{
+  "base_commit": "7e97b26973517578a0741b60d7c6cd6ca5f5b846",
+  "pinned_cpu": 3,
+  "runs_planned": 5,
+  "reps": 1600,
+  "host_groups": 600,
+  "nsight_profiler_runs_before_timing": false,
+  "persistence_enable_exit": 0,
+  "graphics_lock_exit": 4,
+  "graphics_clock_requested_mhz": 1350,
+  "complete": true,
+  "finished_utc": "2026-12-13T00:02:47Z"
+}

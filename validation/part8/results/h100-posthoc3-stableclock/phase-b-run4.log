@@ -1,0 +1,35 @@
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 3 (running on 3)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 2379.762 us (plan/workspace/submission; excludes completion)
+identity P1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=1 N=14336 K=4096: 2667.586 us (plan/workspace/submission; excludes completion)
+identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=16 N=14336 K=4096: 1978.493 us (plan/workspace/submission; excludes completion)
+identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+capture: warm ok, captured calls ok, graph bitwise equal, nothing created yes, two streams bitwise equal (workspace 0 bytes, stream test NOT EXERCISED)
+latency P1 batch 0: hammer 365.57 us, direct 365.38 us, ratio 1.0005
+latency P1 batch 1: hammer 371.44 us, direct 371.40 us, ratio 1.0001
+latency P1 batch 2: hammer 371.52 us, direct 371.52 us, ratio 1.0000
+latency D1 batch 0: hammer 52.07 us, direct 52.01 us, ratio 1.0012
+latency D1 batch 1: hammer 51.81 us, direct 51.71 us, ratio 1.0018
+latency D1 batch 2: hammer 51.83 us, direct 51.76 us, ratio 1.0013
+latency D2 batch 0: hammer 52.48 us, direct 52.37 us, ratio 1.0022
+latency D2 batch 1: hammer 52.40 us, direct 52.31 us, ratio 1.0016
+latency D2 batch 2: hammer 52.34 us, direct 52.22 us, ratio 1.0023
+host D1 batch 0: hammer-direct median 0.119 us [0.109, 0.126]; null [-0.034, -0.018]; controls 0.5ok/1.0ok; void groups 5
+host D1 batch 1: hammer-direct median 0.121 us [0.114, 0.128]; null [-0.028, -0.011]; controls 0.5ok/1.0ok; void groups 9
+host D1 batch 2: hammer-direct median 0.122 us [0.115, 0.128]; null [-0.031, -0.015]; controls 0.5ok/1.0ok; void groups 14
+host D2 batch 0: hammer-direct median 0.116 us [0.112, 0.123]; null [-0.021, -0.004]; controls 0.5ok/1.0ok; void groups 2
+host D2 batch 1: hammer-direct median 0.115 us [0.110, 0.125]; null [-0.024, -0.005]; controls 0.5ok/1.0ok; void groups 2
+host D2 batch 2: hammer-direct median 0.120 us [0.111, 0.128]; null [-0.022, -0.004]; controls 0.5ok/1.0ok; void groups 9
+incumbent P1 batch 0: hammer_lt 314.92 us, incumbent 5633.30 us (14521 of 29184 sampled elements carry information under ReLU)
+incumbent P1 batch 1: hammer_lt 315.02 us, incumbent 5640.12 us (14521 of 29184 sampled elements carry information under ReLU)
+incumbent P1 batch 2: hammer_lt 315.21 us, incumbent 5669.92 us (14521 of 29184 sampled elements carry information under ReLU)
+incumbent D1 batch 0: hammer_lt 52.03 us, incumbent 455.80 us (14529 of 29184 sampled elements carry information under ReLU)
+incumbent D1 batch 1: hammer_lt 52.24 us, incumbent 455.71 us (14529 of 29184 sampled elements carry information under ReLU)
+incumbent D1 batch 2: hammer_lt 51.98 us, incumbent 453.63 us (14529 of 29184 sampled elements carry information under ReLU)
+incumbent D2 batch 0: hammer_lt 52.72 us, incumbent 456.57 us (14650 of 29184 sampled elements carry information under ReLU)
+incumbent D2 batch 1: hammer_lt 52.74 us, incumbent 456.57 us (14650 of 29184 sampled elements carry information under ReLU)
+incumbent D2 batch 2: hammer_lt 52.75 us, incumbent 456.46 us (14650 of 29184 sampled elements carry information under ReLU)
+
+wrote /workspace/hammer/repo/validation/part8/results/h100-posthoc3-stableclock/results_lt_b_run4.json (no failures)

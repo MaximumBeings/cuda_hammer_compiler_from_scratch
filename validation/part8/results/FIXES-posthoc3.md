@@ -65,3 +65,14 @@ Final full integration run: **86 mutations, 86 caught, zero missed**; one older 
 - Rematerialization help/tie/lose GPU arms, controlled first-call timing and controlled cold-L2 testing remain open. First-dispatch diagnostic logging does not close controlled first-call timing.
 - The frozen Chapter 18 core/backend copies remain byte-identical. The self-use defect is guarded in the generator, not repaired in the core.
 - The first revised timing run omitted full capture/replay in its timing process and remains qualified. The guard-corrected rerun at 82f6588 records it in both processes. Both pods were stopped after verified safe retrieval.
+
+
+## December 12, 2026 — stable-clock follow-up, before profiling
+
+Prepared at 7e97b26 on top of 4102459; no book source, frozen evaluator, tolerance, criterion, prediction, old JSON or old verdict was edited. CPU checks passed again: 84 checker cases, 138 plan-shim cases, 160 GEMM-shim cases, 86/86 mutations (one crash/timeout-only catch), sanitized generator, derivation regressions and strict site checks.
+
+Persistence mode was enabled; the assigned H100 refused the one requested 1350-MHz graphics-clock lock (exit 4, permission refusal preserved). No workaround was attempted and memory clocks stayed default. The same P1 GEMM load warmed the GPU for 60 seconds. Five complete timing processes ran at 1600 repetitions and 600 host groups. Increased repetitions lengthen the short incumbent windows for the required 100-ms clock sampling; no threshold changed.
+
+Every run's frozen evaluator prints A4 UNDECIDED, revised/post-hoc A5 PASS and A6 PASS. A4's failed clock windows, full min/max/variation values and every comparison's void/used counts are in `h100-posthoc3-stableclock/REPORT.md` and `all-runs-summary.json`. Algorithm records match phase (a) in all processes; full capture/replay runs in every timing process. All chosen D1 algorithms need zero workspace, so the workspace-race test remains unexercised. Controlled first-call, cold-L2, torch_bf16 and nine remat GPU arms were not implemented or run; no results are invented for them. All original historical verdicts remain unchanged, and no number from this session has entered the book.
+
+The timing record was retrieved, secret-scanned and checksum-verified for a separate commit before any Nsight invocation. Runtime/driver graph-query probing and profiling follow only after that commit, in the same pod; profiling evidence will be in a separate `h100-nsight/` directory.

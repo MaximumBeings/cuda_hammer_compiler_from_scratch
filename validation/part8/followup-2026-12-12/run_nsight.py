@@ -5,7 +5,7 @@ from derive_nsys import derive
 repo=pathlib.Path(sys.argv[1]).resolve();base=repo.parent
 receipt=base/'stableclock-committed.txt';assert receipt.exists(),'timing evidence must be committed before profiling'
 out=repo/'validation/part8/results/h100-nsight';out.mkdir(parents=True,exist_ok=True)
-private=base/'private-profiles';private.mkdir(exist_ok=True)
+private=base/'private-profiles';private.mkdir(exist_ok=True);pathlib.Path('/tmp/nsysh').mkdir(parents=True,exist_ok=True)
 code=repo/'docs/part8/code';helpers=repo/'validation/part8/followup-2026-12-12';gen=base/'profile-gen';gen.mkdir(exist_ok=True)
 core=3 if 3 in os.sched_getaffinity(0) else min(os.sched_getaffinity(0))
 status={'timing_evidence_commit':receipt.read_text().strip(),'profile_build':'separate production -O3/-arch=sm_90 binary; -lineinfo added, no benchmark/evaluator source edits','profiled_timings_are_not_performance_results':True,'ncu_targets':[]}
