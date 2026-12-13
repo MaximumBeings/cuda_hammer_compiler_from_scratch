@@ -1,0 +1,8 @@
+{
+  "url": "https://autoresearch.sfcompute.com/docs",
+  "review_date_local": "2026-12-12",
+  "sha256": "2404a9d5d9638e1f391c1a569bbb157843ea3ca5b4d8643a68b5f6c8cb64104a",
+  "finding": "Provider documents H100 SXM, create-time profiling and clock_lock; profiler counters require whole 8-GPU shape. No connected account/CLI is available. No rental made.",
+  "runpod_status": "Previous pod refused both permissions. No provider-owned RunPod documentation confirming both has been located; do not assert compatibility.",
+  "preserved_page": "provider-autoresearch-docs.html.gz (gzip of the hashed HTML)"
+}

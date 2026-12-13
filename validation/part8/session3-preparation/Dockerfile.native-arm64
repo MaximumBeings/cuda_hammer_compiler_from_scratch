@@ -1,0 +1,4 @@
+FROM --platform=linux/amd64 hammer-session3-cpucompiler:12.8 AS headers
+FROM --platform=linux/arm64 nvidia/cuda:12.8.1-base-ubuntu24.04
+COPY --from=headers /usr/local/cuda-12.8/targets/x86_64-linux/include/cublas*.h /opt/cublas-headers/
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends g++ cuda-nvcc-12-8 cuda-cudart-dev-12-8 libcublas-12-8 && rm -rf /var/lib/apt/lists/*

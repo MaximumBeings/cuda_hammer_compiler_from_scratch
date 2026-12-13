@@ -100,3 +100,7 @@ The nine help/tie/lose GPU plans and hand twins are not implemented in this sess
 ### Session 3 preparation — supported Nsight command only
 
 The active profiler runner never passes the unsupported source-folding CLI flag. It retains full metrics, source import, base clock control, exact regex selection and a single selected launch. NCU targets are skipped if its parsed version is unavailable or older than NSYS. Historical scripts captured as raw evidence remain immutable, including the previous optional-flag branch that was not taken on that host. Tool versions must be retained in a future profiling session.
+
+### Session 3 preparation — local CUDA gate complete
+
+CUDA 12.8.93 on native ARM64 Linux successfully compiled and linked production, -lineinfo profile and exploratory shared-workspace variants for sm_90 with -Xptxas -v (all exits 0). The exploratory executable rejects timing before GPU access (exit 2). An earlier x86-emulated compiler attempt segfaulted inside QEMU, exit 139, and its exact log is preserved; it was not relabelled as a source defect or a successful compile. The x86 GPU host must rebuild its own binaries. CPU/source/compile checks are evidence of preparation, not GPU workspace-race results. The selected provider documentation, explicit deferrals, budget and short permission-free fallback script are preserved under session3-preparation/.
