@@ -92,3 +92,7 @@ The D1/A7 capture block is byte-identical to 4274631. A second P1 capture/stream
 ### Session 3 preparation — exploratory workspace sensitivity control
 
 A build-time HAMMER_EXPLORATORY_SHARED_WORKSPACE switch, undefined by default, deliberately keys workspace by plan alone. The separate exploratory binary refuses latency/host/incumbent phases and labels its JSON. The production branch retains the original (plan, stream) key. Sanitized CPU ownership checks confirm two allocations/distinct pointers in production and one shared allocation/pointer in the control; these are not GPU race simulations. All 29 affected LT mutations are caught, zero missed and no crash-only catches. The GPU control must report real final-output mismatch counts per process: a clean control run weakens sensitivity evidence, not strengthens it. D1/A7 and all earlier verdicts remain unchanged.
+
+### Session 3 preparation — remat GPU workloads explicitly deferred
+
+The nine help/tie/lose GPU plans and hand twins are not implemented in this session. Their generation, legality checks, dispatch, held-out comparisons and new mutation coverage are substantial separate work; the request explicitly permits deferral. Existing held-out CPU checks do not close this item. Registered predictions/bands are untouched. Controlled first-call timing, cold-L2 P1 and torch_bf16 context remain deferred. No pod is rented for remat alone.
