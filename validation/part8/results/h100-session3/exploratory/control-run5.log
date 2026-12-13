@@ -1,0 +1,13 @@
+EXPLORATORY shared-workspace control: not collector input
+device: NVIDIA H100 80GB HBM3  cc 9.0  SMs 132  cuBLASLt 120804  pinned cpu 0 (running on 0)
+generating host data ...
+first dispatch M=2048 N=14336 K=4096: 1896.120 us (plan/workspace/submission; excludes completion)
+identity P1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=1 N=14336 K=4096: 1689.919 us (plan/workspace/submission; excludes completion)
+identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+first dispatch M=16 N=14336 K=4096: 1782.561 us (plan/workspace/submission; excludes completion)
+identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
+capture: warm ok, captured calls ok, graph bitwise equal, nothing created yes, two streams bitwise equal (workspace 0 bytes, stream test NOT EXERCISED)
+capture_p1: warm ok, captured calls ok, graph bitwise equal, nothing created yes, two streams DIFFERENT (workspace 4 bytes, stream test exercised)
+
+STOP RULE: correctness, identity or capture failed; no timing phase runs.
