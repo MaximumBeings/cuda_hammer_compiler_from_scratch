@@ -133,7 +133,12 @@ public:
             }
             if (!plan) { unsupported = true; ++stats_.unsupported; }
             else {
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+                // Deliberately unsafe sensitivity control; never a production/timing build.
+                auto wk = key;
+#else
                 auto wk = std::make_pair(key, st);
+#endif
                 auto wi = ws_.find(wk);
                 if (wi == ws_.end()) {
                     if (be_.capturing(st)) { ++stats_.capture_refusals; return Status::ERROR; }
@@ -165,7 +170,11 @@ private:
     Fallback fallback_;
     mutable std::mutex mu_;
     std::map<Key, std::shared_ptr<typename Backend::Plan>> plans_;
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+    std::map<Key, std::pair<void*, size_t>> ws_;
+#else
     std::map<std::pair<Key, Stream>, std::pair<void*, size_t>> ws_;
+#endif
     Stats stats_;
 };
 

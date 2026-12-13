@@ -260,6 +260,11 @@ int main(int argc, char** argv) {
     }
     if (reps < 1 || hostGroups < 8 || cpu >= CPU_SETSIZE) { std::fprintf(stderr, "invalid reps, host groups or CPU index\n"); return 2; }
     auto want = [&](const char* p) { return ("," + phases + ",").find(std::string(",") + p + ",") != std::string::npos; };
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+    if (want("latency") || want("host") || want("incumbent")) {
+        std::fprintf(stderr, "exploratory shared-workspace control refuses all timing phases\n"); return 2;
+    }
+#endif
     if ((want("latency") || want("host") || want("incumbent")) && cpu < 0) { std::fprintf(stderr, "timed phases require --cpu with a permitted core\n"); return 2; }
     if (cpu >= 0) { cpu_set_t set; CPU_ZERO(&set); CPU_SET(cpu, &set); if (sched_setaffinity(0, sizeof(set), &set) != 0) { std::perror("sched_setaffinity"); return 2; } }
 
@@ -276,6 +281,10 @@ int main(int argc, char** argv) {
     auto section = [&](const std::string& name, const std::string& body) { js << "  \"" << name << "\": " << body << ",\n";
         const std::string tmp = jsonPath + ".tmp"; { std::ofstream out(tmp); out << js.str() << "  \"complete\": false\n}\n"; } std::rename(tmp.c_str(), jsonPath.c_str()); };
 
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+    section("exploratory_workspace_control", "true");
+    std::fprintf(stderr, "EXPLORATORY shared-workspace control: not collector input\n");
+#endif
     hlt::CublasLtBackend be; if (!be.ok()) { std::fprintf(stderr, "cublasLtCreate failed\n"); return 3; }
     hlt::Dispatcher<hlt::CublasLtBackend> disp(be);
     // hcall records the key (A3 bookkeeping) and is used ONLY outside timed regions. hfast is the bare dispatcher call used inside them.
@@ -488,6 +497,47 @@ int main(int argc, char** argv) {
             + ", \"capture_refusals_during_capture\": " + std::to_string(after.capture_refusals - before.capture_refusals) + ", \"two_streams_bitwise_equal_to_serial\": " + (twoStreams ? "true" : "false")
             + ", \"two_stream_workspace_bytes_needed\": " + std::to_string(wsNeeded) + ", \"two_stream_workspace_exercised\": " + (exercised ? "true" : "false") + ", \"capture_mode\": \"thread_local\"}");
         std::printf("capture: warm %s, captured calls %s, graph %s, nothing created %s, two streams %s (workspace %zu bytes, %s)\n", warmOk ? "ok" : "FAILED", callsOk ? "ok" : "FAILED", graphEq ? "bitwise equal" : "DIFFERENT", nothingCreated ? "yes" : "NO", twoStreams ? "bitwise equal" : "DIFFERENT", wsNeeded, exercised ? "stream test exercised" : "stream test NOT EXERCISED");
+        if (ge) CK(cudaGraphExecDestroy(ge));
+        if (gr) CK(cudaGraphDestroy(gr));
+        cudaStreamDestroy(s1); cudaStreamDestroy(s2);
+    }
+    // Supplementary P1 capture/stream test. Separate from D1 and the registered A7 object.
+    if (want("capture") || want("latency") || want("host") || want("incumbent")) {
+        const Reg& r = regs[0]; hlt::GemmDesc g = descFor(r.M); const size_t ye = static_cast<size_t>(r.M) * N;
+        cudaStream_t s1, s2; CK(cudaStreamCreate(&s1)); CK(cudaStreamCreate(&s2));
+        // EVERY (key, stream) used inside a capture or concurrently is warmed eagerly first: the dispatcher refuses to create anything under capture
+        nanFill(d.y[0], ye); hlt::Status w0 = hcall(g, d.x, d.W[0], d.y[0], st); hlt::Status w1 = hcall(g, d.x, d.W[0], d.y[0], s1); hlt::Status w2 = hcall(g, d.x, d.W[1], d.y[1], s2); CK(cudaDeviceSynchronize());
+        const bool warmOk = w0 == hlt::Status::OK && w1 == hlt::Status::OK && w2 == hlt::Status::OK;
+        const std::vector<uint16_t> eager = readY(d.y[0], ye);
+        const hlt::Stats before = disp.stats();
+        cudaGraph_t gr = nullptr; cudaGraphExec_t ge = nullptr; bool callsOk = true;
+        CK(cudaStreamBeginCapture(st, cudaStreamCaptureModeThreadLocal));
+        for (int i = 0; i < 200; ++i) callsOk = (hcall(g, d.x, d.W[0], d.y[0], st) == hlt::Status::OK) && callsOk;
+        const bool endOk = cudaStreamEndCapture(st, &gr) == cudaSuccess && gr != nullptr;
+        bool graphEq = false;
+        if (endOk) { CK(cudaGraphInstantiate(&ge, gr, 0)); nanFill(d.y[0], ye); CK(cudaGraphLaunch(ge, st)); CK(cudaStreamSynchronize(st)); graphEq = readY(d.y[0], ye) == eager; }
+        const hlt::Stats after = disp.stats();
+        const bool nothingCreated = after.plans_created == before.plans_created && after.workspaces_created == before.workspaces_created && after.capture_refusals == before.capture_refusals;
+        // two streams, one plan, concurrent; compared with the serial result
+        nanFill(d.y[0], ye); nanFill(d.y[1], ye);
+        bool twoCallsOk = true;
+        for (int i = 0; i < 50; ++i) { twoCallsOk = (hcall(g, d.x, d.W[0], d.y[0], s1) == hlt::Status::OK) && twoCallsOk; twoCallsOk = (hcall(g, d.x, d.W[1], d.y[1], s2) == hlt::Status::OK) && twoCallsOk; }
+        CK(cudaDeviceSynchronize());
+        const auto concurrent0 = readY(d.y[0], ye), concurrent1 = readY(d.y[1], ye);
+        size_t mismatches = 0;
+        for (size_t i = 0; i < ye; ++i) mismatches += (concurrent0[i] != eager[i]) + (concurrent1[i] != eager[i]);
+        const bool twoStreams = twoCallsOk && mismatches == 0; // final outputs only; not a claim about every intermediate call
+        auto plan = disp.peek(g, d.x, d.W[0], d.y[0]);
+        const size_t wsNeeded = plan ? plan->workspaceNeeded : 0;
+        const bool exercised = wsNeeded > 0;     // if the chosen algorithm uses no workspace, sharing one cannot race and the stream test proves nothing about rule 3
+        const bool a7 = warmOk && callsOk && endOk && graphEq && nothingCreated && twoStreams;
+        if (!a7) anyFail = true;
+        section("capture_p1", std::string("{\"warm_calls_ok\": ") + (warmOk ? "true" : "false") + ", \"captured_calls_ok\": " + (callsOk ? "true" : "false") + ", \"capture_ended_ok\": " + (endOk ? "true" : "false") + ", \"graph_replay_bitwise_equal_to_eager\": " + (graphEq ? "true" : "false")
+            + ", \"plans_created_during_capture\": " + std::to_string(after.plans_created - before.plans_created) + ", \"workspaces_created_during_capture\": " + std::to_string(after.workspaces_created - before.workspaces_created)
+            + ", \"capture_refusals_during_capture\": " + std::to_string(after.capture_refusals - before.capture_refusals) + ", \"two_streams_bitwise_equal_to_serial\": " + (twoStreams ? "true" : "false")
+            + ", \"two_stream_mismatched_elements\": " + std::to_string(mismatches) + ", \"two_stream_calls_ok\": " + (twoCallsOk ? "true" : "false")
+            + ", \"two_stream_workspace_bytes_needed\": " + std::to_string(wsNeeded) + ", \"two_stream_workspace_exercised\": " + (exercised ? "true" : "false") + ", \"capture_mode\": \"thread_local\"}");
+        std::printf("capture_p1: warm %s, captured calls %s, graph %s, nothing created %s, two streams %s (workspace %zu bytes, %s)\n", warmOk ? "ok" : "FAILED", callsOk ? "ok" : "FAILED", graphEq ? "bitwise equal" : "DIFFERENT", nothingCreated ? "yes" : "NO", twoStreams ? "bitwise equal" : "DIFFERENT", wsNeeded, exercised ? "stream test exercised" : "stream test NOT EXERCISED");
         if (ge) CK(cudaGraphExecDestroy(ge));
         if (gr) CK(cudaGraphDestroy(gr));
         cudaStreamDestroy(s1); cudaStreamDestroy(s2);
