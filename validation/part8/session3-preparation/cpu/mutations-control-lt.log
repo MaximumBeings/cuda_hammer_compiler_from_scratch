@@ -1,0 +1,64 @@
+baseline: 138 plan runs, 0 failed
+baseline: 84 Chapter 42 CPU checks, 0 failed
+baseline: the unmutated generator exits 0 with all held-out checks passed (the generator mutations are measured against this)
+
+CAUGHT    lt: the transpose flags are swapped
+          1 substitution(s); 14 of 84 plan runs failed: row-major -> column-major mapping: transa=T, transb=N, m=N, n=M, k=K,, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: rou, dispatcher -> stub (column-major execution) matches the reference: ove, dispatcher -> stub (column-major execution) matches the reference: can ...
+CAUGHT    lt: m and n are swapped in the library call
+          1 substitution(s); 14 of 84 plan runs failed: row-major -> column-major mapping: transa=T, transb=N, m=N, n=M, k=K,, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: rou, dispatcher -> stub (column-major execution) matches the reference: ove, dispatcher -> stub (column-major execution) matches the reference: can ...
+CAUGHT    lt: the weight and the activation swap operand roles
+          1 substitution(s); 14 of 84 plan runs failed: row-major -> column-major mapping: transa=T, transb=N, m=N, n=M, k=K,, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: lay, dispatcher -> stub (column-major execution) matches the reference: rou, dispatcher -> stub (column-major execution) matches the reference: ove, dispatcher -> stub (column-major execution) matches the reference: can ...
+CAUGHT    lt: lda ignores the padded weight stride
+          1 substitution(s); 1 of 84 plan runs failed: padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches
+CAUGHT    lt: ldb ignores the padded activation stride
+          1 substitution(s); 1 of 84 plan runs failed: padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches
+CAUGHT    lt: ldd ignores the padded output stride
+          1 substitution(s); 2 of 84 plan runs failed: padded leading dimensions (ldx=K+8, ldw=K+16, ldy=N+8): result matches, padded leading dimensions: the padding columns of y are never written
+CAUGHT    lt: the plan key drops the operand alignments
+          1 substitution(s); 6 of 84 plan runs failed: a 2-byte-aligned x pointer is a different key from a 256-byte-aligned, a 4-byte-aligned W pointer is a different key, an 8-byte-aligned y pointer is a different key, peek() never creates a plan, and returns the executing plan once it ex, a different workspace allowance is a different key, an unsupported key is cached too: ten calls ask the library once
+CAUGHT    lt: the plan key drops the leading dimensions
+          1 substitution(s); 7 of 84 plan runs failed: a different leading dimension is a different key, a 2-byte-aligned x pointer is a different key from a 256-byte-aligned, a 4-byte-aligned W pointer is a different key, an 8-byte-aligned y pointer is a different key, peek() never creates a plan, and returns the executing plan once it ex, a different workspace allowance is a different key ...
+CAUGHT    lt: the plan key drops the workspace allowance
+          1 substitution(s); 2 of 84 plan runs failed: a different workspace allowance is a different key, an unsupported key is cached too: ten calls ask the library once
+CAUGHT    lt: a plan is created on every call (nothing is cached)
+          1 substitution(s); 11 of 84 plan runs failed: 1000 identical calls create exactly one plan (999 hits), a different leading dimension is a different key, a 2-byte-aligned x pointer is a different key from a 256-byte-aligned, a 4-byte-aligned W pointer is a different key, an 8-byte-aligned y pointer is a different key, peek() never creates a plan, and returns the executing plan once it ex ...
+CAUGHT    lt: a missing algorithm is not cached, so the library is asked again
+          1 substitution(s); 1 of 84 plan runs failed: an unsupported key is cached too: ten calls ask the library once
+CAUGHT    lt: one workspace is shared by every stream
+          1 substitution(s); 6 of 84 plan runs failed: same plan, two streams: two different workspaces, same plan, same stream: the same workspace is reused, destroying the dispatcher frees every workspace, four threads, 2000 calls, one key: exactly one plan, two workspaces (o, under capture a cached plan but no workspace for THIS stream: refused,, under capture a warmed (plan, stream) pair runs normally with nothing
+CAUGHT    lt: the workspace is allocated at half the allowance
+          1 substitution(s); 1 of 84 plan runs failed: the workspace allocated and the workspace passed to the library equal
+CAUGHT    lt: the workspace size passed to the library differs from the allowance
+          1 substitution(s); 1 of 84 plan runs failed: the workspace allocated and the workspace passed to the library equal
+CAUGHT    lt: the fallback is never taken
+          1 substitution(s); 1 of 84 plan runs failed: small-alignment shape with the fallback: result matches the reference,
+CAUGHT    lt: the workspaces are never freed
+          1 substitution(s); 1 of 84 plan runs failed: destroying the dispatcher frees every workspace
+CAUGHT    lt: the dispatcher is not thread safe (the cache lock is removed)
+          1 substitution(s); 1 of 84 plan runs failed: four threads race on the first call of one key: exactly one plan is cr
+CAUGHT    lt: true alignment looks only at the address, not the row stride
+          1 substitution(s); 2 of 84 plan runs failed: true_alignment: aligned base, stride of 7 elements (14 bytes) -> 2, true_alignment: aligned base, stride of 8 elements (16 bytes) -> 16
+CAUGHT    lt: the checker accepts any error (tolerance made huge)
+          1 substitution(s); 2 of 84 plan runs failed: ruling does not widen: an all-zero output where the reference is 4096, tolerance at K=264 is not too loose: an element three BF16 steps off i
+CAUGHT    lt: the checker skips the bit-exact comparison
+          1 substitution(s); 2 of 84 plan runs failed: checker REJECTS: round-half-away instead of round-to-nearest-even, cancellation fixture (exact integers around 2^20) rejects an all-zero
+CAUGHT    lt: the checker treats a NaN output as a pass
+          1 substitution(s); 1 of 84 plan runs failed: checker REJECTS: row 0 is never written
+CAUGHT    lt: the checker ignores the BF16 overflow-to-infinity rule
+          1 substitution(s); 3 of 84 plan runs failed: checker accepts the correct implementation on all 13 fixtures, ruling: a subnormal-magnitude result returned as zero is accepted and, ruling: the sign of a zero result is not judged (-0 accepted for the a
+CAUGHT    lt: the reference rounds the exact sum half-away from zero
+          2 substitution(s); 6 of 84 plan runs failed: double -> BF16 equals float -> BF16 on representable ties, checker accepts the correct implementation on all 13 fixtures, checker REJECTS: round-half-away instead of round-to-nearest-even, exact check at K=4096 accepts the correct implementation (and exercise, exact check at K=4096 REJECTS: round-half-away store, dispatcher -> stub (column-major execution) matches the reference: rou
+CAUGHT    lt: a failed workspace allocation is cached as a null workspace
+          1 substitution(s); 4 of 84 plan runs failed: workspace allocation failure returns ERROR without launching, failed workspace allocations are not cached or counted as successful, a null zero-byte workspace is valid and reaches the backend, a failed workspace allocation returns ERROR and is NOT cached: the nex
+CAUGHT    lt: an API error while building a plan is cached as unsupported
+          1 substitution(s); 1 of 84 plan runs failed: an API error while building a plan returns ERROR and is NOT cached as
+CAUGHT    lt: a plan may be created while the stream is being captured
+          1 substitution(s); 1 of 84 plan runs failed: under capture a call with no cached plan creates nothing and returns E
+CAUGHT    lt: a workspace may be allocated while the stream is being captured
+          1 substitution(s); 1 of 84 plan runs failed: under capture a cached plan but no workspace for THIS stream: refused,
+CAUGHT    lt: the exact check at the registered K never compares the output
+          1 substitution(s); 6 of 84 plan runs failed: exact check at K=4096 REJECTS: truncated store, exact check at K=4096 REJECTS: round-half-away store, exact check at K=4096 REJECTS: FP16 store, exact check at K=4096 REJECTS: split-K with BF16 partial sums, exact check at K=4096 REJECTS: BF16 accumulation, exact check at K=4096 REJECTS: three quarters of K dropped
+CAUGHT    lt: the flush-to-zero ruling accepts a zero for any non-zero reference
+          1 substitution(s); 1 of 84 plan runs failed: ruling does not widen: an all-zero output where the reference is 4096
+
+29 mutations, 29 caught, 0 missed, 0 of the caught only by a crash or timeout

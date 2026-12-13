@@ -401,7 +401,12 @@ public:
             }
             if (!plan) { unsupported = true; ++stats_.unsupported; }
             else {
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+                // Deliberately unsafe sensitivity control; never a production/timing build.
+                auto wk = key;
+#else
                 auto wk = std::make_pair(key, st);
+#endif
                 auto wi = ws_.find(wk);
                 if (wi == ws_.end()) {
                     if (be_.capturing(st)) { ++stats_.capture_refusals; return Status::ERROR; }
@@ -433,7 +438,11 @@ private:
     Fallback fallback_;
     mutable std::mutex mu_;
     std::map<Key, std::shared_ptr<typename Backend::Plan>> plans_;
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+    std::map<Key, std::pair<void*, size_t>> ws_;
+#else
     std::map<std::pair<Key, Stream>, std::pair<void*, size_t>> ws_;
+#endif
     Stats stats_;
 };
 
@@ -1699,6 +1708,11 @@ int main(int argc, char** argv) {
     }
     if (reps < 1 || hostGroups < 8 || cpu >= CPU_SETSIZE) { std::fprintf(stderr, "invalid reps, host groups or CPU index\n"); return 2; }
     auto want = [&](const char* p) { return ("," + phases + ",").find(std::string(",") + p + ",") != std::string::npos; };
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+    if (want("latency") || want("host") || want("incumbent")) {
+        std::fprintf(stderr, "exploratory shared-workspace control refuses all timing phases\n"); return 2;
+    }
+#endif
     if ((want("latency") || want("host") || want("incumbent")) && cpu < 0) { std::fprintf(stderr, "timed phases require --cpu with a permitted core\n"); return 2; }
     if (cpu >= 0) { cpu_set_t set; CPU_ZERO(&set); CPU_SET(cpu, &set); if (sched_setaffinity(0, sizeof(set), &set) != 0) { std::perror("sched_setaffinity"); return 2; } }
 
@@ -1715,6 +1729,10 @@ int main(int argc, char** argv) {
     auto section = [&](const std::string& name, const std::string& body) { js << "  \"" << name << "\": " << body << ",\n";
         const std::string tmp = jsonPath + ".tmp"; { std::ofstream out(tmp); out << js.str() << "  \"complete\": false\n}\n"; } std::rename(tmp.c_str(), jsonPath.c_str()); };
 
+#ifdef HAMMER_EXPLORATORY_SHARED_WORKSPACE
+    section("exploratory_workspace_control", "true");
+    std::fprintf(stderr, "EXPLORATORY shared-workspace control: not collector input\n");
+#endif
     hlt::CublasLtBackend be; if (!be.ok()) { std::fprintf(stderr, "cublasLtCreate failed\n"); return 3; }
     hlt::Dispatcher<hlt::CublasLtBackend> disp(be);
     // hcall records the key (A3 bookkeeping) and is used ONLY outside timed regions. hfast is the bare dispatcher call used inside them.

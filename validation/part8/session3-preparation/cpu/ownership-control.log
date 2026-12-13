@@ -1,0 +1,1 @@
+PASS: exploratory build deliberately aliases workspace across streams; no GPU-race inference
