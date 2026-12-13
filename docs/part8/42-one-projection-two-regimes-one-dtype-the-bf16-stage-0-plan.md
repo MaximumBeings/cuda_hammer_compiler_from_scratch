@@ -14,7 +14,7 @@ Chapter 41 ended with a sentence the H100 had earned: the generated FP32 SGEMM r
 This chapter plans that experiment, builds everything that can be built and tested without a GPU, and registers revised criteria **before the next measurement**. This revision follows the original H100 run; it does not change the verdicts of that run. Every label below is one of *measured* (a program printed it and the log is committed), *derived* (arithmetic from stated inputs), *hypothesis* (stated so that a run can refute it) or *proposed* (a rule or threshold chosen now, frozen before the run).
 
 !!! info "H100 execution recorded — inline performance tables pending"
-    The H100 execution record is now available, including the original failed harness attempt, its correction, correctness and identity checks, caller-visible timing, failed host-method controls, shape-aware tile comparisons and explicit remaining gaps. See the [verified execution report](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3). The original run used the original criteria. The revised null-control equivalence margin and numerical rulings below apply only to a fresh run; the original A5 verdict remains UNDECIDED. No GPU performance values are embedded here: a dedicated scoped projection collector is still required. The frozen-core fusion defect remains; a structural guard now rejects self-use before entering that unsafe path. Rematerialization GPU timing arms remain unimplemented.
+    The H100 execution record is now available, including the original failed harness attempt, its correction, correctness and identity checks, caller-visible timing, failed host-method controls, shape-aware tile comparisons and explicit remaining gaps. See the [verified execution report](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3). The original run used the original criteria. The revised null-control equivalence margin and numerical rulings below apply only to a fresh run; the original A5 verdict remains UNDECIDED. No GPU performance values are embedded here: a dedicated scoped projection collector is still required. The frozen-core fusion defect remains; a structural guard now rejects self-use before entering that unsafe path. Rematerialization GPU timing arms remain unimplemented. A later [follow-up record](#follow-up-record-december-12-2026) repeats the timing five times and corrects one statement about workspace use.
     <!-- RESULTS-PENDING: projection display collector -->
 
 The [revised-protocol record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/posthoc3-review2-2026-11-29) distinguishes supplied CPU evidence, integration checks and the [completed guard-corrected H100 experiment](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-capturefix). The revised exact registered-shape checks, identity checks and memory checker passed. The post-hoc revised A5 passes; the original registered A5 remains UNDECIDED; A4 and A6 remain UNDECIDED because of clock drift or insufficient clock samples. Workspace-race safety remains unexercised with the selected zero-workspace algorithm. The original H100 run passed its original checks; it did not test the stronger registered-shape rounding checks added here. Its two-stream algorithm used zero workspace, so that run did not exercise workspace-race safety.
@@ -190,6 +190,50 @@ identity D1: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nod
 identity D2: bitwise equal, algo equal, kernel sequence equal (1 vs 1 kernel nodes)
 capture: warm ok, captured calls ok, graph bitwise equal, nothing created yes, two streams bitwise equal (workspace 0 bytes, stream test NOT EXERCISED)
 ```
+
+### Follow-up record: December 12, 2026
+
+This follow-up used one H100 SXM in a single pod session, committed at [`127a39d`](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/127a39d/validation/part8/results/h100-posthoc3-stableclock). No criterion, threshold or evaluator was changed, and every earlier verdict and log remains as recorded. The aim was narrow: repeat the timing under conditions where the clock rule might be satisfied, and settle three loose ends.
+
+**Clocks could not be locked.** Persistence mode was enabled, but the request to fix the graphics clock was refused by the device for lack of permission, so the unchanged five percent rule had to be met, or not, by the hardware's own behaviour. The harness ran five complete timing processes, each with sixteen hundred repetitions and six hundred host groups per comparison, after a sixty-second warm-up. All five are reported. None was selected, trimmed or pooled.
+
+```text
+run  A4          revised A5  A6    workspace race exercised
+1    UNDECIDED   PASS        PASS  False
+2    UNDECIDED   PASS        PASS  False
+3    UNDECIDED   PASS        PASS  False
+4    UNDECIDED   PASS        PASS  False
+5    UNDECIDED   PASS        PASS  False
+
+A4 windows over the five percent rule (P1 batches; min/max SM clock in MHz, variation):
+run 1  batch 0  1230/1980  37.9 %    batch 1  1440/1530   5.9 %
+run 2  batch 0  1200/1980  39.4 %    batch 1  1440/1620  11.1 %    batch 2  1440/1560  7.7 %
+run 3  batch 0  1215/1980  38.6 %    batch 1  1440/1605  10.3 %    batch 2  1470/1635  10.1 %
+run 4  batch 0  1185/1650  28.2 %    batch 1  1440/1530   5.9 %    batch 2  1455/1560   6.7 %
+run 5  batch 0  1290/1980  34.8 %    batch 1  1455/1635  11.0 %
+```
+
+**A4 stays UNDECIDED, and the table shows why.** The first batch of every run contains the climb from idle clocks to boost, a swing of between twenty-eight and thirty-nine percent in these runs. Later batches sit much closer to the limit but still wander by a few points because the boost clock steps with load. A warm-up inside each process might remove the first effect, but it would not remove the second, and the rule is not ours to relax. A decision needs an instance where the clock can be fixed.
+
+**Revised A5 passes in all five runs; the original A5 remains UNDECIDED.** The upper confidence bounds for both decode shapes stayed between about a twentieth and a seventh of a microsecond, far below the one-microsecond limit, and every control was valid. This is repeated evidence for the post-hoc revised protocol. It does not turn the original registered method into a passing one.
+
+**A6 passes in all five runs, under a larger repetition count than the run that left it UNDECIDED.** The earlier verdict came from clock-log sampling that was too sparse to evaluate; the longer windows here supply enough samples. That makes this a follow-up-protocol result, and the earlier record stays as it was. The comparison still has the limit recorded before: the FP32 incumbent includes the ReLU epilogue and the BF16 projection does not.
+
+**A2 now has real kernel names.** Nsight Systems identity captures show that, in each of the three registered shapes, the Hammer path and the direct path launch the same kernel:
+
+```text
+P1  identity/hammer and identity/direct: nvjet_tst_256x128_64x4_1x2_h_bz_coopA_TNT
+D1  identity/hammer and identity/direct: nvjet_tst_64x8_64x16_2x1_v_bz_TNT
+D2  identity/hammer and identity/direct: nvjet_tst_64x16_64x16_2x1_v_bz_TNT
+```
+
+The evaluator's A2 line still prints "MANUAL" for this field, because it was not changed; the names are in the derived export in the [Nsight directory](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/127a39d/validation/part8/results/h100-nsight).
+
+**Correction: the zero-workspace statements apply to decode only.** Earlier sections of this chapter and its report say the selected algorithm used zero workspace, so the two-stream workspace test proved nothing. That is true of the algorithm for the decode shape D1, because the two-stream test in `125_bench_lt_projection.cu` runs on D1 alone. The recorded algorithms for P1, on both arms, list a workspace of four bytes, and the P1 graph contains a memset node before its kernel. A four-byte workspace that is zeroed before each launch is consistent with a small synchronization counter, but the records do not establish what it is. What they do establish is that a workspace-sharing race test can be exercised on P1, and it has not been run. Design rule 3 therefore still has no GPU evidence, for a reason that differs from the one given earlier.
+
+**The graph-query question is answered.** Asking the CUDA runtime for the parameters of the cuBLASLt kernel node fails with status ninety-eight, "invalid device function"; the driver query for the same node succeeds and reports its grid, block and shared-memory size. A control kernel works through both. The harness already reads library kernel nodes through the driver query, so its node counts stand, but code that relies on the runtime query cannot inspect these library kernels on this runtime and driver pair.
+
+**Still open:** the workspace-race test on P1, the rematerialization help, tie and lose workloads, controlled first-call timing, the cold-L2 view, the `torch_bf16` arm, and a clock-locked rerun for A4. The frozen-core self-use defect remains guarded, not repaired.
 
 ## 42.10 Listings
 

@@ -92,9 +92,9 @@ def build():
    blocks[h]=embed(page,f'{n}.{index+1}',asset,spec[0],spec[2]);records.append(str(asset[0].relative_to(ROOT/'docs')))
   page.write_text(inject(s,blocks))
  for page in sorted((ROOT/'docs/appendix').glob('*.md')):
-  letter=page.name[0].upper();s=page.read_text();hs=headings(s);h1=next(h for h in hs if h.startswith('# '));title=re.sub(r'^(?:Appendix )?[A-F][.:]?\s*(?:--)?\s*','',h1[2:])
+  letter=page.name[0].upper();s=page.read_text();hs=headings(s);h1=next(h for h in hs if h.startswith('# '));title=re.sub(r'^(?:Appendix )?[A-G][.:]?\s*(?:--)?\s*','',h1[2:])
   sections=[h for h in hs if re.match(r'^## '+letter+r'\.\d+\b',h)]
-  topics=[re.sub(r'^## [A-F]\.\d+\s*(?:--)?\s*','',h) for h in sections] or ['Review assumptions','Trace concrete examples','Compare with worked solutions']
+  topics=[re.sub(r'^## [A-G]\.\d+\s*(?:--)?\s*','',h) for h in sections] or ['Review assumptions','Trace concrete examples','Compare with worked solutions']
   asset=opener('openers/appendix-'+letter.lower(),title,'APPENDIX '+letter,topics)
   blocks={h1:embed(page,'appendix-'+letter,asset,title,'Appendix roadmap.')} ;records.append(str(asset[0].relative_to(ROOT/'docs')))
   for i,h in enumerate(sections):

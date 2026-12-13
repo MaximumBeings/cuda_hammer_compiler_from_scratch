@@ -145,4 +145,5 @@ APPENDICES = {
 'D':('Affine loops can expose scheduling freedom','iteration domain|dependence analysis|legal transformed schedule','Non-affine control flow and side effects limit applicability.'),
 'E':('Measure the resource the claim concerns','controlled workload|counters and elapsed time|qualified conclusion','Instrumentation overhead and target conditions belong in the record.'),
 'F':('Map concepts across interfaces','framework graph|fusion and schedule concepts|C++ teaching implementation','Related concepts do not imply identical implementation behavior.'),
+'G':('Read the recorded trace before tuning','compile and recompile logs|break-even from cold and warm starts|timeline first, kernel counters second','Counter access is a separate requirement from timeline tracing.'),
 }

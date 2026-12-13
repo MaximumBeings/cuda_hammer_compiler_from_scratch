@@ -7,6 +7,7 @@
     "docs/appendix/d-polyhedral-compilation-what-a-real-scheduler-finds-that-cuda-hammers-search-never-did.md",
     "docs/appendix/e-profiling-and-benchmarking-what-real-hardware-counters-show-that-a-clock-alone-cant.md",
     "docs/appendix/f-from-torch-compile-and-tvms-python-api-to-c-a-rosetta-stone.md",
+    "docs/appendix/g-reading-the-trace-before-you-tune-graph-breaks-break-even-and-nsight.md",
     "docs/getting-started.md",
     "docs/index.md",
     "docs/part0/01-the-cost-of-eager-execution.md",
@@ -186,7 +187,9 @@
     "docs/part8/code/hammer_core.hpp",
     "docs/part8/code/hand_kernels.cuh",
     "docs/part8/code/lt_shapes.hpp",
-    "docs/part8/code/run_part8_benchmarks.sh"
+    "docs/part8/code/run_part8_benchmarks.sh",
+    "docs/appendix/code/109_torch_compile_graph_breaks_guards_and_recompiles_read_from_the_logs.py",
+    "docs/appendix/code/110_when_does_compilation_pay_off_a_measured_break_even.py"
   ],
   "gpu_drivers": {
     "docs/part4/code/042_from_loops_to_threads_a_cuda_elementwise_kernel_generator.cu": [

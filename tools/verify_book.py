@@ -12,7 +12,7 @@ def check(site=None):
  except CoverageError as ex:
   print('Coverage failure: '+str(ex)); return 1
  for p in pages:
-  s=p.read_text();plain=outside_code(s);headings=re.findall(r'^##\s+((?:\d+|[A-F])\.\d+)\b',plain,re.M)
+  s=p.read_text();plain=outside_code(s);headings=re.findall(r'^##\s+((?:\d+|[A-G])\.\d+)\b',plain,re.M)
   if len(headings)!=len(set(headings)):errors.append(f'{p.relative_to(ROOT)}: repeated numbered sections')
   for dest in re.findall(r'\]\(([^)]+)\)',plain):
    dest=urllib.parse.unquote(dest.split('#')[0].split('?')[0])
@@ -36,8 +36,8 @@ def check(site=None):
   assets=json.loads(manifest.read_text())
   if not isinstance(assets,list) or not assets or len(assets)!=len(set(assets)):
    print('Expected nonempty unique diagram manifest'); return 1
-  if len(assets)!=167:
-   print('Diagram coverage differs from the 167-figure book contract'); return 1
+  if len(assets)!=172:
+   print('Diagram coverage differs from the 172-figure book contract'); return 1
   for asset in assets:
    p=DOCS/asset
    try:
