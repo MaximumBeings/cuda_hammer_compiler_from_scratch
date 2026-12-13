@@ -96,3 +96,7 @@ A build-time HAMMER_EXPLORATORY_SHARED_WORKSPACE switch, undefined by default, d
 ### Session 3 preparation — remat GPU workloads explicitly deferred
 
 The nine help/tie/lose GPU plans and hand twins are not implemented in this session. Their generation, legality checks, dispatch, held-out comparisons and new mutation coverage are substantial separate work; the request explicitly permits deferral. Existing held-out CPU checks do not close this item. Registered predictions/bands are untouched. Controlled first-call timing, cold-L2 P1 and torch_bf16 context remain deferred. No pod is rented for remat alone.
+
+### Session 3 preparation — supported Nsight command only
+
+The active profiler runner never passes the unsupported source-folding CLI flag. It retains full metrics, source import, base clock control, exact regex selection and a single selected launch. NCU targets are skipped if its parsed version is unavailable or older than NSYS. Historical scripts captured as raw evidence remain immutable, including the previous optional-flag branch that was not taken on that host. Tool versions must be retained in a future profiling session.

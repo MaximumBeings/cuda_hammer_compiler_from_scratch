@@ -74,8 +74,17 @@ try:
  stats('nsys_chain8',[base/'bench_cuda_li','--sizes','1048576','--reps','20','--warmup','5','--workloads','chain8','--json',out/'nsys_chain8-application.json'])
  stats('nsys_lt_identity',[base/'bench_lt_li','--phases','identity','--cpu',core,'--json',out/'nsys_lt_identity-application.json'],True)
  helptext=(out/'ncu-help.txt').read_text()
- sourcefold=['--source-folding-level','1'] if '--source-folding-level' in helptext else []
- status['source_folding_level_cli_supported']=bool(sourcefold)
+ # The unsupported source-folding CLI flag is never passed. Historical captures stay immutable.
+ status['source_folding_cli_flag_passed']=False
+ if ncu_available:
+  def tool_version(path):
+   match=re.search(r'(20\d\d)\.(\d+)\.(\d+)',path.read_text())
+   return tuple(map(int,match.groups())) if match else None
+  cv=tool_version(out/'ncu-version.txt');sv=tool_version(out/'nsys-version.txt')
+  status['profiler_versions_compatible']=bool(cv and sv and cv>=sv)
+  if not status['profiler_versions_compatible']:
+   ncu_available=False;status['ncu_skipped']='NCU version unavailable or older than NSYS; no counter targets run'
+
  targets=[('fused_diamond',lambda:cuda_selection('nsys_diamond','diamond_fused_v2'),[base/'bench_cuda_li','--sizes','16777216','--reps','20','--warmup','5','--workloads','diamond']),('unfused_diamond',lambda:cuda_selection('nsys_diamond','diamond_unfused_v2'),[base/'bench_cuda_li','--sizes','16777216','--reps','20','--warmup','5','--workloads','diamond']),('gemm128',None,[]),('gemm64',None,[]),('library_P1',lambda:library_selection('P1'),[base/'bench_lt_li','--phases','identity','--cpu',core]),('library_D1',lambda:library_selection('D1'),[base/'bench_lt_li','--phases','identity','--cpu',core])]
  for label,select,args in (targets if ncu_available else []):
   if label.startswith('gemm'):
@@ -89,7 +98,7 @@ try:
   status['ncu_targets'].append(selection);(out/'selection-manifest.json').write_text(json.dumps(status,indent=2)+'\n')
   extra=['HAMMER_PROFILE_RANGES=1'] if label.startswith('library') else []
   args=args+['--json',out/(label+'-ncu-application.json')]
-  rc=run(label+'-ncu',scrub+extra+['ncu','--set','full','--import-source','yes']+sourcefold+['--clock-control','base','--kernel-name-base','demangled','--launch-skip',str(skip),'--launch-count','1','-k','regex:'+re.escape(name),'-f','-o',private/label]+args,False)
+  rc=run(label+'-ncu',scrub+extra+['ncu','--set','full','--import-source','yes','--clock-control','base','--kernel-name-base','demangled','--launch-skip',str(skip),'--launch-count','1','-k','regex:'+re.escape(name),'-f','-o',private/label]+args,False)
   text=(out/(label+'-ncu.txt')).read_text(errors='replace')
   if 'ERR_NVGPUCTRPERM' in text:
    status['counter_access_refused']=True;status['ncu_stopped_after']=label;break
