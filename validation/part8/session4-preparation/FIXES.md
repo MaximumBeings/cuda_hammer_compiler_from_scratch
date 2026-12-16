@@ -12,3 +12,5 @@ No GPU has executed this preparation at the time of these commits. Frozen core/b
 Image preparation amendment before GPU/data: the extra apt-install layer failed on an Ubuntu mirror checksum/size mismatch. No Sandbox ID or GPU allocation resulted. Removed the unnecessary layer; use existing development tools and source upload if git is absent. No test or criterion changed.
 
 Environment adaptation before tests: the base image has g++, nvcc and Torch but no git. Upload a git archive of the pushed commit plus its full SHA in source-commit.txt; the runner reads that manifest when git is absent. No package is installed and no benchmark/checker logic changes.
+
+Local retrieval API repair: Modal 1.4.3 exposes Sandbox.filesystem.copy_to_local; legacy Sandbox.open was refused by the service. Updated only the local controller transfer path. No benchmark, checker or result changes.

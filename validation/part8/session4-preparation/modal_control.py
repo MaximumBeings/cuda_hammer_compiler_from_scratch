@@ -18,11 +18,7 @@ else:
  if a.action=='exec':
   process=sb.exec('bash','-lc',a.command,timeout=30);print(process.stdout.read());print(process.stderr.read(),file=sys.stderr);print('EXEC_EXIT',process.wait())
  if a.action=='pull':
-  with sb.open(a.remote,'rb') as src,open(a.local,'wb') as dst:
-   while True:
-    chunk=src.read(524288)
-    if not chunk:break
-    dst.write(chunk)
+  sb.filesystem.copy_to_local(a.remote,a.local)
   print('Downloaded',pathlib.Path(a.local).stat().st_size,'bytes')
  if a.action=='stop':
   result=sb.terminate(wait=True);state['terminated_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat();state['exit_code']=sb.poll();state['terminate_result']=result;STATE.write_text(json.dumps(state,indent=2)+'\n');print(json.dumps(state))

@@ -1,0 +1,22 @@
+{
+  "id": "sb-tmKn04hubqhlxCET3bmObN",
+  "requested_utc": "2026-12-16T22:46:13.376330+00:00",
+  "created_utc": "2026-12-16T22:46:13.789394+00:00",
+  "commit": "3ac0dab",
+  "gpu": "H100!",
+  "timeout_seconds": 2700,
+  "cpu_limit": 4,
+  "memory_limit_mib": 16384,
+  "budget_usd": 10,
+  "terminated_utc": "2026-12-16T22:55:32.119769+00:00",
+  "exit_code": 137,
+  "terminate_result": 137,
+  "executed_source_commit": "cddc72c557e38de206cc1a0fc14de27b947391f5",
+  "allocation_seconds_upper": 558.743439,
+  "runtime_compute_usd_upper": 0.8137539445595998,
+  "runtime_rate_usd_per_second": 0.0014563999999999998,
+  "initial_image_build_failed_before_allocation": true,
+  "raw_archive_sha256": "086011d84ae3179c8167a8060771841db05cbe5fe5731bf31456a1e597d229ac",
+  "verified_public_file_count": 117,
+  "invoice_checked": false
+}

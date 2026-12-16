@@ -112,3 +112,11 @@ Preparation 763fd7d was pushed before rental. Production P1 used four workspace 
 The one graphics-lock request was refused, exit 4. No unlocked timing repeat or locked-clock warmup/constant-clock test ran. NCU 2025.1.1 was installed but NSYS was absent, so the conservative version-pair gate skipped the counter smoke test; no fresh counter-access result is claimed. No workload profiler ran. The inaccessible documented SF Compute option and this RunPod permission-free fallback are distinguished in the report. All GPU remat/optional arms remain explicitly deferred; no criterion or band changed.
 
 The 99 captures were scanned, safely retrieved and checksum-verified before stopping the single H100 pod. It was confirmed EXITED within four minutes of creation, below the predeclared $10/60-minute cap. See h100-session3/REPORT.md, production/memcheck JSON, all ten exploratory JSON and preflight logs. No new GPU number was embedded in the book and no historical raw file or verdict was edited.
+
+### December 16, 2026 — session 4 Modal H100 descriptive arms
+
+Stage 0 was pushed before allocation; the final executed source is cddc72c (see session4-preparation/PLAN.md and h100-session4/REPORT.md for individual hashes, the permitted remat deferral and source-archive image adaptation). All first-call, matched cache-view and native/Torch BF16 context rows completed with frozen-reference checks; memcheck reported zero errors. No production kernel/checker defect required repair. The slow Torch P1 reference serialization completed outside timed windows.
+
+The sole graphics-lock attempt failed exit 4. NCU was independently smoke-tested even though NSYS was absent; it failed exit 9 because its own clock lock was refused. Counter permissions remain unresolved; no workaround, workload profile or locked A4 rerun occurred. Remat GPU plans, ratios and twins remain explicitly deferred, with predictions unchanged.
+
+117 public captures were scanned, retrieved and hash-verified before explicit Modal termination; final poll exit 137 records that termination after successful driver exit 0. No chapter, earlier raw capture, evaluator, threshold or historical verdict changed. See h100-session4 for raw JSON, per-command exits, first-call/cache/context tables and lifecycle/cost accounting.
