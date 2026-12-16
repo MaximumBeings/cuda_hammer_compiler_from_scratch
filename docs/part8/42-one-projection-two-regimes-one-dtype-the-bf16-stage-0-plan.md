@@ -14,7 +14,7 @@ Chapter 41 ended with a sentence the H100 had earned: the generated FP32 SGEMM r
 This chapter plans that experiment, builds everything that can be built and tested without a GPU, and registers revised criteria **before the next measurement**. This revision follows the original H100 run; it does not change the verdicts of that run. Every label below is one of *measured* (a program printed it and the log is committed), *derived* (arithmetic from stated inputs), *hypothesis* (stated so that a run can refute it) or *proposed* (a rule or threshold chosen now, frozen before the run).
 
 !!! info "H100 execution recorded — inline performance tables pending"
-    The H100 execution record is now available, including the original failed harness attempt, its correction, correctness and identity checks, caller-visible timing, failed host-method controls, shape-aware tile comparisons and explicit remaining gaps. See the [verified execution report](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3). The original run used the original criteria. The revised null-control equivalence margin and numerical rulings below apply only to a fresh run; the original A5 verdict remains UNDECIDED. No GPU performance values are embedded here: a dedicated scoped projection collector is still required. The frozen-core fusion defect remains; a structural guard now rejects self-use before entering that unsafe path. Rematerialization GPU timing arms remain unimplemented. A later [follow-up record](#follow-up-record-december-12-2026) repeats the timing five times and corrects one statement about workspace use.
+    The H100 execution record is now available, including the original failed harness attempt, its correction, correctness and identity checks, caller-visible timing, failed host-method controls, shape-aware tile comparisons and explicit remaining gaps. See the [verified execution report](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3). The original run used the original criteria. The revised null-control equivalence margin and numerical rulings below apply only to a fresh run; the original A5 verdict remains UNDECIDED. No GPU performance values are embedded here: a dedicated scoped projection collector is still required. The frozen-core fusion defect remains; a structural guard now rejects self-use before entering that unsafe path. Rematerialization GPU timing arms remain unimplemented. A later [follow-up record](#follow-up-record-december-12-2026) repeats the timing five times and corrects one statement about workspace use. A [second follow-up record](#second-follow-up-record-the-p1-workspace-race-test) runs the workspace-race test that the first one left open.
     <!-- RESULTS-PENDING: projection display collector -->
 
 The [revised-protocol record](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/posthoc3-review2-2026-11-29) distinguishes supplied CPU evidence, integration checks and the [completed guard-corrected H100 experiment](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/main/validation/part8/results/h100-posthoc3-capturefix). The revised exact registered-shape checks, identity checks and memory checker passed. The post-hoc revised A5 passes; the original registered A5 remains UNDECIDED; A4 and A6 remain UNDECIDED because of clock drift or insufficient clock samples. Workspace-race safety remains unexercised with the selected zero-workspace algorithm. The original H100 run passed its original checks; it did not test the stronger registered-shape rounding checks added here. Its two-stream algorithm used zero workspace, so that run did not exercise workspace-race safety.
@@ -229,11 +229,58 @@ D2  identity/hammer and identity/direct: nvjet_tst_64x16_64x16_2x1_v_bz_TNT
 
 The evaluator's A2 line still prints "MANUAL" for this field, because it was not changed; the names are in the derived export in the [Nsight directory](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/127a39d/validation/part8/results/h100-nsight).
 
-**Correction: the zero-workspace statements apply to decode only.** Earlier sections of this chapter and its report say the selected algorithm used zero workspace, so the two-stream workspace test proved nothing. That is true of the algorithm for the decode shape D1, because the two-stream test in `125_bench_lt_projection.cu` runs on D1 alone. The recorded algorithms for P1, on both arms, list a workspace of four bytes, and the P1 graph contains a memset node before its kernel. A four-byte workspace that is zeroed before each launch is consistent with a small synchronization counter, but the records do not establish what it is. What they do establish is that a workspace-sharing race test can be exercised on P1, and it has not been run. Design rule 3 therefore still has no GPU evidence, for a reason that differs from the one given earlier.
+**Correction: the zero-workspace statements apply to decode only.** Earlier sections of this chapter and its report say the selected algorithm used zero workspace, so the two-stream workspace test proved nothing. That is true of the algorithm for the decode shape D1, because the two-stream test in `125_bench_lt_projection.cu` runs on D1 alone. The recorded algorithms for P1, on both arms, list a workspace of four bytes, and the P1 graph contains a memset node before its kernel. A four-byte workspace that is zeroed before each launch is consistent with a small synchronization counter, but the records do not establish what it is. What they do establish is that a workspace-sharing race test can be exercised on P1, and it has not been run. Design rule 3 therefore still has no GPU evidence, for a reason that differs from the one given earlier. The [second follow-up record](#second-follow-up-record-the-p1-workspace-race-test) below supersedes this sentence: the test was run on P1 afterwards.
 
 **The graph-query question is answered.** Asking the CUDA runtime for the parameters of the cuBLASLt kernel node fails with status ninety-eight, "invalid device function"; the driver query for the same node succeeds and reports its grid, block and shared-memory size. A control kernel works through both. The harness already reads library kernel nodes through the driver query, so its node counts stand, but code that relies on the runtime query cannot inspect these library kernels on this runtime and driver pair.
 
-**Still open:** the workspace-race test on P1, the rematerialization help, tie and lose workloads, controlled first-call timing, the cold-L2 view, the `torch_bf16` arm, and a clock-locked rerun for A4. The frozen-core self-use defect remains guarded, not repaired.
+**Still open as of this record (the first item was closed by the next record):** the workspace-race test on P1, the rematerialization help, tie and lose workloads, controlled first-call timing, the cold-L2 view, the `torch_bf16` arm, and a clock-locked rerun for A4. The frozen-core self-use defect remains guarded, not repaired.
+
+### Second follow-up record: the P1 workspace-race test
+
+This record covers one further H100 SXM pod session, committed at [`fe9f0be`](https://github.com/MaximumBeings/cuda_hammer_compiler_from_scratch/tree/fe9f0be/validation/part8/results/h100-session3). It ran after the first follow-up record and was meant to do three things: run the workspace-race test on P1, repeat the timing with locked clocks, and take Nsight Compute counters. Only the first was possible. No criterion, threshold, evaluator, earlier verdict or earlier raw capture was changed, and no performance number from this session appears anywhere in this book.
+
+**The host was not a profiling host.** The pod was a RunPod H100 SXM with 132 SMs, driver 595.112.07, CUDA runtime 12.8 and cuBLASLt 12.8.4. The provider's documentation was reviewed beforehand: one provider documents clock locking and counters, but only for a whole eight-GPU allocation, and no authenticated access to it was available. No such guarantee was established for this account, so the session used the permission-free fallback and makes no claim of a profiling-qualified host. The pod ran for under four minutes and was confirmed stopped after every captured file was hashed and retrieved.
+
+```text
+preflight outcome                                  result
+nvidia-smi -lgc (lock graphics clock)              exit 4: user lacks permission to change clocks
+clock-locked A4 timing                             not attempted; A4 stays UNDECIDED
+Nsight Compute smoke test                          skipped by the runner's version gate (no Nsight Systems in the image)
+Nsight Compute counters                            no new result; the earlier permission refusal is the only evidence
+five-run unlocked repeat                           not run; no new A4, A5 or A6 verdict is claimed
+```
+
+The Nsight Compute line needs care. The harness skipped its smoke test because the image did not contain a matching Nsight Systems, so this session neither confirms nor repeats the earlier counter-permission error. It simply did not test it.
+
+**The test ran on P1, with a four-byte workspace.** The harness gained a separate `capture_p1` object that repeats the two-stream test on P1 and leaves the original decode `capture` object and the evaluator untouched. Warm-up and capture checks ran as before; then two streams each issued fifty calls on the same plan, and both final outputs were compared with the serial result.
+
+```text
+                                   capture (D1, unchanged)   capture_p1 (P1, new)
+two-stream workspace bytes needed  0                         4
+two-stream test exercised          False                     True
+graph replay equals eager          True                      True
+plans/workspaces created in capture 0 / 0                    0 / 0
+two streams equal to serial        True                      True
+final-output mismatches            not applicable            0
+```
+
+The production build gives each (plan, stream) pair its own workspace allowance, so the two streams do not share memory. It passed, and the memory checker repeat reported zero errors. The same run also served twenty-six fixtures with no wrong outputs, errors or refusals, and the identity rows for all three shapes again showed equal bits, equal algorithm records and equal kernel sequences.
+
+**A deliberately unsafe build fails every time.** The exploratory binary changes one thing at build time: the workspace is keyed by plan alone, so both streams share one workspace allocation; the selected algorithm requires four bytes. It refuses to run any timing phase and labels its output as exploratory, and its results are not collector input. Ten independent processes each ran the same fifty-call, two-stream loop.
+
+```text
+control runs                                  10
+exit status                                   1 in all ten (stop rule triggered)
+final P1 element mismatches, each run         20709376 in all ten
+API calls OK / graph replay OK                True / True in all ten
+algorithm records equal to production         True in all ten
+```
+
+P1 has shape `M=2048, N=14336`, so the two output buffers contain `2 × 2048 × 14336 = 58720256` elements. The recorded 20709376 mismatches are about 35.27% of that combined total. The count does not identify which positions or which buffer were wrong. These are retained as failures and are not recast as completed runs.
+
+**What this shows and what it does not.** It shows that the two-stream test can fail on P1: the check is not passing vacuously, and the design rule that gives each (plan, stream) pair its own workspace is the difference between a pass and repeatable numerical failure for this algorithm on this device. The control demonstrates sensitivity to this particular defect, with partial output corruption in every run; it does not establish sensitivity to every rare or intermittent race. The harness records only an aggregate mismatch count, not whether the wrong elements were stale values or wrong results. It compares final outputs, not every intermediate call, and it covers one algorithm on one device. The registered criterion A7 is defined on D1, so this evidence is supplementary and A7 is not reclassified.
+
+**Still open:** a clock-locked rerun for A4, Nsight Compute counters on a host that permits them, the rematerialization help, tie and lose workloads, controlled first-call timing, the cold-L2 view and the `torch_bf16` arm. The first two require a host with documented clock/counter permissions and suitable profiling tools.
 
 ## 42.10 Listings
 
