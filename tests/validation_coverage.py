@@ -6,10 +6,10 @@ ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('coverage_manifest',ROOT/'tools/validation_manifest.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 manifest=module.load_manifest(ROOT)
-assert len(module.require_inputs(ROOT,'host'))==78
+assert len(module.require_inputs(ROOT,'host'))==82
 assert len(module.require_inputs(ROOT,'gpu'))==3
-assert len(module.require_inputs(ROOT,'pages'))==52
-assert len(module.require_inputs(ROOT,'sources'))==135
+assert len(module.require_inputs(ROOT,'pages'))==53
+assert len(module.require_inputs(ROOT,'sources'))==139
 checks=0
 with tempfile.TemporaryDirectory(prefix='hammer-coverage-regression-') as tmp:
  root=Path(tmp);(root/'tools').mkdir();(root/'bin').mkdir()
@@ -40,4 +40,4 @@ with tempfile.TemporaryDirectory(prefix='hammer-coverage-regression-') as tmp:
  rejected('verify_book.py','missing required diagram manifest')
  (root/'tools/diagram-manifest.json').write_text('[]')
  rejected('verify_book.py','empty diagram manifest')
-print(f'{checks} negative coverage cases passed; real manifest counts are 78 host / 3 CUDA / 52 pages / 135 sources.')
+print(f'{checks} negative coverage cases passed; real manifest counts are 82 host / 3 CUDA / 53 pages / 139 sources.')

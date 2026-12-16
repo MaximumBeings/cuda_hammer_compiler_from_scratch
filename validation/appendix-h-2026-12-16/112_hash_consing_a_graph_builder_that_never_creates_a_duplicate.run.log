@@ -1,0 +1,28 @@
+=== Appendix H.2: hash-consing ===
+
+Part A -- the same program, three ways:
+  written out, no sharing:             17 nodes
+  after Chapter 10's CSE pass:         13 nodes
+  built by the hash-consing builder:   12 nodes (17 lookups, 5 hits)
+
+Part B -- what the hash-consing builder produced:
+    %0 = Input   // a
+    %1 = Input   // b
+    %2 = Const 2   // two
+    %3 = Add   %0, %1   // p
+    %4 = Mul   %3, %2   // m1
+    %5 = ReLU  %4   // s1
+    %6 = Add   %5, %5   // both
+    %7 = Const 0   // zero
+    %8 = Const -0   // negzero
+    %9 = Add   %7, %8   // zz
+    %10 = Add   %3, %9   // rz
+    %11 = Add   %6, %10   // final
+
+Part C -- value at a=3, b=4 (hand-derived: 35):  raw 35, after CSE pass 35, hash-consed 35
+
+Part D -- the same 1000-deep chain built twice through one builder:
+  nodes after the first copy: 1001; after the second: 1001
+  lookups 2002, hits 1001; the two chains are the same node: yes
+
+self-check: confirmed

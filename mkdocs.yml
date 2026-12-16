@@ -126,6 +126,7 @@ nav:
       - "E. Profiling and Benchmarking": appendix/e-profiling-and-benchmarking-what-real-hardware-counters-show-that-a-clock-alone-cant.md
       - "F. From torch.compile and TVM's Python API to C++: A Rosetta Stone": appendix/f-from-torch-compile-and-tvms-python-api-to-c-a-rosetta-stone.md
       - "G. Reading the Trace Before You Tune: Graph Breaks, Break-Even and Nsight": appendix/g-reading-the-trace-before-you-tune-graph-breaks-break-even-and-nsight.md
+      - "H. Compiler Data Structures and Algorithms Primer": appendix/h-compiler-data-structures-and-algorithms-primer.md
 
 extra:
   social: []

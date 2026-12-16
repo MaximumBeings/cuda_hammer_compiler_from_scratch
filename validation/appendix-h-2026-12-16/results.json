@@ -1,0 +1,48 @@
+{
+  "local_date": "2026-12-16",
+  "captured_record_utc": "2026-12-16T21:49:56.637356+00:00",
+  "platform": "macOS-26.6-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "flags": [
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O1",
+    "-g",
+    "-fsanitize=address,undefined,float-cast-overflow",
+    "-fno-sanitize-recover=all"
+  ],
+  "drivers": [
+    {
+      "source": "docs/appendix/code/111_graph_representations_and_topological_order_kahn_dfs_and_counted_work.cpp",
+      "sha256": "83c29780dde072ba9274ca6f10462612210664b1daf5a670234872fc2bd8ec29",
+      "compile_exit": 0,
+      "execution_exit": 0,
+      "matches_displayed_output_exactly": true
+    },
+    {
+      "source": "docs/appendix/code/112_hash_consing_a_graph_builder_that_never_creates_a_duplicate.cpp",
+      "sha256": "6c2df027a47a27285f0c7dfd300d769831be250da9cb6ac743a12ff19af0c0a7",
+      "compile_exit": 0,
+      "execution_exit": 0,
+      "matches_displayed_output_exactly": true
+    },
+    {
+      "source": "docs/appendix/code/113_worklists_and_fixpoints_why_visiting_order_changes_the_work_but_not_the_answer.cpp",
+      "sha256": "b890982c6420f51a18e0e396da18cd1044cf5704349fbf795c132cf9dd9beb4e",
+      "compile_exit": 0,
+      "execution_exit": 0,
+      "matches_displayed_output_exactly": true
+    },
+    {
+      "source": "docs/appendix/code/114_scoped_symbol_tables_and_ssa_numbering_for_a_frontend_with_blocks.cpp",
+      "sha256": "dda4a956eae72ef12c0890ce21c5f5e9f038052aa71477d64a79a5aab68e3d34",
+      "compile_exit": 0,
+      "execution_exit": 0,
+      "matches_displayed_output_exactly": true
+    }
+  ],
+  "gpu_used": false
+}

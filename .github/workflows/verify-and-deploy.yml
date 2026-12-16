@@ -49,6 +49,7 @@ jobs:
         run: python tools/validate_host.py --jobs 3 --sanitize --log-dir validation/ci-host
       - name: Exercise deliberate compiler and numerical failures
         run: |
+          python tests/appendix_h_regressions.py
           python tests/foundations_regressions.py
           python tests/cases_regressions.py
           python tests/part7_safety_regressions.py

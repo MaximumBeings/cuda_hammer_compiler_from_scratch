@@ -1,0 +1,22 @@
+=== Appendix H.1: graph representations and topological order ===
+
+Part A -- seven nodes; `unused` is read by nobody:
+  Kahn, rescanning (Chapter 4):      a b t1 unused t2 t3 out
+  Kahn, with a users list:           a b t1 unused t2 t3 out
+  depth-first from `out`:            a b t1 t3 t2 out
+  all three orders independently validated: confirmed
+  Kahn orders cover 7 nodes; depth-first from `out` covers 6 (it never reaches `unused`)
+
+Part B -- counted work on a chain of N nodes (inputs inspected, not seconds):
+       N      rescanning      users list     depth-first
+     250           62250             498             249
+     500          249500             998             499
+    1000          999000            1998             999
+    2000         3998000            3998            1999
+  doubling N multiplies the rescanning work by about 4 and the users-list work by about 2
+
+Part C -- x reads y and y reads x:
+  Kahn with a users list emitted 0 of 2 nodes and reports valid: no
+  depth-first reports valid: no; grey path at the moment it noticed: y x y
+
+self-check: confirmed

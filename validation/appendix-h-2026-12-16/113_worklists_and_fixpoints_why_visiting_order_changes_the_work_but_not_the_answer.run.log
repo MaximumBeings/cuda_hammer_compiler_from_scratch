@@ -1,0 +1,21 @@
+=== Appendix H.3: worklists and fixpoints ===
+
+Part A -- cascade of 4 additions of one onto the constant 2, then out = x + y4:
+  sweeps, ascending ids          visits   6  rewrites 4  sweeps 2  result: add(x, 6)  (x=5 gives 11)
+  sweeps, descending ids         visits  15  rewrites 4  sweeps 5  result: add(x, 6)  (x=5 gives 11)
+  worklist, seeded ascending     visits   5  rewrites 4  sweeps 0  result: add(x, 6)  (x=5 gives 11)
+  worklist, seeded descending    visits   9  rewrites 4  sweeps 0  result: add(x, 6)  (x=5 gives 11)
+  all four strategies end in the same graph: yes
+
+Part B -- counted rule attempts (visits) as the cascade lengthens:
+      K    sweeps ascending   sweeps descending  worklist ascending  worklist descending
+    100           102 (2)          5151 (101)                 101                 201
+    200           202 (2)         20301 (201)                 201                 401
+    400           402 (2)         80601 (401)                 401                 801
+  (numbers in brackets are full sweeps, including the last one that finds nothing to change)
+
+Part C -- add(a, b) -> add(b, a) as a rewrite rule, worklist capped at 40 visits:
+  visits 40, rewrites 40, converged: no, nodes waiting in the worklist: 1
+  live Add/Mul/ReLU nodes: 1 (it never went down), final expression add(a, b)
+
+self-check: confirmed

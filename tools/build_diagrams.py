@@ -2,7 +2,7 @@
 """Build accessible 760-unit SVGs and idempotent embeds, excluding code fences."""
 from pathlib import Path
 import hashlib, html, json, re, textwrap
-from diagram_concepts import ROWS, APPENDICES
+from diagram_concepts import ROWS, APPENDICES, APPENDIX_SECTIONS
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'docs/images'
 BG='#0b2e63'; PANEL='#16457e'; BORDER='#5b83b5'; INK='#f5f4fa'; MUTED='#bdc9df'; ACCENT='#8ed5c4'
@@ -92,13 +92,13 @@ def build():
    blocks[h]=embed(page,f'{n}.{index+1}',asset,spec[0],spec[2]);records.append(str(asset[0].relative_to(ROOT/'docs')))
   page.write_text(inject(s,blocks))
  for page in sorted((ROOT/'docs/appendix').glob('*.md')):
-  letter=page.name[0].upper();s=page.read_text();hs=headings(s);h1=next(h for h in hs if h.startswith('# '));title=re.sub(r'^(?:Appendix )?[A-G][.:]?\s*(?:--)?\s*','',h1[2:])
+  letter=page.name[0].upper();s=page.read_text();hs=headings(s);h1=next(h for h in hs if h.startswith('# '));title=re.sub(r'^(?:Appendix )?[A-H][.:]?\s*(?:--)?\s*','',h1[2:])
   sections=[h for h in hs if re.match(r'^## '+letter+r'\.\d+\b',h)]
-  topics=[re.sub(r'^## [A-G]\.\d+\s*(?:--)?\s*','',h) for h in sections] or ['Review assumptions','Trace concrete examples','Compare with worked solutions']
+  topics=[re.sub(r'^## [A-H]\.\d+\s*(?:--)?\s*','',h) for h in sections] or ['Review assumptions','Trace concrete examples','Compare with worked solutions']
   asset=opener('openers/appendix-'+letter.lower(),title,'APPENDIX '+letter,topics)
   blocks={h1:embed(page,'appendix-'+letter,asset,title,'Appendix roadmap.')} ;records.append(str(asset[0].relative_to(ROOT/'docs')))
   for i,h in enumerate(sections):
-   base=APPENDICES[letter];spec=(topics[i],base[1],base[2]);asset=concept(f'concepts/{letter.lower()}-{i+1:02}',f'{letter}.{i+1}',spec)
+   base=APPENDICES[letter];spec=APPENDIX_SECTIONS.get(letter,{}).get(i+1,(topics[i],base[1],base[2]));asset=concept(f'concepts/{letter.lower()}-{i+1:02}',f'{letter}.{i+1}',spec)
    blocks[h]=embed(page,f'{letter}.{i+1}',asset,spec[0],spec[2]);records.append(str(asset[0].relative_to(ROOT/'docs')))
   page.write_text(inject(s,blocks))
  title='From a tensor graph to a validated implementation';b=text(32,38,'CUDA HAMMER / THE WHOLE BOOK',14,ACCENT,700)

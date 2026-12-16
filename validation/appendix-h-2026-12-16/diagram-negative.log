@@ -1,0 +1,4 @@
+PASS: removing the required Appendix H opener embed is rejected by the book verifier
+Checked 177 accessible deep-blue SVGs.
+Checked 53 pages, 139 source listings, 384 text blocks.
+images/openers/appendix-h.svg: required diagram is not embedded in any page

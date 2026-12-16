@@ -1,0 +1,42 @@
+=== Appendix H.4: scoped symbol tables and SSA numbering ===
+
+Part A -- what each statement did:
+  declare a     -> %0 (a) at depth 0
+  declare b     -> %1 (b) at depth 0
+  declare one   -> %2 (one) at depth 0
+  declare x     -> %3 (x) at depth 0
+  declare early -> %4 (early) at depth 0
+  open block (depth 1)
+  declare x     -> %5 (x.1) at depth 1
+  declare y     -> %6 (y) at depth 1
+  assign  x    : %5 -> %7 (x.2); the old node still exists
+  assign  b    : %1 -> %8 (b.1); the old node still exists
+  close block (depth 0), names declared inside it are gone
+  declare s     -> %9 (s) at depth 0
+  declare out   -> %10 (out) at depth 0
+
+Part B -- the graph (every node is built once and never changed):
+    %0 = Input   // a
+    %1 = Input   // b
+    %2 = Const 1   // one
+    %3 = Add   %0, %1   // x
+    %4 = Add   %1, %2   // early
+    %5 = Mul   %3, %2   // x.1
+    %6 = ReLU  %5   // y
+    %7 = Add   %5, %6   // x.2
+    %8 = Add   %1, %7   // b.1
+    %9 = Add   %3, %8   // s
+    %10 = Add   %9, %4   // out
+
+Part C -- at a=3, b=4 (hand-derived: out 30, outer x 7, outer b 18):
+  out = 30, x = 7 (x), b = 18 (b.1)
+
+Part D -- programs the frontend must reject:
+  name used after its block closed       -> line 5: undefined name 'y'
+  declared twice in one block            -> line 2: 'a' is already declared in this block
+  assignment to an undeclared name       -> line 2: assignment to undeclared name 'q'
+  block never closed                     -> block opened at line 2 is never closed
+  close with no open block               -> line 2: '}' with no block open
+  redeclaring a name in an inner block   -> accepted
+
+self-check: confirmed

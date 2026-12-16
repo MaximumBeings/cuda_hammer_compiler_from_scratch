@@ -146,4 +146,15 @@ APPENDICES = {
 'E':('Measure the resource the claim concerns','controlled workload|counters and elapsed time|qualified conclusion','Instrumentation overhead and target conditions belong in the record.'),
 'F':('Map concepts across interfaces','framework graph|fusion and schedule concepts|C++ teaching implementation','Related concepts do not imply identical implementation behavior.'),
 'G':('Read the recorded trace before tuning','compile and recompile logs|break-even from cold and warm starts|timeline first, kernel counters second','Counter access is a separate requirement from timeline tracing.'),
+'H':('Choose the structure the pass needs','graph with a users list|hash table over structural keys|worklist and scope stack','Counted operations support the comparisons; they are not timings.'),
+}
+
+# Section-specific contracts prevent appendix diagrams from repeating a generic flow.
+APPENDIX_SECTIONS = {
+ 'H': {
+  1: ('Graphs and topological order', 'producer edges|users list: one entry per input slot|Kahn ready queue or output-rooted DFS', 'DFS sees reachable cycles; Kahn checks the entire graph.'),
+  2: ('Hash-consing preserves structural identity', 'full operation and operand key|hash bucket plus equality check|reuse a Value or create a node', 'Keep full input names and constant bits; commutation is an explicit opt-in.'),
+  3: ('A worklist propagates local changes', 'pop a live node|apply a rule and redirect uses|enqueue affected readers and replacement', 'Prove a decreasing measure; rule-attempt counts exclude diagnostic scans.'),
+  4: ('Scopes resolve names before rebinding', 'enter scope or search outward|resolve RHS using current bindings|create a fresh SSA value and rebind', 'Closing a scope drops local names; straight-line blocks need no phi node.'),
+ }
 }

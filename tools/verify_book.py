@@ -6,14 +6,17 @@ from validation_manifest import CoverageError, require_inputs
 ROOT=Path(__file__).resolve().parents[1];DOCS=ROOT/'docs'
 def outside_code(text):return re.sub(r'^```[^\n]*\n.*?^```\s*$', '', text, flags=re.M|re.S)
 def check(site=None):
- errors=[];outputs=0
+ errors=[];outputs=0;embedded_images=set()
  try:
   pages=require_inputs(ROOT,'pages'); sources=require_inputs(ROOT,'sources')
  except CoverageError as ex:
   print('Coverage failure: '+str(ex)); return 1
  for p in pages:
-  s=p.read_text();plain=outside_code(s);headings=re.findall(r'^##\s+((?:\d+|[A-G])\.\d+)\b',plain,re.M)
+  s=p.read_text();plain=outside_code(s);headings=re.findall(r'^##\s+((?:\d+|[A-H])\.\d+)\b',plain,re.M)
   if len(headings)!=len(set(headings)):errors.append(f'{p.relative_to(ROOT)}: repeated numbered sections')
+  for image in re.findall(r'!\[[^\]]*\]\(([^)]+)\)',plain):
+   dest=urllib.parse.unquote(image.split('#')[0].split('?')[0])
+   if not re.match(r'^[a-zA-Z]+:',dest):embedded_images.add((p.parent/dest).resolve())
   for dest in re.findall(r'\]\(([^)]+)\)',plain):
    dest=urllib.parse.unquote(dest.split('#')[0].split('?')[0])
    if not dest or re.match(r'^[a-zA-Z]+:',dest) or dest.startswith('/'):continue
@@ -36,10 +39,11 @@ def check(site=None):
   assets=json.loads(manifest.read_text())
   if not isinstance(assets,list) or not assets or len(assets)!=len(set(assets)):
    print('Expected nonempty unique diagram manifest'); return 1
-  if len(assets)!=172:
-   print('Diagram coverage differs from the 172-figure book contract'); return 1
+  if len(assets)!=177:
+   print('Diagram coverage differs from the 177-figure book contract'); return 1
   for asset in assets:
    p=DOCS/asset
+   if p.resolve() not in embedded_images:errors.append(f'{asset}: required diagram is not embedded in any page')
    try:
     svg=ET.parse(p).getroot();assert svg.get('viewBox','').split()[2]=='760';assert svg.get('role')=='img'
     assert svg.find('{http://www.w3.org/2000/svg}title') is not None
