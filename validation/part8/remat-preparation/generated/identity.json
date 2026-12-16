@@ -1,0 +1,20 @@
+[
+  {
+    "workload": "remat_help",
+    "selected": "force",
+    "byte_identical": true,
+    "sha256": "aba1edaf149dcbb3340e5043826cc1191e8960f3ed1636a1431c76087ba63934"
+  },
+  {
+    "workload": "remat_tie",
+    "selected": "never",
+    "byte_identical": true,
+    "sha256": "d99aea73850d27fcf98ca7e8ecfc3ec7938a6337cde2391527f877381674a05f"
+  },
+  {
+    "workload": "remat_lose",
+    "selected": "never",
+    "byte_identical": true,
+    "sha256": "b878cdd6d87d826d4ead5f77842451b2cdac623ff1147711a4b89578498319be"
+  }
+]
