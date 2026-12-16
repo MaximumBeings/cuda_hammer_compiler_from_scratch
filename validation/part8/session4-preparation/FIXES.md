@@ -10,3 +10,5 @@
 No GPU has executed this preparation at the time of these commits. Frozen core/backend/evaluator and earlier verdicts remain unchanged.
 
 Image preparation amendment before GPU/data: the extra apt-install layer failed on an Ubuntu mirror checksum/size mismatch. No Sandbox ID or GPU allocation resulted. Removed the unnecessary layer; use existing development tools and source upload if git is absent. No test or criterion changed.
+
+Environment adaptation before tests: the base image has g++, nvcc and Torch but no git. Upload a git archive of the pushed commit plus its full SHA in source-commit.txt; the runner reads that manifest when git is absent. No package is installed and no benchmark/checker logic changes.

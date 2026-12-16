@@ -5,7 +5,7 @@ import datetime,json,os,re,shutil,subprocess,sys,time
 from preflight import should_smoke
 repo=Path(sys.argv[1]).resolve();base=repo.parent;prep=repo/'validation/part8/session4-preparation';code=repo/'docs/part8/code';out=repo/'validation/part8/results/h100-session4';out.mkdir(parents=True,exist_ok=True)
 env=dict(os.environ,CUDA_MODULE_LOADING='EAGER');env.pop('HAMMER_PROFILE_RANGES',None)
-core=min(os.sched_getaffinity(0));status={'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip(),'provider':'Modal (explicit user steering)','budget_usd':10,'lifetime_limit_seconds':2700,'cpu_limit':4,'memory_limit_mib':16384,'stages':{},'remat':'DEFERRED before data; no emitted GPU plans or ratios','firstcall_and_coldl2_descriptive':True}
+core=min(os.sched_getaffinity(0));status={'source_commit':(subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip() if shutil.which('git') else (base/'source-commit.txt').read_text().strip()),'provider':'Modal (explicit user steering)','budget_usd':10,'lifetime_limit_seconds':2700,'cpu_limit':4,'memory_limit_mib':16384,'stages':{},'remat':'DEFERRED before data; no emitted GPU plans or ratios','firstcall_and_coldl2_descriptive':True}
 def run(label,args,required=True,clean=False,timeout=600):
  p=out/label;p.parent.mkdir(parents=True,exist_ok=True);args=list(map(str,args))
  with (out/'commands.jsonl').open('a') as f:f.write(json.dumps({'label':label,'argv':args,'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'scrubbed':clean})+'\n')
