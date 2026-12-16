@@ -7,7 +7,7 @@ p=argparse.ArgumentParser();p.add_argument('action',choices=['create','status','
 if a.action=='create':
  if STATE.exists():raise RuntimeError('state already exists; inspect it before creating another sandbox')
  if not a.commit:raise RuntimeError('pushed Stage 0 commit required')
- image=modal.Image.from_registry('pytorch/pytorch:2.8.0-cuda12.8-cudnn9-devel',add_python='3.11').apt_install('git','g++')
+ image=modal.Image.from_registry('pytorch/pytorch:2.8.0-cuda12.8-cudnn9-devel',add_python='3.11')
  app=modal.App.lookup('hammer-session4-20261216',create_if_missing=True)
  requested=datetime.datetime.now(datetime.timezone.utc).isoformat()
  with modal.enable_output():sb=modal.Sandbox.create('sleep','2700',app=app,image=image,gpu='H100!',cpu=(4,4),memory=(16384,16384),timeout=2700,secrets=[],include_oidc_identity_token=False)

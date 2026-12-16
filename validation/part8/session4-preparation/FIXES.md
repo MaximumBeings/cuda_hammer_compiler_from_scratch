@@ -8,3 +8,5 @@
 1f: NCU smoke eligibility depends on ncu alone; paired version check retained only for paired tools. Profile workflow requires pushed unprofiled receipt.
 
 No GPU has executed this preparation at the time of these commits. Frozen core/backend/evaluator and earlier verdicts remain unchanged.
+
+Image preparation amendment before GPU/data: the extra apt-install layer failed on an Ubuntu mirror checksum/size mismatch. No Sandbox ID or GPU allocation resulted. Removed the unnecessary layer; use existing development tools and source upload if git is absent. No test or criterion changed.
