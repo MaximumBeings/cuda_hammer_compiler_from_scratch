@@ -1,0 +1,21 @@
+/new/remat_registry.cuh(61): error: namespace "remat_help_force" has no member "hammer_run_remat_help_selected"
+  {"remat_help_force","remat_help","force",0,2,5.0,4,names_remat_help_force,kind_remat_help_force,scales_remat_help_force,remat_help_force::hammer_run_remat_help_selected},
+                                                                                                                                            ^
+
+/new/remat_registry.cuh(65): error: namespace "remat_tie_never" has no member "hammer_run_remat_tie_selected"
+  {"remat_tie_never","remat_tie","never",0,3,7.0,6,names_remat_tie_never,kind_remat_tie_never,scales_remat_tie_never,remat_tie_never::hammer_run_remat_tie_selected},
+                                                                                                                                      ^
+
+/new/remat_registry.cuh(66): error: namespace "remat_lose_never" has no member "hammer_run_remat_lose_selected"
+  {"remat_lose_never","remat_lose","never",0,3,8.0,7,names_remat_lose_never,kind_remat_lose_never,scales_remat_lose_never,remat_lose_never::hammer_run_remat_lose_selected}
+                                                                                                                                            ^
+
+/r/validation/part8/remat-preparation/bench_remat.cu(12): error: cannot deduce "auto" type
+   const auto* plans=hand?remat_hand_plans:remat_plans;int count=hand?remat_hand_num_plans:remat_num_plans;
+         ^
+
+/r/validation/part8/remat-preparation/bench_remat.cu(22): error: namespace "std" has no member "setprecision"
+   constexpr long long n=1LL<<26;std::ostringstream rows;rows<<std::setprecision(17);bool comma=false;
+                                                                    ^
+
+5 errors detected in the compilation of "/r/validation/part8/remat-preparation/bench_remat.cu".

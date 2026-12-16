@@ -1,0 +1,45 @@
+CAUGHT force flag ignored
+  1 edits, exit 2, test rejection/wrong output: independent reference, interpreter, 3 kernels, 7 floats
+PASS remat_tie/auto inputs full-size, independent reference, interpreter, 3 kernels, 7 floats
+
+CAUGHT never silently becomes auto
+  1 edits, exit 2, test rejection/wrong output: dependent reference, interpreter, 2 kernels, 5 floats
+PASS remat_help/force inputs full-size, independent reference, interpreter, 2 kernels, 5 floats
+
+CAUGHT tie d declared scalar
+  1 edits, exit 5, test rejection/wrong output: FAIL model contract: remat boundary input must be full-size: d
+CAUGHT lose e declared scalar
+  1 edits, exit 5, test rejection/wrong output: FAIL model contract: remat boundary input must be full-size: e
+CAUGHT scalar guard removed
+  1 edits, exit 4, test rejection/wrong output: dependent reference, interpreter, 2 kernels, 5 floats
+PASS remat_help/never inputs full-size, independent reference, interpreter, 3 kernels, 7 floats
+
+CAUGHT CLI force silently parsed as auto
+  1 edits, exit 1, test rejection/wrong output:     if d['kernels']!=(2 if expected_recompute else 3) or d['floats_per_element']!=expected_traffic:raise RuntimeError('wrong mode selection/traffic: '+w+'/'+policy) | RuntimeError: wrong mode selection/traffic: remat_tie/force
+CAUGHT canonical symbol depends on policy
+  1 edits, exit 1, test rejection/wrong output:     if a!=b:raise RuntimeError('auto source differs from '+selected+': '+w) | RuntimeError: auto source differs from force: remat_help
+CAUGHT byte identity comparator disabled
+  1 edits, exit 1, test rejection/wrong output: AssertionError: RuntimeError not raised | FAILED (failures=1)
+CAUGHT help upper band widened
+  1 edits, exit 1, test rejection/wrong output: AssertionError: Lists differ: ['inside', 'outside', 'outside'] != ['outside', 'outside', 'outside'] | FAILED (failures=2)
+CAUGHT force bypasses clone budget
+  1 edits, exit 1, test rejection/wrong output: force bypassed a legality bound
+CAUGHT force bypasses cone size
+  1 edits, exit 1, test rejection/wrong output: force bypassed a legality bound
+CAUGHT help recompute output term dropped
+  1 edits, exit 1, test rejection/wrong output: remat_help_force n=259 interpreter+double FAIL 2.743e-01 2.743e-01 | remat_help_force n=4099 interpreter+double FAIL 5.531e-02 5.531e-02
+CAUGHT tie forced reduction contributes zero
+  2 edits, exit 1, test rejection/wrong output: remat_tie_force n=4096 interpreter+double FAIL 1.010e+00 1.010e+00 | remat_tie_force n=4099 interpreter+double FAIL 1.010e+00 1.010e+00
+CAUGHT lose forced d*e contribution dropped
+  1 edits, exit 1, test rejection/wrong output: remat_lose_force n=256 interpreter+double FAIL 3.883e-02 3.883e-02 | remat_lose_force n=4096 interpreter+double FAIL 8.993e-01 8.993e-01
+CAUGHT help materialised final vector skipped
+  3 edits, exit 1, test rejection/wrong output: remat_help_never n=256 interpreter+double FAIL inf inf | remat_help_never n=4096 interpreter+double FAIL inf inf
+CAUGHT tie materialised sum dropped
+  2 edits, exit 1, test rejection/wrong output: remat_tie_never n=4096 interpreter+double FAIL 1.010e+00 1.010e+00 | remat_tie_never n=4099 interpreter+double FAIL 1.010e+00 1.010e+00
+CAUGHT lose materialised scalar tail skipped
+  3 edits, exit 1, test rejection/wrong output: remat_lose_never n=259 interpreter+double FAIL inf inf | remat_lose_never n=4099 interpreter+double FAIL inf inf
+CAUGHT hand recompute ignores d
+  1 edits, exit 1, test rejection/wrong output: remat_tie_hand_force n=4096 interpreter+double FAIL 9.173e-01 9.173e-01 | remat_tie_hand_force n=4099 interpreter+double FAIL 9.162e-01 9.162e-01
+CAUGHT hand materialised output ignores intermediate
+  1 edits, exit 1, test rejection/wrong output: remat_lose_hand_never n=4096 interpreter+double FAIL 3.066e-01 3.066e-01 | remat_lose_hand_never n=4099 interpreter+double FAIL 2.862e-01 2.862e-01
+19 new mutations; 19 caught; 0 only by crash/timeout; 0 missed; 0 errors

@@ -1,0 +1,10 @@
+PASS remat_help/auto inputs full-size, independent reference, interpreter, 2 kernels, 5 floats
+PASS remat_help/force inputs full-size, independent reference, interpreter, 2 kernels, 5 floats
+PASS remat_help/never inputs full-size, independent reference, interpreter, 3 kernels, 7 floats
+PASS remat_tie/auto inputs full-size, independent reference, interpreter, 3 kernels, 7 floats
+PASS remat_tie/force inputs full-size, independent reference, interpreter, 2 kernels, 7 floats
+PASS remat_tie/never inputs full-size, independent reference, interpreter, 3 kernels, 7 floats
+PASS remat_lose/auto inputs full-size, independent reference, interpreter, 3 kernels, 8 floats
+PASS remat_lose/force inputs full-size, independent reference, interpreter, 2 kernels, 9 floats
+PASS remat_lose/never inputs full-size, independent reference, interpreter, 3 kernels, 8 floats
+9 plan model cases; 9 scalar slips rejected

@@ -1,0 +1,311 @@
+[
+  {
+    "name": "verify_book",
+    "argv": [
+      "python3",
+      "tools/verify_book.py"
+    ],
+    "exit": 0,
+    "seconds": 0.8751859664916992
+  },
+  {
+    "name": "verify_part8",
+    "argv": [
+      "python3",
+      "tools/verify_part8.py"
+    ],
+    "exit": 0,
+    "seconds": 1.0526809692382812
+  },
+  {
+    "name": "validation_coverage",
+    "argv": [
+      "python3",
+      "tests/validation_coverage.py"
+    ],
+    "exit": 0,
+    "seconds": 1.755507230758667
+  },
+  {
+    "name": "publication_regressions",
+    "argv": [
+      "python3",
+      "tests/publication_regressions.py"
+    ],
+    "exit": 0,
+    "seconds": 0.18296003341674805
+  },
+  {
+    "name": "test_part8_evidence",
+    "argv": [
+      "python3",
+      "tests/test_part8_evidence.py"
+    ],
+    "exit": 0,
+    "seconds": 7.172966957092285
+  },
+  {
+    "name": "foundations_regressions",
+    "argv": [
+      "python3",
+      "tests/foundations_regressions.py"
+    ],
+    "exit": 0,
+    "seconds": 34.79975914955139
+  },
+  {
+    "name": "lt-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "/private/tmp/hammer-stableclock-20261212/docs/part8/code/124_lt_self_test.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/lt"
+    ],
+    "exit": 0,
+    "seconds": 14.615542888641357
+  },
+  {
+    "name": "lt-selftest",
+    "argv": [
+      "/private/tmp/remat-final-verify/lt"
+    ],
+    "exit": 0,
+    "seconds": 2.6659157276153564
+  },
+  {
+    "name": "generator-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/generator.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/generator"
+    ],
+    "exit": 0,
+    "seconds": 30.262762784957886
+  },
+  {
+    "name": "heldout",
+    "argv": [
+      "/private/tmp/hammer-followup-preflight/codegen-asan",
+      "--out",
+      "/private/tmp/remat-final-verify/legacy",
+      "--v1-sizes",
+      "256,259,4096,4099"
+    ],
+    "exit": 0,
+    "seconds": 0.4623539447784424
+  },
+  {
+    "name": "generate-nine",
+    "argv": [
+      "python3",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/build_registry.py",
+      "--generator",
+      "/private/tmp/remat-final-verify/generator",
+      "--out",
+      "/private/tmp/remat-final-verify/generated"
+    ],
+    "exit": 0,
+    "seconds": 0.8074491024017334
+  },
+  {
+    "name": "generate-hands",
+    "argv": [
+      "python3",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/build_hand_registry.py",
+      "--out",
+      "/private/tmp/remat-final-verify/generated"
+    ],
+    "exit": 0,
+    "seconds": 0.08631610870361328
+  },
+  {
+    "name": "workloads-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/workloads_test.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/workloads"
+    ],
+    "exit": 0,
+    "seconds": 39.71586799621582
+  },
+  {
+    "name": "workloads",
+    "argv": [
+      "/private/tmp/remat-final-verify/workloads"
+    ],
+    "exit": 0,
+    "seconds": 0.7161827087402344
+  },
+  {
+    "name": "models-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/models_test.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/models"
+    ],
+    "exit": 0,
+    "seconds": 38.41312599182129
+  },
+  {
+    "name": "models",
+    "argv": [
+      "/private/tmp/remat-final-verify/models"
+    ],
+    "exit": 0,
+    "seconds": 0.7464709281921387
+  },
+  {
+    "name": "legality-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/legality_test.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/legality"
+    ],
+    "exit": 0,
+    "seconds": 19.475291967391968
+  },
+  {
+    "name": "legality",
+    "argv": [
+      "/private/tmp/remat-final-verify/legality"
+    ],
+    "exit": 0,
+    "seconds": 0.8758251667022705
+  },
+  {
+    "name": "timing-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/timing_test.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/timing"
+    ],
+    "exit": 0,
+    "seconds": 3.123434066772461
+  },
+  {
+    "name": "timing",
+    "argv": [
+      "/private/tmp/remat-final-verify/timing"
+    ],
+    "exit": 0,
+    "seconds": 0.40432119369506836
+  },
+  {
+    "name": "shim-build",
+    "argv": [
+      "c++",
+      "-std=c++17",
+      "-O1",
+      "-pthread",
+      "-D_GLIBCXX_ASSERTIONS",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all",
+      "-I/private/tmp/hammer-stableclock-20261212/docs/part8/code",
+      "-I/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation",
+      "-I/private/tmp/remat-final-verify/generated",
+      "-I/private/tmp/remat-final-verify/legacy",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/shim_test.cc",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/interpreter.cc",
+      "-o",
+      "/private/tmp/remat-final-verify/shim"
+    ],
+    "exit": 0,
+    "seconds": 63.36427092552185
+  },
+  {
+    "name": "shim",
+    "argv": [
+      "/private/tmp/remat-final-verify/shim"
+    ],
+    "exit": 0,
+    "seconds": 11.962836027145386
+  },
+  {
+    "name": "cli",
+    "argv": [
+      "python3",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/test_cli.py",
+      "--generator",
+      "/private/tmp/remat-final-verify/generator"
+    ],
+    "exit": 0,
+    "seconds": 0.9277281761169434
+  },
+  {
+    "name": "identity",
+    "argv": [
+      "python3",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/test_identity.py"
+    ],
+    "exit": 0,
+    "seconds": 0.23406386375427246
+  },
+  {
+    "name": "evaluator",
+    "argv": [
+      "python3",
+      "/private/tmp/hammer-stableclock-20261212/validation/part8/remat-preparation/test_evaluator.py"
+    ],
+    "exit": 0,
+    "seconds": 0.13750195503234863
+  },
+  {
+    "name": "mkdocs",
+    "argv": [
+      "/private/tmp/hammer-docs-20261212/bin/python",
+      "-m",
+      "mkdocs",
+      "build",
+      "--strict"
+    ],
+    "exit": 0,
+    "seconds": 84.87334823608398
+  }
+]

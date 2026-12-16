@@ -1,0 +1,12 @@
+{
+  "baseline_commit": "3581b85",
+  "all_chapters_and_earlier_evidence_unchanged": true,
+  "sha256": {
+    "docs/part8/code/110_hammer_bench_codegen.cc": "65d7c1557e04350887672b2524d5be57dabc68c6eb47476e1aa62b0b6049abdf",
+    "docs/part8/code/111_bench_cuda.cu": "3d95e2f6ceb19633ebc5446f319d9a47a3e41c44acaeab87e39303cff70c93e8",
+    "docs/part8/code/hand_kernels.cuh": "18ffd92979c8e48efd741422423fd7ab2e6a9d3f02b3519bb891fb1b080b3e50",
+    "docs/part8/code/hammer_core.hpp": "6081f46d6f1dfb81e5c6ea6c51a3ca6d4ff03f89cec99d1831a0884f0cdc36ec",
+    "docs/part8/code/hammer_backend_v1.hpp": "bb5dc4ac2a21360ae8e9e73748c4526f10d97209e631ac94f0ac9fb882948bc6",
+    "docs/part8/code/117_collect_results.py": "b06bd258adff6b7728a6b6fccf427270a3fa805112895dd0d59322a36e89ea0b"
+  }
+}
