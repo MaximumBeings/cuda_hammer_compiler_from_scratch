@@ -1,0 +1,10 @@
+# Session 4 preparation — December 16, 2026
+
+1a: Remat help/tie/lose GPU arms deferred explicitly before data. No ratios or verdicts claimed. Rental eligibility instead requires both first-call and cold-L2 arms, as permitted by the attached request.
+1b: Added observed backend boundaries and cache/allocation tests; no production backend changes.
+1c: Added first-call and matched rotated-weight/cache-view harness, compiling sm_90 with CUDA 12.8.93; bare dispatcher used for timing, frozen reference and algorithm identity gate measurements.
+1d: Added descriptive Torch BF16 context, native frozen reference bridge, NaN/exact checks, and four new mutation checks (all caught). Reduced precision reductions disabled; Python overhead included.
+1e: Added pre-run Modal plan, bounded single Sandbox controller and staged runner. No chapter numbers or old evidence changed. Full original mutation suite: 86/86 caught. Foundations regressions, dispatcher self-test, held-out generation and book checks pass locally.
+1f: NCU smoke eligibility depends on ncu alone; paired version check retained only for paired tools. Profile workflow requires pushed unprofiled receipt.
+
+No GPU has executed this preparation at the time of these commits. Frozen core/backend/evaluator and earlier verdicts remain unchanged.
