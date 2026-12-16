@@ -1,0 +1,3 @@
+PASS: first key creates one plan/workspace; cache hits and second-stream allocation remain distinguishable (CPU only)
+PASS: same frozen tolerance/exact reference accepts correct BF16, rejects NaN and wrong output
+PASS: observer, frozen reference, torch rejection path, and NCU-only smoke eligibility (CPU only)

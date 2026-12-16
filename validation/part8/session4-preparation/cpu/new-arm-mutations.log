@@ -1,0 +1,5 @@
+CAUGHT missing create boundary exit 2
+CAUGHT missing workspace boundary exit 2
+CAUGHT missing submission boundary exit 2
+CAUGHT unobserved NaN outside sampled positions exit 6
+4 new-arm mutations, 4 caught, 0 missed
