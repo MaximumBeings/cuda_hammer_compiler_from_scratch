@@ -1,0 +1,7 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 482 (/tmp/hammer-remat/profile-help)
+exploratory profile only: remat_help_force; no timing verdict; launch=0 sync=0
+==PROF== Disconnected from process 482
+"ID","Process ID","Process Name","Host Name","Kernel Name","Context","Stream","Block Size","Grid Size","Device","CC","Section Name","Metric Name","Metric Unit","Metric Value"
+"0","482","profile-help","127.0.0.1","k_remat_help_selected_s_lane4(const float *, const float *, float *, long long)","1","7","(256, 1, 1)","(792, 1, 1)","0","9.0","Command line profiler metrics","dram__bytes_read.sum","byte","536892672"
+"0","482","profile-help","127.0.0.1","k_remat_help_selected_s_lane4(const float *, const float *, float *, long long)","1","7","(256, 1, 1)","(792, 1, 1)","0","9.0","Command line profiler metrics","dram__bytes_write.sum","byte","2092032"

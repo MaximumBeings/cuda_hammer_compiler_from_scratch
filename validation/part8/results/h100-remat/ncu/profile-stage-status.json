@@ -1,0 +1,25 @@
+{
+  "phase": "profile",
+  "source_commit": "7e9ad30af02b35f6fad723a7f22bdf59810f2743",
+  "scrubbed_environment_keys": [
+    "CUDA_MODULE_LOADING",
+    "HOME",
+    "LD_LIBRARY_PATH",
+    "PATH",
+    "TZ"
+  ],
+  "clock_lock_attempted": false,
+  "commands": {
+    "ncu/version": 0,
+    "ncu/smoke": 0,
+    "ncu/help-force": 0,
+    "ncu/help-never": 0,
+    "ncu/state-after": 0
+  },
+  "started_utc": "2026-12-17T00:55:53.646370+00:00",
+  "unprofiled_evidence_commit": "0315671",
+  "smoke_exit": 0,
+  "counter_permission_refused": false,
+  "complete": true,
+  "finished_utc": "2026-12-17T00:56:01.005124+00:00"
+}

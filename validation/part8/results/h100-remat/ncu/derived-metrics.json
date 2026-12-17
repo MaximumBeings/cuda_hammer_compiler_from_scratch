@@ -1,0 +1,24 @@
+[
+  {
+    "capture": "help-force",
+    "kernel": "k_remat_help_selected_s_lane4(const float *, const float *, float *, long long)",
+    "launch_id": "0",
+    "metrics_bytes": {
+      "dram__bytes_read.sum": 536892672,
+      "dram__bytes_write.sum": 2092032
+    },
+    "exploratory_only": true,
+    "whole_plan_traffic": false
+  },
+  {
+    "capture": "help-never",
+    "kernel": "k_remat_help_selected_t_lane4(const float *, const float *, float *, long long)",
+    "launch_id": "0",
+    "metrics_bytes": {
+      "dram__bytes_read.sum": 536889088,
+      "dram__bytes_write.sum": 254744064
+    },
+    "exploratory_only": true,
+    "whole_plan_traffic": false
+  }
+]

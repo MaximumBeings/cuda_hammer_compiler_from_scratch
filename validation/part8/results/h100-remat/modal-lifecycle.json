@@ -1,0 +1,39 @@
+{
+  "id": "sb-M9DGYXG0RznbJJRw8HdFOb",
+  "requested_utc": "2026-12-17T00:50:52.356963+00:00",
+  "created_utc": "2026-12-17T00:50:52.693059+00:00",
+  "commit": "7e9ad30",
+  "gpu": "H100!",
+  "timeout_seconds": 2700,
+  "cpu_limit": 4,
+  "memory_limit_mib": 16384,
+  "budget_usd": 10,
+  "terminated_utc": "2026-12-17T01:03:36.760054+00:00",
+  "exit_code": 137,
+  "terminate_result": 137,
+  "app_stop": {
+    "app_name": "hammer-remat-20261216",
+    "app_id": "ap-K4NQ7POrTnYr9hdUivFEyB",
+    "stop_exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "stop_utc": "2026-12-17T01:04:46.023995+00:00",
+    "initial_noninteractive_attempt": {
+      "app_name": "hammer-remat-20261216",
+      "app_id": "ap-K4NQ7POrTnYr9hdUivFEyB",
+      "stop_exit": 1,
+      "stdout": "Are you sure you want to stop App 'ap-K4NQ7POrTnYr9hdUivFEyB'? No containers are currently running. [y/N]: \n",
+      "stderr": "Aborted: no interactive terminal detected. Rerun with --yes (-y) to skip confirmation.\n",
+      "stop_utc": "2026-12-17T01:04:33.444840+00:00"
+    }
+  },
+  "observed_lifetime_seconds_upper": 764.403091,
+  "rounded_runtime_compute_cost_usd_bound": 1.135992,
+  "runtime_rate_usd_per_second_upper": 0.0014563999999999998,
+  "invoice_checked": false,
+  "pricing_source": "https://modal.com/pricing",
+  "unprofiled_commit_before_all_profilers": "0315671",
+  "unprofiled_archive_sha256": "d229a0716668fc4850f4ad5ac8dab1d62a2d083b9d30d06cec73c7314870d508",
+  "profile_archive_sha256": "6883bd795e0fea7ed88c3053221748cf70070f16450a1b736d0e897f9aa4dd48",
+  "raw_files_verified_before_termination": 137
+}
