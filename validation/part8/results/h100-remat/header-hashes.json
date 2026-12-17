@@ -1,0 +1,14 @@
+{
+  "all_nine_match_committed": true,
+  "sha256": {
+    "auto/hammer_remat_help_selected.cuh": "aba1edaf149dcbb3340e5043826cc1191e8960f3ed1636a1431c76087ba63934",
+    "auto/hammer_remat_tie_selected.cuh": "d99aea73850d27fcf98ca7e8ecfc3ec7938a6337cde2391527f877381674a05f",
+    "auto/hammer_remat_lose_selected.cuh": "b878cdd6d87d826d4ead5f77842451b2cdac623ff1147711a4b89578498319be",
+    "force/hammer_remat_help_selected.cuh": "aba1edaf149dcbb3340e5043826cc1191e8960f3ed1636a1431c76087ba63934",
+    "force/hammer_remat_tie_selected.cuh": "28b8b0b9835beb8f14494e81e505e4054d26ac0eee9be430559d360021f3e9db",
+    "force/hammer_remat_lose_selected.cuh": "dc83b34e3c14f53935693daf0ea6dab26cc2cf222d4ba39d2cdc32694592c8bf",
+    "never/hammer_remat_help_selected.cuh": "86a924830958a0f7b8a3ec93ba435f18e22a69047afbcc49a07df20b20bbd89a",
+    "never/hammer_remat_tie_selected.cuh": "d99aea73850d27fcf98ca7e8ecfc3ec7938a6337cde2391527f877381674a05f",
+    "never/hammer_remat_lose_selected.cuh": "b878cdd6d87d826d4ead5f77842451b2cdac623ff1147711a4b89578498319be"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "retrieved_utc": "2026-12-17T00:54:01.034277+00:00",
+  "all_five_files_verified_before_hands": true,
+  "sha256": {
+    "remat-pairs.json": "4b06d715c81b4e4f05c009b538884de49fb1769a9582d95d815ccba3c2c0eb6e",
+    "primary.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "primary.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "evaluator.log": "57c2af934184ebe7d6f62db40b0672113d7e6cc881595a11885fb59611e20a30",
+    "evaluator-input.json": "27548f279bb0ddbbe611646ba07a5520bcf90f8dd8ca231c3e4f151b447aa636"
+  }
+}

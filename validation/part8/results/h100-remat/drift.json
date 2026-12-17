@@ -1,0 +1,162 @@
+{
+  "descriptive_only": true,
+  "trimmed_rounds": 0,
+  "reweighted_rounds": 0,
+  "clock_log_timezone": "UTC",
+  "invalid_clock_rows": [],
+  "rows": [
+    {
+      "file": "remat-pairs.json",
+      "workload": "remat_help",
+      "system": "hammer",
+      "start_unix_us": 1797468794550583,
+      "end_unix_us": 1797468794670096,
+      "clock_samples": 1,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 0.698581492319359,
+      "last_25_ratio_median": 0.6976046200390887,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs.json",
+      "workload": "remat_tie",
+      "system": "hammer",
+      "start_unix_us": 1797468797675853,
+      "end_unix_us": 1797468797811401,
+      "clock_samples": 1,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 0.97700667972748,
+      "last_25_ratio_median": 0.9765114036548315,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs.json",
+      "workload": "remat_lose",
+      "system": "hammer",
+      "start_unix_us": 1797468802282257,
+      "end_unix_us": 1797468802443579,
+      "clock_samples": 1,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 1.0884493677896203,
+      "last_25_ratio_median": 1.0890560257411497,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs-hands.json",
+      "workload": "remat_help",
+      "system": "hammer",
+      "start_unix_us": 1797468868939749,
+      "end_unix_us": 1797468869059750,
+      "clock_samples": 2,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 0.7002087777255996,
+      "last_25_ratio_median": 0.7002930553263973,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs-hands.json",
+      "workload": "remat_tie",
+      "system": "hammer",
+      "start_unix_us": 1797468872079041,
+      "end_unix_us": 1797468872214883,
+      "clock_samples": 1,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 0.9763959334978088,
+      "last_25_ratio_median": 0.976052425584817,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs-hands.json",
+      "workload": "remat_lose",
+      "system": "hammer",
+      "start_unix_us": 1797468876674068,
+      "end_unix_us": 1797468876835635,
+      "clock_samples": 2,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 1.0894910339341164,
+      "last_25_ratio_median": 1.0902773065221179,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs-hands.json",
+      "workload": "remat_help",
+      "system": "hand",
+      "start_unix_us": 1797468894811754,
+      "end_unix_us": 1797468894936552,
+      "clock_samples": 2,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 0.7033444153204561,
+      "last_25_ratio_median": 0.7031272505596032,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs-hands.json",
+      "workload": "remat_tie",
+      "system": "hand",
+      "start_unix_us": 1797468898026670,
+      "end_unix_us": 1797468898168290,
+      "clock_samples": 2,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 0.9335606804815162,
+      "last_25_ratio_median": 0.9342463721351898,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    },
+    {
+      "file": "remat-pairs-hands.json",
+      "workload": "remat_lose",
+      "system": "hand",
+      "start_unix_us": 1797468902739776,
+      "end_unix_us": 1797468902906876,
+      "clock_samples": 1,
+      "sm_mhz_median": 1980.0,
+      "sm_mhz_min": 1980.0,
+      "sm_mhz_max": 1980.0,
+      "first_25_ratio_median": 1.0538454781993123,
+      "last_25_ratio_median": 1.0536978783555995,
+      "rounds_included": 50,
+      "throttle_masks": [
+        "0x0000000000000000"
+      ]
+    }
+  ]
+}

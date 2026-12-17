@@ -1,0 +1,831 @@
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function '_ZN16remat_help_never29k_remat_help_selected_y_lane4EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_help_never29k_remat_help_selected_y_lane4EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 0 barriers
+ptxas info    : Compile time = 11.756 ms
+ptxas info    : Compiling entry function '_ZN16remat_help_never29k_remat_help_selected_y_lane1EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_help_never29k_remat_help_selected_y_lane1EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.448 ms
+ptxas info    : Compiling entry function '_ZN16remat_help_never29k_remat_help_selected_s_lane4EPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_help_never29k_remat_help_selected_s_lane4EPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.232 ms
+ptxas info    : Compiling entry function '_ZN16remat_help_never29k_remat_help_selected_s_lane1EPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_help_never29k_remat_help_selected_s_lane1EPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.273 ms
+ptxas info    : Compiling entry function '_ZN16remat_help_never29k_remat_help_selected_t_lane4EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_help_never29k_remat_help_selected_t_lane4EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 9.058 ms
+ptxas info    : Compiling entry function '_ZN16remat_help_never29k_remat_help_selected_t_lane1EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_help_never29k_remat_help_selected_t_lane1EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.132 ms
+ptxas info    : Compiling entry function '_ZN16remat_lose_force29k_remat_lose_selected_y_lane4EPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_lose_force29k_remat_lose_selected_y_lane4EPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 0 barriers
+ptxas info    : Compile time = 12.314 ms
+ptxas info    : Compiling entry function '_ZN16remat_lose_force29k_remat_lose_selected_y_lane1EPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_lose_force29k_remat_lose_selected_y_lane1EPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers
+ptxas info    : Compile time = 9.907 ms
+ptxas info    : Compiling entry function '_ZN16remat_lose_force29k_remat_lose_selected_s_lane4EPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_lose_force29k_remat_lose_selected_s_lane4EPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 13.078 ms
+ptxas info    : Compiling entry function '_ZN16remat_lose_force29k_remat_lose_selected_s_lane1EPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN16remat_lose_force29k_remat_lose_selected_s_lane1EPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 11.142 ms
+ptxas info    : Compiling entry function '_ZN15remat_tie_force28k_remat_tie_selected_y_lane4EPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_tie_force28k_remat_tie_selected_y_lane4EPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 44 registers, used 0 barriers
+ptxas info    : Compile time = 10.443 ms
+ptxas info    : Compiling entry function '_ZN15remat_tie_force28k_remat_tie_selected_y_lane1EPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_tie_force28k_remat_tie_selected_y_lane1EPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.046 ms
+ptxas info    : Compiling entry function '_ZN15remat_tie_force28k_remat_tie_selected_s_lane4EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_tie_force28k_remat_tie_selected_s_lane4EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 11.872 ms
+ptxas info    : Compiling entry function '_ZN15remat_tie_force28k_remat_tie_selected_s_lane1EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_tie_force28k_remat_tie_selected_s_lane1EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 10.104 ms
+ptxas info    : Compiling entry function '_ZN15remat_lose_auto29k_remat_lose_selected_y_lane4EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_lose_auto29k_remat_lose_selected_y_lane4EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.092 ms
+ptxas info    : Compiling entry function '_ZN15remat_lose_auto29k_remat_lose_selected_y_lane1EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_lose_auto29k_remat_lose_selected_y_lane1EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.518 ms
+ptxas info    : Compiling entry function '_ZN15remat_lose_auto29k_remat_lose_selected_s_lane4EPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_lose_auto29k_remat_lose_selected_s_lane4EPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.043 ms
+ptxas info    : Compiling entry function '_ZN15remat_lose_auto29k_remat_lose_selected_s_lane1EPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_lose_auto29k_remat_lose_selected_s_lane1EPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.267 ms
+ptxas info    : Compiling entry function '_ZN15remat_lose_auto29k_remat_lose_selected_t_lane4EPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_lose_auto29k_remat_lose_selected_t_lane4EPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 44 registers, used 0 barriers
+ptxas info    : Compile time = 11.339 ms
+ptxas info    : Compiling entry function '_ZN15remat_lose_auto29k_remat_lose_selected_t_lane1EPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_lose_auto29k_remat_lose_selected_t_lane1EPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.664 ms
+ptxas info    : Compiling entry function '_ZN14remat_tie_auto28k_remat_tie_selected_y_lane4EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN14remat_tie_auto28k_remat_tie_selected_y_lane4EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.103 ms
+ptxas info    : Compiling entry function '_ZN14remat_tie_auto28k_remat_tie_selected_y_lane1EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN14remat_tie_auto28k_remat_tie_selected_y_lane1EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.558 ms
+ptxas info    : Compiling entry function '_ZN14remat_tie_auto28k_remat_tie_selected_s_lane4EPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _ZN14remat_tie_auto28k_remat_tie_selected_s_lane4EPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.029 ms
+ptxas info    : Compiling entry function '_ZN14remat_tie_auto28k_remat_tie_selected_s_lane1EPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _ZN14remat_tie_auto28k_remat_tie_selected_s_lane1EPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.248 ms
+ptxas info    : Compiling entry function '_ZN14remat_tie_auto28k_remat_tie_selected_t_lane4EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN14remat_tie_auto28k_remat_tie_selected_t_lane4EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 34 registers, used 0 barriers
+ptxas info    : Compile time = 9.904 ms
+ptxas info    : Compiling entry function '_ZN14remat_tie_auto28k_remat_tie_selected_t_lane1EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN14remat_tie_auto28k_remat_tie_selected_t_lane1EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.907 ms
+ptxas info    : Compiling entry function '_ZN15remat_help_auto29k_remat_help_selected_y_lane4EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_help_auto29k_remat_help_selected_y_lane4EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 40 registers, used 0 barriers
+ptxas info    : Compile time = 9.505 ms
+ptxas info    : Compiling entry function '_ZN15remat_help_auto29k_remat_help_selected_y_lane1EPKfS1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_help_auto29k_remat_help_selected_y_lane1EPKfS1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.367 ms
+ptxas info    : Compiling entry function '_ZN15remat_help_auto29k_remat_help_selected_s_lane4EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_help_auto29k_remat_help_selected_s_lane4EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 38 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 10.363 ms
+ptxas info    : Compiling entry function '_ZN15remat_help_auto29k_remat_help_selected_s_lane1EPKfS1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _ZN15remat_help_auto29k_remat_help_selected_s_lane1EPKfS1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.195 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_writeILi4EEvPKfS1_S1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_writeILi4EEvPKfS1_S1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 0 barriers
+ptxas info    : Compile time = 7.509 ms
+ptxas info    : Compiling entry function '_Z14hand_remat_sumILi4EEvPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z14hand_remat_sumILi4EEvPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 9.042 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_storeILi2EEvPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_storeILi2EEvPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers
+ptxas info    : Compile time = 9.683 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_writeILi5EEvPKfS1_S1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_writeILi5EEvPKfS1_S1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.684 ms
+ptxas info    : Compiling entry function '_Z14hand_remat_sumILi5EEvPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z14hand_remat_sumILi5EEvPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 11.190 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_writeILi2EEvPKfS1_S1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_writeILi2EEvPKfS1_S1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 0 barriers
+ptxas info    : Compile time = 7.500 ms
+ptxas info    : Compiling entry function '_Z14hand_remat_sumILi2EEvPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z14hand_remat_sumILi2EEvPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 8.445 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_storeILi1EEvPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_storeILi1EEvPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers
+ptxas info    : Compile time = 8.756 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_writeILi3EEvPKfS1_S1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_writeILi3EEvPKfS1_S1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.952 ms
+ptxas info    : Compiling entry function '_Z14hand_remat_sumILi3EEvPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z14hand_remat_sumILi3EEvPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 10.058 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_writeILi0EEvPKfS1_S1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_writeILi0EEvPKfS1_S1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 0 barriers
+ptxas info    : Compile time = 8.182 ms
+ptxas info    : Compiling entry function '_Z14hand_remat_sumILi0EEvPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z14hand_remat_sumILi0EEvPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 8.474 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_storeILi0EEvPKfS1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_storeILi0EEvPKfS1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 8.149 ms
+ptxas info    : Compiling entry function '_Z16hand_remat_writeILi1EEvPKfS1_S1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hand_remat_writeILi1EEvPKfS1_S1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 26 registers, used 0 barriers
+ptxas info    : Compile time = 8.321 ms
+ptxas info    : Compiling entry function '_Z14hand_remat_sumILi1EEvPKfS1_S1_S1_S1_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z14hand_remat_sumILi1EEvPKfS1_S1_S1_S1_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 9.392 ms
+ptxas info    : Compiling entry function '_Z11spin_kernely' for 'sm_90'
+ptxas info    : Function properties for _Z11spin_kernely
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 8 registers, used 0 barriers
+ptxas info    : Compile time = 0.787 ms
+ptxas info    : Compiling entry function '_Z17flush_read_kernelPK6float4xPf' for 'sm_90'
+ptxas info    : Function properties for _Z17flush_read_kernelPK6float4xPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.512 ms
+ptxas info    : Compiling entry function '_Z20hk_diamond_out_1_revPKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z20hk_diamond_out_1_revPKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.233 ms
+ptxas info    : Compiling entry function '_Z20hk_diamond_out_4_revPKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z20hk_diamond_out_4_revPKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 10.251 ms
+ptxas info    : Compiling entry function '_Z11hk_center_1PKfS0_S0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z11hk_center_1PKfS0_S0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.670 ms
+ptxas info    : Compiling entry function '_Z11hk_center_4PKfS0_S0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z11hk_center_4PKfS0_S0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.239 ms
+ptxas info    : Compiling entry function '_Z8hk_sum_1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z8hk_sum_1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 8.485 ms
+ptxas info    : Compiling entry function '_Z8hk_sum_4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z8hk_sum_4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 8.904 ms
+ptxas info    : Compiling entry function '_Z16hk_diamond_out_1PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hk_diamond_out_1PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers
+ptxas info    : Compile time = 7.944 ms
+ptxas info    : Compiling entry function '_Z16hk_diamond_out_4PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hk_diamond_out_4PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.507 ms
+ptxas info    : Compiling entry function '_Z16hk_diamond_sum_1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hk_diamond_sum_1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 9.965 ms
+ptxas info    : Compiling entry function '_Z16hk_diamond_sum_4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z16hk_diamond_sum_4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 10.650 ms
+ptxas info    : Compiling entry function '_Z13hk_sumchain_1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z13hk_sumchain_1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 9.542 ms
+ptxas info    : Compiling entry function '_Z13hk_sumchain_4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z13hk_sumchain_4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 11.102 ms
+ptxas info    : Compiling entry function '_Z11hk_chain8_1PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z11hk_chain8_1PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.664 ms
+ptxas info    : Compiling entry function '_Z11hk_chain8_4PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z11hk_chain8_4PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers
+ptxas info    : Compile time = 10.688 ms
+ptxas info    : Compiling entry function '_Z15hk_stream_copy4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z15hk_stream_copy4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.542 ms
+ptxas info    : Compiling entry function '_Z13hk_sum_simplePKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z13hk_sum_simplePKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compile time = 8.487 ms
+ptxas info    : Compiling entry function '_Z13hk_scalar_mulPKfS0_Pf' for 'sm_90'
+ptxas info    : Function properties for _Z13hk_scalar_mulPKfS0_Pf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 12 registers, used 0 barriers
+ptxas info    : Compile time = 0.852 ms
+ptxas info    : Compiling entry function '_Z9hk_add_svPKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z9hk_add_svPKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 12 registers, used 0 barriers
+ptxas info    : Compile time = 1.238 ms
+ptxas info    : Compiling entry function '_Z6hk_addPKfS0_Pfxi' for 'sm_90'
+ptxas info    : Function properties for _Z6hk_addPKfS0_Pfxi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 12 registers, used 0 barriers
+ptxas info    : Compile time = 1.425 ms
+ptxas info    : Compiling entry function '_Z6hk_mulPKfS0_Pfxi' for 'sm_90'
+ptxas info    : Function properties for _Z6hk_mulPKfS0_Pfxi
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 12 registers, used 0 barriers
+ptxas info    : Compile time = 1.424 ms
+ptxas info    : Compiling entry function '_Z7hk_reluPKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z7hk_reluPKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 10 registers, used 0 barriers
+ptxas info    : Compile time = 1.181 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v1_n4099_yPKfS0_S0_S0_xxxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v1_n4099_yPKfS0_S0_S0_xxxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 22 registers, used 0 barriers
+ptxas info    : Compile time = 7.395 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v1_n4099_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v1_n4099_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.513 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v1_n4096_yPKfS0_S0_S0_xxxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v1_n4096_yPKfS0_S0_S0_xxxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 22 registers, used 0 barriers
+ptxas info    : Compile time = 7.393 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v1_n4096_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v1_n4096_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.506 ms
+ptxas info    : Compiling entry function '_Z28k_meancenter_fused_v1_n259_yPKfS0_S0_S0_xxxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_meancenter_fused_v1_n259_yPKfS0_S0_S0_xxxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 22 registers, used 0 barriers
+ptxas info    : Compile time = 7.441 ms
+ptxas info    : Compiling entry function '_Z28k_meancenter_fused_v1_n259_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z28k_meancenter_fused_v1_n259_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.493 ms
+ptxas info    : Compiling entry function '_Z28k_meancenter_fused_v1_n256_yPKfS0_S0_S0_xxxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_meancenter_fused_v1_n256_yPKfS0_S0_S0_xxxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 22 registers, used 0 barriers
+ptxas info    : Compile time = 7.735 ms
+ptxas info    : Compiling entry function '_Z28k_meancenter_fused_v1_n256_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z28k_meancenter_fused_v1_n256_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 5.254 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v2_y_lane4PKfS0_S0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v2_y_lane4PKfS0_S0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.276 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v2_y_lane1PKfS0_S0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v2_y_lane1PKfS0_S0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.707 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v2_s_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v2_s_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.079 ms
+ptxas info    : Compiling entry function '_Z29k_meancenter_fused_v2_s_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_meancenter_fused_v2_s_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.274 ms
+ptxas info    : Compiling entry function '_Z31k_meancenter_unfused_v2_y_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z31k_meancenter_unfused_v2_y_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.121 ms
+ptxas info    : Compiling entry function '_Z31k_meancenter_unfused_v2_y_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z31k_meancenter_unfused_v2_y_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.553 ms
+ptxas info    : Compiling entry function '_Z32k_meancenter_unfused_v2_nm_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z32k_meancenter_unfused_v2_nm_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.331 ms
+ptxas info    : Compiling entry function '_Z31k_meancenter_unfused_v2_m_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z31k_meancenter_unfused_v2_m_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.110 ms
+ptxas info    : Compiling entry function '_Z31k_meancenter_unfused_v2_s_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z31k_meancenter_unfused_v2_s_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.092 ms
+ptxas info    : Compiling entry function '_Z31k_meancenter_unfused_v2_s_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z31k_meancenter_unfused_v2_s_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.287 ms
+ptxas info    : Compiling entry function '_Z27k_sumchain_fused_v1_n4099_yPKfS0_xxPf' for 'sm_90'
+ptxas info    : Function properties for _Z27k_sumchain_fused_v1_n4099_yPKfS0_xxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.660 ms
+ptxas info    : Compiling entry function '_Z27k_sumchain_fused_v1_n4096_yPKfS0_xxPf' for 'sm_90'
+ptxas info    : Function properties for _Z27k_sumchain_fused_v1_n4096_yPKfS0_xxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.663 ms
+ptxas info    : Compiling entry function '_Z26k_sumchain_fused_v1_n259_yPKfS0_xxPf' for 'sm_90'
+ptxas info    : Function properties for _Z26k_sumchain_fused_v1_n259_yPKfS0_xxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.655 ms
+ptxas info    : Compiling entry function '_Z26k_sumchain_fused_v1_n256_yPKfS0_xxPf' for 'sm_90'
+ptxas info    : Function properties for _Z26k_sumchain_fused_v1_n256_yPKfS0_xxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.653 ms
+ptxas info    : Compiling entry function '_Z27k_sumchain_fused_v2_y_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_sumchain_fused_v2_y_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 11.277 ms
+ptxas info    : Compiling entry function '_Z27k_sumchain_fused_v2_y_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_sumchain_fused_v2_y_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.314 ms
+ptxas info    : Compiling entry function '_Z29k_sumchain_unfused_v2_y_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_sumchain_unfused_v2_y_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.209 ms
+ptxas info    : Compiling entry function '_Z29k_sumchain_unfused_v2_y_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_sumchain_unfused_v2_y_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.267 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t4_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t4_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 8.971 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t4_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t4_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.154 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t3_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t3_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.057 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t3_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t3_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.483 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t2_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t2_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 8.951 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t2_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t2_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.134 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t1_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t1_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 8.994 ms
+ptxas info    : Compiling entry function '_Z30k_sumchain_unfused_v2_t1_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z30k_sumchain_unfused_v2_t1_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.155 ms
+ptxas info    : Compiling entry function '_Z25k_chain8_fused_v1_n4099_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z25k_chain8_fused_v1_n4099_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.691 ms
+ptxas info    : Compiling entry function '_Z25k_chain8_fused_v1_n4096_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z25k_chain8_fused_v1_n4096_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.714 ms
+ptxas info    : Compiling entry function '_Z24k_chain8_fused_v1_n259_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z24k_chain8_fused_v1_n259_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 7.404 ms
+ptxas info    : Compiling entry function '_Z24k_chain8_fused_v1_n256_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z24k_chain8_fused_v1_n256_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.645 ms
+ptxas info    : Compiling entry function '_Z25k_chain8_fused_v2_y_lane4PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z25k_chain8_fused_v2_y_lane4PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 39 registers, used 0 barriers
+ptxas info    : Compile time = 11.146 ms
+ptxas info    : Compiling entry function '_Z25k_chain8_fused_v2_y_lane1PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z25k_chain8_fused_v2_y_lane1PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.656 ms
+ptxas info    : Compiling entry function '_Z27k_chain8_unfused_v2_y_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_chain8_unfused_v2_y_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 8.927 ms
+ptxas info    : Compiling entry function '_Z27k_chain8_unfused_v2_y_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_chain8_unfused_v2_y_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.117 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t7_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t7_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.103 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t7_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t7_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.570 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t6_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t6_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.010 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t6_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t6_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.488 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t5_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t5_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 8.959 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t5_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t5_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.137 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t4_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t4_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.096 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t4_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t4_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.540 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t3_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t3_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.991 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t3_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t3_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.477 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t2_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t2_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 36 registers, used 0 barriers
+ptxas info    : Compile time = 8.975 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t2_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t2_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.124 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t1_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t1_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.072 ms
+ptxas info    : Compiling entry function '_Z28k_chain8_unfused_v2_t1_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_chain8_unfused_v2_t1_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.541 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v1_n4099_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v1_n4099_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.563 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v1_n4099_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v1_n4099_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.515 ms
+ptxas info    : Compiling entry function '_Z27k_diamond_fused_v1_n4099_t5PKfS0_xxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_diamond_fused_v1_n4099_t5PKfS0_xxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.718 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v1_n4096_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v1_n4096_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.597 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v1_n4096_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v1_n4096_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.510 ms
+ptxas info    : Compiling entry function '_Z27k_diamond_fused_v1_n4096_t5PKfS0_xxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_diamond_fused_v1_n4096_t5PKfS0_xxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.762 ms
+ptxas info    : Compiling entry function '_Z25k_diamond_fused_v1_n259_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z25k_diamond_fused_v1_n259_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.717 ms
+ptxas info    : Compiling entry function '_Z25k_diamond_fused_v1_n259_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z25k_diamond_fused_v1_n259_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.505 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v1_n259_t5PKfS0_xxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v1_n259_t5PKfS0_xxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.742 ms
+ptxas info    : Compiling entry function '_Z25k_diamond_fused_v1_n256_yPKfS0_S0_xxxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z25k_diamond_fused_v1_n256_yPKfS0_S0_xxxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 6.550 ms
+ptxas info    : Compiling entry function '_Z25k_diamond_fused_v1_n256_sPKfxPf' for 'sm_90'
+ptxas info    : Function properties for _Z25k_diamond_fused_v1_n256_sPKfxPf
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 16 registers, used 0 barriers
+ptxas info    : Compile time = 4.536 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v1_n256_t5PKfS0_xxPfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v1_n256_t5PKfS0_xxPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 24 registers, used 0 barriers
+ptxas info    : Compile time = 5.710 ms
+ptxas info    : Compiling entry function '_Z36k_diamond_fused_v2_remat_rev_y_lane4PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z36k_diamond_fused_v2_remat_rev_y_lane4PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 10.174 ms
+ptxas info    : Compiling entry function '_Z36k_diamond_fused_v2_remat_rev_y_lane1PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z36k_diamond_fused_v2_remat_rev_y_lane1PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.222 ms
+ptxas info    : Compiling entry function '_Z36k_diamond_fused_v2_remat_rev_s_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z36k_diamond_fused_v2_remat_rev_s_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 10.390 ms
+ptxas info    : Compiling entry function '_Z36k_diamond_fused_v2_remat_rev_s_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z36k_diamond_fused_v2_remat_rev_s_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.920 ms
+ptxas info    : Compiling entry function '_Z32k_diamond_fused_v2_remat_y_lane4PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z32k_diamond_fused_v2_remat_y_lane4PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.563 ms
+ptxas info    : Compiling entry function '_Z32k_diamond_fused_v2_remat_y_lane1PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z32k_diamond_fused_v2_remat_y_lane1PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers
+ptxas info    : Compile time = 7.966 ms
+ptxas info    : Compiling entry function '_Z32k_diamond_fused_v2_remat_s_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z32k_diamond_fused_v2_remat_s_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 10.379 ms
+ptxas info    : Compiling entry function '_Z32k_diamond_fused_v2_remat_s_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z32k_diamond_fused_v2_remat_s_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.904 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v2_y_lane4PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v2_y_lane4PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.333 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v2_y_lane1PKfS0_S0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v2_y_lane1PKfS0_S0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.648 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v2_s_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v2_s_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.131 ms
+ptxas info    : Compiling entry function '_Z26k_diamond_fused_v2_s_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z26k_diamond_fused_v2_s_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.320 ms
+ptxas info    : Compiling entry function '_Z27k_diamond_fused_v2_t5_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_diamond_fused_v2_t5_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 9.150 ms
+ptxas info    : Compiling entry function '_Z27k_diamond_fused_v2_t5_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z27k_diamond_fused_v2_t5_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 30 registers, used 0 barriers
+ptxas info    : Compile time = 7.789 ms
+ptxas info    : Compiling entry function '_Z28k_diamond_unfused_v2_y_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_diamond_unfused_v2_y_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.127 ms
+ptxas info    : Compiling entry function '_Z28k_diamond_unfused_v2_y_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_diamond_unfused_v2_y_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.671 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_y2_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_y2_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.175 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_y2_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_y2_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.582 ms
+ptxas info    : Compiling entry function '_Z28k_diamond_unfused_v2_s_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_diamond_unfused_v2_s_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 9.174 ms
+ptxas info    : Compiling entry function '_Z28k_diamond_unfused_v2_s_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z28k_diamond_unfused_v2_s_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 28 registers, used 1 barriers, 1024 bytes smem
+ptxas info    : Compile time = 8.940 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t5_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t5_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.197 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t5_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t5_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.564 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t4_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t4_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.109 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t4_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t4_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.574 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t3_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t3_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.120 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t3_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t3_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.566 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t2_lane4PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t2_lane4PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 8.081 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t2_lane1PKfS0_Pfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t2_lane1PKfS0_Pfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.524 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t1_lane4PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t1_lane4PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.984 ms
+ptxas info    : Compiling entry function '_Z29k_diamond_unfused_v2_t1_lane1PKfPfx' for 'sm_90'
+ptxas info    : Function properties for _Z29k_diamond_unfused_v2_t1_lane1PKfPfx
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 32 registers, used 0 barriers
+ptxas info    : Compile time = 7.489 ms

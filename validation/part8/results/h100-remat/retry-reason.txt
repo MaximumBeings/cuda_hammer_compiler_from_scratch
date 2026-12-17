@@ -1,0 +1,1 @@
+One permitted pre-pair retry: original Sandbox CUDA_VISIBLE_DEVICES was unset; initial launcher expanded it into an explicitly empty variable, hiding all CUDA devices. cudaGetDevice failed before correctness/timing, pairs=[]; initial raw files preserved in attempt0. Retry omits the unset variable; no driver, permission, source, tolerance or band changes.

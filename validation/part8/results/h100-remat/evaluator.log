@@ -1,0 +1,39 @@
+{
+  "n": 67108864,
+  "criterion": "Chapter 42.7.2; unchanged registered bands",
+  "results": [
+    {
+      "workload": "remat_help",
+      "ratio_recompute_over_materialise": 0.6982520546940315,
+      "band": {
+        "lower": 0.65,
+        "upper": 0.85,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      "position": "inside"
+    },
+    {
+      "workload": "remat_tie",
+      "ratio_recompute_over_materialise": 0.9768616099113927,
+      "band": {
+        "lower": 0.97,
+        "upper": 1.03,
+        "lower_inclusive": true,
+        "upper_inclusive": true
+      },
+      "position": "inside"
+    },
+    {
+      "workload": "remat_lose",
+      "ratio_recompute_over_materialise": 1.0889376893755733,
+      "band": {
+        "lower": 1.0,
+        "upper": null,
+        "lower_inclusive": false,
+        "upper_inclusive": false
+      },
+      "position": "inside"
+    }
+  ]
+}

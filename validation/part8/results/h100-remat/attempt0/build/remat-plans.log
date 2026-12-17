@@ -1,0 +1,10 @@
+remat_help/auto: two interpreter comparisons PASS; 2 kernels; 5 floats/element
+remat_tie/auto: two interpreter comparisons PASS; 3 kernels; 7 floats/element
+remat_lose/auto: two interpreter comparisons PASS; 3 kernels; 8 floats/element
+remat_help/force: two interpreter comparisons PASS; 2 kernels; 5 floats/element
+remat_tie/force: two interpreter comparisons PASS; 2 kernels; 7 floats/element
+remat_lose/force: two interpreter comparisons PASS; 2 kernels; 9 floats/element
+remat_help/never: two interpreter comparisons PASS; 3 kernels; 7 floats/element
+remat_tie/never: two interpreter comparisons PASS; 3 kernels; 7 floats/element
+remat_lose/never: two interpreter comparisons PASS; 3 kernels; 8 floats/element
+PASS: all nine emitted; 3/3 auto selections byte-identical (no normalization)

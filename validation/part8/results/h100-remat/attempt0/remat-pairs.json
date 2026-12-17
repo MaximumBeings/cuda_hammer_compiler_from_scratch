@@ -1,0 +1,1 @@
+{"schema":1,"kind":"remat-paired-host","n":67108864,"clock_policy":"unlocked; no lock requests","reps_per_plan":100,"warmups_per_plan":10,"order":"materialise,recompute,recompute,materialise","generated_complete":false,"hands":"not requested","complete":false,"error":"","pairs":[]}

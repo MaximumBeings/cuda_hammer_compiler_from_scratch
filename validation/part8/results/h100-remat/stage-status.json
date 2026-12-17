@@ -1,0 +1,41 @@
+{
+  "phase": "unprofiled",
+  "source_commit": "7e9ad30af02b35f6fad723a7f22bdf59810f2743",
+  "scrubbed_environment_keys": [
+    "CUDA_MODULE_LOADING",
+    "HOME",
+    "LD_LIBRARY_PATH",
+    "PATH",
+    "TZ"
+  ],
+  "clock_lock_attempted": false,
+  "commands": {
+    "preflight/id": 0,
+    "preflight/nvidia-smi-q": 0,
+    "preflight/versions": 0,
+    "preflight/persistence-before": 0,
+    "preflight/query-fields": 0,
+    "preflight/logger-smoke": 0,
+    "build/legacy-generator": 0,
+    "build/legacy-plans": 0,
+    "build/remat-generator": 0,
+    "build/remat-plans": 0,
+    "build/hand-plans": 0,
+    "build/harness": 0,
+    "build/profile-helper": 0,
+    "build/trivial": 0,
+    "primary": 0,
+    "evaluator": 0,
+    "hands": 0,
+    "derive-drift": 0,
+    "preflight/state-after": 0
+  },
+  "started_utc": "2026-12-17T00:52:27.042296+00:00",
+  "clock_query": "timestamp,clocks.sm,clocks.mem,power.draw,temperature.gpu,clocks_event_reasons.active",
+  "clock_timezone": "UTC via TZ=UTC",
+  "logger_started": true,
+  "primary_copied_off_before_hands": true,
+  "hands_status": "complete",
+  "complete": true,
+  "finished_utc": "2026-12-17T00:55:03.608456+00:00"
+}

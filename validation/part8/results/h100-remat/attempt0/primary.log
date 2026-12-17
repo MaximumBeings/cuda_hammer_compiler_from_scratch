@@ -1,0 +1,1 @@
+CUDA error cudaGetDevice(&device) at /tmp/hammer-remat/repo/validation/part8/remat-preparation/bench_remat.cu:32: no CUDA-capable device is detected
