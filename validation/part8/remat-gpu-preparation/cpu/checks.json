@@ -1,0 +1,110 @@
+[
+  {
+    "name": "verify-book",
+    "argv": [
+      "python3",
+      "tools/verify_book.py"
+    ],
+    "exit": 0,
+    "seconds": 0.5754690170288086
+  },
+  {
+    "name": "verify-part8",
+    "argv": [
+      "python3",
+      "tools/verify_part8.py"
+    ],
+    "exit": 0,
+    "seconds": 0.36315393447875977
+  },
+  {
+    "name": "coverage",
+    "argv": [
+      "python3",
+      "tests/validation_coverage.py"
+    ],
+    "exit": 0,
+    "seconds": 0.7804629802703857
+  },
+  {
+    "name": "publication",
+    "argv": [
+      "python3",
+      "tests/publication_regressions.py"
+    ],
+    "exit": 0,
+    "seconds": 0.15277504920959473
+  },
+  {
+    "name": "evidence",
+    "argv": [
+      "python3",
+      "tests/test_part8_evidence.py"
+    ],
+    "exit": 0,
+    "seconds": 2.7407631874084473
+  },
+  {
+    "name": "foundations",
+    "argv": [
+      "python3",
+      "tests/foundations_regressions.py"
+    ],
+    "exit": 0,
+    "seconds": 17.844001054763794
+  },
+  {
+    "name": "shim",
+    "argv": [
+      "/private/tmp/remat-final-verify/shim"
+    ],
+    "exit": 0,
+    "seconds": 3.958331823348999
+  },
+  {
+    "name": "dispatcher",
+    "argv": [
+      "/private/tmp/remat-final-verify/lt"
+    ],
+    "exit": 0,
+    "seconds": 0.3394510746002197
+  },
+  {
+    "name": "identity",
+    "argv": [
+      "python3",
+      "validation/part8/remat-preparation/test_identity.py"
+    ],
+    "exit": 0,
+    "seconds": 0.0935828685760498
+  },
+  {
+    "name": "evaluator",
+    "argv": [
+      "python3",
+      "validation/part8/remat-preparation/test_evaluator.py"
+    ],
+    "exit": 0,
+    "seconds": 0.04027915000915527
+  },
+  {
+    "name": "timing",
+    "argv": [
+      "/private/tmp/remat-final-verify/timing"
+    ],
+    "exit": 0,
+    "seconds": 0.011727094650268555
+  },
+  {
+    "name": "strict-build",
+    "argv": [
+      "/private/tmp/hammer-docs-20261212/bin/python",
+      "-m",
+      "mkdocs",
+      "build",
+      "--strict"
+    ],
+    "exit": 0,
+    "seconds": 9.174397945404053
+  }
+]

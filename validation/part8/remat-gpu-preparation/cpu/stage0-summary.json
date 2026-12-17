@@ -1,0 +1,13 @@
+{
+  "all_gates_passed": true,
+  "gpu_created": false,
+  "original_mutations": 86,
+  "new_remat_mutations": 20,
+  "scheduling_kernel_scenarios": 6,
+  "corruption_scenarios": 4,
+  "original_plan_prefix_preserved": true,
+  "frozen_evaluator_unchanged": true,
+  "verifier_shim_unit_gates": 12,
+  "sm90_harness_exit": 0,
+  "sm90_profile_helper_exit": 0
+}

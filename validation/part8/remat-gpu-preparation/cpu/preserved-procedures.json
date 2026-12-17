@@ -1,0 +1,9 @@
+{
+  "baseline": "37cc9cd",
+  "generated_validation_definition_byte_identical": true,
+  "generated_timing_definition_byte_identical": true,
+  "validation_sha256": "6dedd29a9fc619f20ea78965819464bd77351549768e0e66a553a20699072ac2",
+  "timing_sha256": "a99f8fae4b292cf28f76dde2ff3ab3131f9a89b4385a2cecc1f90ad9c71be6ae",
+  "additional_gate": "all nine measurement-size checks now precede every timed pair",
+  "timing_windows": "UTC timestamps outside timed calls only"
+}

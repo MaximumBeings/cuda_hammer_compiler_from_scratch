@@ -1,0 +1,7 @@
+PASS baseline hands=False {"generated_pairs": 3, "generated_saved": true, "hand_pairs": 0, "hands": "not requested", "generated_failed": false}
+PASS baseline hands=True {"generated_pairs": 3, "generated_saved": true, "hand_pairs": 3, "hands": "complete", "generated_failed": false}
+PASS corrupt-generated hands=False {"generated_pairs": 0, "generated_saved": false, "hand_pairs": 0, "hands": "not reached", "generated_failed": true}
+PASS corrupt-generated hands=True {"generated_pairs": 0, "generated_saved": false, "hand_pairs": 0, "hands": "not reached", "generated_failed": true}
+PASS corrupt-twin hands=False {"generated_pairs": 3, "generated_saved": true, "hand_pairs": 0, "hands": "not requested", "generated_failed": false}
+PASS corrupt-twin hands=True {"generated_pairs": 3, "generated_saved": true, "hand_pairs": 0, "hands": "failed", "generated_failed": false}
+6 scheduling/kernel scenarios passed; 4 corruption scenarios detected as required; no timings or GPUs
